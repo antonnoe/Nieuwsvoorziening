@@ -1,16 +1,15 @@
 // Inbedvenster /inbed (28-11-2026): drie tabs voor in een iframe op Nederlanders.fr (NING) en andere eigen sites.
-// Nieuws en Overheid komen uit de eigen opslag; "NL'ers in FR" leest TIJDELIJK alleen-lezen uit nlfr-menu (/api/actueel)
-// tot die bronnen naar deze motor zijn verhuisd.
+// Nieuws en Overheid komen uit de eigen opslag; "NL'ers in FR" uit lib/netwerk.ts (eigen netwerk: Infofrankrijk en verenigingen).
 import type { Opslag, OpgeslagenBericht } from "@/lib/motor/opslag";
 import { soortVan } from "@/lib/motor/opslag";
 import { BASIS_URL, TZ, veiligeUrl } from "@/lib/site";
 import { OVERHEID_THEMA_NAAM } from "@/lib/motor/types";
+import { laadNetwerk } from "@/lib/netwerk";
 
 export const TABS = ["nieuws", "overheid", "nlfr"] as const;
 export type Tab = (typeof TABS)[number];
 export const TAB_NAAM: Record<Tab, string> = { nieuws: "Nieuws", overheid: "Overheid", nlfr: "NL'ers in FR" };
 export const AANTAL = 15;
-export const NLFR_URL = "https://nlfr-menu.vercel.app/api/actueel";
 export const NLFR_TEGELS = ["infofrankrijk", "verenigingen"];
 export const NLFR_CACHE_MS = 15 * 60_000;
 export const NLFR_TIMEOUT_MS = 8000;
@@ -76,40 +75,27 @@ export async function laadOverheidItems(opslag: Opslag | null, categorieNaam: (c
   return [...uitBerichten, ...uitKorten].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, OVERHEID_MAX);
 }
 
-interface NlfrArtikel { url?: unknown; titel?: unknown; summary?: unknown; bronMeta?: { naam?: unknown; datum?: unknown } }
 let nlfrCache: { op: number; items: InbedItem[] } | null = null;
 export const wisNlfrCache = () => { nlfrCache = null; };
 
-/** Alleen de tegels infofrankrijk en verenigingen; per artikel alleen titel, url, summary, bronMeta.naam en datum. Fout of time-out: null. */
+/** Tabblad "NL'ers in FR": de rubrieken Infofrankrijk en verenigingen uit lib/netwerk.ts (sinds 28-11-2026 niet meer uit nlfr-menu). */
 export async function laadNlfr(fetchFn: typeof fetch = fetch, nu = Date.now()): Promise<InbedItem[] | null> {
   if (nlfrCache && nu - nlfrCache.op < NLFR_CACHE_MS) return nlfrCache.items;
-  try {
-    const r = await fetchFn(NLFR_URL, { signal: AbortSignal.timeout(NLFR_TIMEOUT_MS), headers: { accept: "application/json" } });
-    if (!r.ok) throw new Error(`status ${r.status}`);
-    const d = (await r.json()) as { tegels?: { soort?: string; artikelen?: NlfrArtikel[] }[] };
-    if (!Array.isArray(d.tegels)) throw new Error("geen tegels");
-    const items: InbedItem[] = [];
-    for (const t of d.tegels) {
-      if (!t || !NLFR_TEGELS.includes(String(t.soort)) || !Array.isArray(t.artikelen)) continue;
-      for (const a of t.artikelen) {
-        const url = typeof a.url === "string" ? veiligeUrl(a.url) : null;
-        const titel = typeof a.titel === "string" ? a.titel.trim() : "";
-        if (!url || !titel) continue;
-        items.push({
-          sleutel: url, titel, url,
-          samenvatting: typeof a.summary === "string" ? a.summary.trim() : "",
-          label: typeof a.bronMeta?.naam === "string" ? a.bronMeta.naam : "",
-          datum: typeof a.bronMeta?.datum === "string" ? a.bronMeta.datum : "",
-        });
-      }
+  const lev = await laadNetwerk(fetchFn, nu);
+  if (!lev) return nlfrCache ? nlfrCache.items : null;
+  const items: InbedItem[] = [];
+  for (const t of lev.tegels) {
+    if (!NLFR_TEGELS.includes(t.soort)) continue;
+    for (const a of t.artikelen) {
+      const url = veiligeUrl(a.url);
+      if (!url || !a.titel) continue;
+      items.push({ sleutel: url, titel: a.titel, url, samenvatting: a.summary, label: a.bronMeta.naam, datum: a.bronMeta.datum });
     }
-    items.sort((a, b) => b.datum.localeCompare(a.datum));
-    const uit = items.slice(0, AANTAL);
-    nlfrCache = { op: nu, items: uit };
-    return uit;
-  } catch {
-    return nlfrCache ? nlfrCache.items : null; // bij een storing liever de laatste goede stand dan niets
   }
+  items.sort((a, b) => b.datum.localeCompare(a.datum));
+  const uit = items.slice(0, AANTAL);
+  nlfrCache = { op: nu, items: uit };
+  return uit;
 }
 
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("nl-NL", { timeZone: TZ, ...o });

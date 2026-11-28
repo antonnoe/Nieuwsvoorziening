@@ -143,5 +143,6 @@ test("bronscan: frankrijkactueel komt alleen voor in radar, config en tests", ()
   };
   for (const m of ["app", "lib", "data"]) loop(m);
   const noemt = lijst.filter((p) => /frankrijkactueel|frankrijk actueel/i.test(readFileSync(join(root, p), "utf8")));
-  assert.deepEqual(noemt.sort(), ["lib/motor/config.ts", "lib/motor/radar.ts"]);
+  // lib/netwerk.ts noemt het domein alleen in de uitsluitlijst van de verenigingen (een bericht dat het noemt valt weg).
+  assert.deepEqual(noemt.sort(), ["lib/motor/config.ts", "lib/motor/radar.ts", "lib/netwerk.ts"]);
 });

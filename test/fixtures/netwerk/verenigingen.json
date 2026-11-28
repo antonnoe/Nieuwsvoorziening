@@ -1,0 +1,375 @@
+{
+  "generated_at": "2026-11-27T07:06:32.790Z",
+  "totaal": 29,
+  "bronnen": [
+    {
+      "id": "nlvp",
+      "naam": "NLVP",
+      "status": "ok",
+      "items": 3,
+      "spam_geweerd": 0,
+      "feed": "https://nlvp.fr/feed/",
+      "diagnose": null
+    },
+    {
+      "id": "latulipe",
+      "naam": "La Tulipe",
+      "status": "ok",
+      "items": 0,
+      "spam_geweerd": 0,
+      "feed": "https://www.latulipe.net/?format=feed&type=rss",
+      "diagnose": null
+    },
+    {
+      "id": "atelier-neerlandais",
+      "naam": "Atelier Néerlandais",
+      "status": "ok",
+      "items": 1,
+      "spam_geweerd": 0,
+      "feed": "https://atelierneerlandais.com/feed/",
+      "diagnose": null
+    },
+    {
+      "id": "ern-paris",
+      "naam": "ERN Paris",
+      "status": "ok",
+      "items": 6,
+      "spam_geweerd": 0,
+      "feed": "https://ernparis.fr/feed/",
+      "diagnose": null
+    },
+    {
+      "id": "lotgenoten",
+      "naam": "LOTgenoten",
+      "status": "ok",
+      "items": 6,
+      "spam_geweerd": 0,
+      "feed": "https://www.lotgenoten.fr/feed/",
+      "diagnose": null
+    },
+    {
+      "id": "neerlandia-toulouse",
+      "naam": "Neerlandia Toulouse",
+      "status": "ok",
+      "items": 0,
+      "spam_geweerd": 0,
+      "feed": "https://www.neerlandia.fr/?format=feed&type=rss",
+      "diagnose": null
+    },
+    {
+      "id": "nvlr",
+      "naam": "NVLR",
+      "status": "ok",
+      "items": 3,
+      "spam_geweerd": 0,
+      "feed": "https://www.nvlr.eu/nieuws",
+      "diagnose": null
+    },
+    {
+      "id": "nedazur",
+      "naam": "NEDAZUR",
+      "status": "ok",
+      "items": 4,
+      "spam_geweerd": 0,
+      "feed": "https://www.nedazur.org/mijn-dnc/nieuws",
+      "diagnose": null
+    },
+    {
+      "id": "anm",
+      "naam": "ANM",
+      "status": "ok",
+      "items": 4,
+      "spam_geweerd": 0,
+      "feed": "https://www.a-n-m.nl/nieuws",
+      "diagnose": null
+    },
+    {
+      "id": "bourgondische-zaken",
+      "naam": "Bourgondische Zaken",
+      "status": "ok",
+      "items": 2,
+      "spam_geweerd": 0,
+      "feed": "https://bourgondischezaken.com/feed/",
+      "diagnose": null
+    },
+    {
+      "id": "dbcra",
+      "naam": "DBCRA",
+      "status": "ok",
+      "items": 0,
+      "spam_geweerd": 0,
+      "feed": "https://dbcra.nl/feed/",
+      "diagnose": null
+    },
+    {
+      "id": "praatje",
+      "naam": "Praatje",
+      "status": "ok",
+      "items": 0,
+      "spam_geweerd": 0,
+      "feed": "https://praatje.fr/feed/",
+      "diagnose": null
+    },
+    {
+      "id": "cmunf",
+      "naam": "CMUnf",
+      "status": "ok",
+      "items": 0,
+      "spam_geweerd": 0,
+      "feed": "https://cmunf.fr/nieuws?format=feed&type=rss",
+      "diagnose": null
+    },
+    {
+      "id": "fanf",
+      "naam": "FANF",
+      "status": "ok",
+      "items": 0,
+      "spam_geweerd": 0,
+      "feed": "https://www.fanf.fr/informatie/nieuws/fanf-nieuws",
+      "diagnose": null
+    },
+    {
+      "id": "nederlanders-fr",
+      "naam": "Nederlanders.fr",
+      "status": "ok",
+      "items": 0,
+      "spam_geweerd": 0,
+      "feed": "https://www.nederlanders.fr/profiles/blog/feed?tag=Clubs%2C+Verenigingen+en+Bij%C3%A9%C3%A9nkomsten&xn_auth=no",
+      "diagnose": null
+    }
+  ],
+  "items": [
+    {
+      "bron_id": "lotgenoten",
+      "bron_naam": "LOTgenoten",
+      "datum": "2026-11-26",
+      "titel": "Kerstversiering met machische sfeer bij Cerca Trova va 27 nov Penne d’Agenais",
+      "link": "https://www.lotgenoten.fr/kerstversiering-bij-cerca-trova-va-27-nov-penne-dagenais/",
+      "excerpt": "Vanaf vrijdag 27 november is de winkel gehuld in de mooiste kerstversiering, met een magische sfeer van zachte lichtjes, prachtige, inspirerende decoraties en originele cadeau-ideeën, om plezier te geven en jezelf te verwennen! Dus geven we je Kom op vrijdag 27 november naar…"
+    },
+    {
+      "bron_id": "lotgenoten",
+      "bron_naam": "LOTgenoten",
+      "datum": "2026-11-26",
+      "titel": "Brandweer, postbodes of vuilnisophalers: wie mag bij u aan de deur een kalender verkopen?",
+      "link": "https://www.lotgenoten.fr/brandweer-postbodes-of-vuilnisophalers-wie-mag-bij-u-aan-de-deur-een-kalender-verkopen/",
+      "excerpt": "Nu de feestdagen en de jaarwisseling dichterbij komen, duikt ook een bekende traditie weer op: de verkoop van kalenders aan de voordeur. Brandweerlieden, postbodes en vuilnisophalers gaan langs de deuren om hun kalender aan te bieden. Voor verzamelaars een leuke gewoonte,…"
+    },
+    {
+      "bron_id": "ern-paris",
+      "bron_naam": "ERN Paris",
+      "datum": "2026-11-25",
+      "titel": "Uitzicht op woensdag 25 november",
+      "link": "https://ernparis.fr/uitzicht-op-woensdag-25-november/",
+      "excerpt": "Ruth van der Waall-Schaeffer Geen verloren tijd"
+    },
+    {
+      "bron_id": "lotgenoten",
+      "bron_naam": "LOTgenoten",
+      "datum": "2026-11-25",
+      "titel": "De tweejaarlijkse boekenbeurs, (volgende voorjaar 2027)",
+      "link": "https://www.lotgenoten.fr/de-tweejaarlijkse-boekenbeurs-voor-het-goede-doel/",
+      "excerpt": "De volgende is in het voorjaar 2027, datum komt in de nieuwsbrief. Kom gezellig snuffelen tussen tweedehands boeken (€ 1,- per stuk), drink een kopje thee/koffie of een glaasje wijn, eet een kopje soep en ontmoet nieuwe mensen. De opbrengst gaat naar een goed doel. Je bent…"
+    },
+    {
+      "bron_id": "lotgenoten",
+      "bron_naam": "LOTgenoten",
+      "datum": "2026-11-22",
+      "titel": "COULEURS ET SAVEURS, natuurwijnen én kunst in Monpazier",
+      "link": "https://www.lotgenoten.fr/couleurs-et-saveurs-natuurwijnen-en-kunst-in-monpazier/",
+      "excerpt": "Een nieuwe ontmoetingsplek voor natuurwijnen en kunst in het hart van Monpazier Tim Bos – Caviste en bekend als de Natural Wine Guru en kunstenaar en schrijver Jean-François Ruiz-Cuevas kondigen met trots de opening aan van hun gezamenlijke onderneming: *Couleurs et Saveurs*,…"
+    },
+    {
+      "bron_id": "lotgenoten",
+      "bron_naam": "LOTgenoten",
+      "datum": "2026-11-22",
+      "titel": "Kerstmarkten in de Dordogne – 2026",
+      "link": "https://www.lotgenoten.fr/kerstmarkten-in-de-dordogne-2026/",
+      "excerpt": "NOVEMBER Plaats Datum Tijd Locatie / bijzonderheden Piégut-Pluviers 20 t/m 22 nov. Niet vermeld La Baleine à Bascule, kleine kerstmarkt van ambachtslieden Le Buisson-de-Cadouin 21 nov. 9-18 u Salle du PAC Vélines 21 en 22 nov. 10-18 u Salle culturelle, Rue Principale…"
+    },
+    {
+      "bron_id": "ern-paris",
+      "bron_naam": "ERN Paris",
+      "datum": "2026-11-21",
+      "titel": "Zondag 21 februari – Kerkdienst (Kerk+YouTube)",
+      "link": "https://ernparis.fr/zondag-21-februari-kerkdienst-kerkyoutube/",
+      "excerpt": "Voorganger: ds. Anja van Poppe Ouderling van dienst: Rianne Courtin Organist: nnb. Collecte: nnb. Dienst in de kerk en via YouTube Aanvang 9:45"
+    },
+    {
+      "bron_id": "lotgenoten",
+      "bron_naam": "LOTgenoten",
+      "datum": "2026-11-21",
+      "titel": "KACHELHOUT Een stère hout heeft niet altijd hetzelfde volume…",
+      "link": "https://www.lotgenoten.fr/kachelhout-een-stere-hout-heeft-niet-altijd-hetzelfde-volume/",
+      "excerpt": "Dat hangt af van de lengte van de houtblokken. Hoe korter de blokken, hoe beter ze op elkaar passen. Er zit dan minder lege ruimte tussen het hout. Dit zijn de volumes om te onthouden per stère: Blokken van 1 meter: 1 m³ Blokken van 50 cm: 0,80 m³ Blokken van 33 cm: 0,70 m³…"
+    },
+    {
+      "bron_id": "nvlr",
+      "bron_naam": "NVLR",
+      "datum": "2026-11-21",
+      "titel": "Uitnodiging FANF zoom-sessie Bouwen en verbouwen in Frankrijk",
+      "link": "https://www.nvlr.eu/nieuws/uitnodiging-fanf-zoom-sessie-bouwen-en-verbouwen-in-frankrijk",
+      "excerpt": "Van droom tot werkelijkheid maar waar op te letten De volgende onderwerpen zullen aan de orde komen: Reglementaire aspecten : bestemmingsplan en noodzakelijke vergunningen Wie zijn de..."
+    },
+    {
+      "bron_id": "nedazur",
+      "bron_naam": "NEDAZUR",
+      "datum": "2026-11-16",
+      "titel": "Cleveringabijeenkomst 2026",
+      "link": "https://www.nedazur.org/mijn-dnc/nieuws/cleveringabijeenkomst-2026",
+      "excerpt": "De spreker dit jaar is Lucia van Geuns. Haar lezing is getiteld “Geopolitiek van de energietransitie - een moeizaam fossiel afscheid en een onzekere duurzame toekomst”. Datum: 28 november 11:00 -..."
+    },
+    {
+      "bron_id": "ern-paris",
+      "bron_naam": "ERN Paris",
+      "datum": "2026-11-11",
+      "titel": "Uitzicht op woensdag 11 november",
+      "link": "https://ernparis.fr/uitzicht-op-woensdag-11-november/",
+      "excerpt": "Ruth van der Waall-Schaeffer Een nieuwe wereld"
+    },
+    {
+      "bron_id": "bourgondische-zaken",
+      "bron_naam": "Bourgondische Zaken",
+      "datum": "2026-11-08",
+      "titel": "Laatste loodjes voor de Bibracte Ultra!",
+      "link": "https://bourgondischezaken.com/laatste-loodjes-voor-de-bibracte-ultra/",
+      "excerpt": "Tekst & beeld: Maaike Lijding Op zaterdag 14 november staat Jip Valentijn aan de start van de 100 kilometer lange Bibracte Ultra. De afgelopen maanden heeft hij hard getraind om zo goed mogelijk voorbereid aan de start te verschijnen. We volgden Jip al eerder in BZ-magazine.…"
+    },
+    {
+      "bron_id": "ern-paris",
+      "bron_naam": "ERN Paris",
+      "datum": "2026-11-07",
+      "titel": "Zondag 7 februari – Kerkdienst (Kerk+YouTube)",
+      "link": "https://ernparis.fr/zondag-7-februari-kerkdienst-kerkyoutube/",
+      "excerpt": "Voorganger: ds. Aafke Zaal Ouderling van dienst: Dianne Valenciennes Organist: nnb. Collecte: nnb. Dienst in de kerk en via YouTube Aanvang 9:45"
+    },
+    {
+      "bron_id": "nvlr",
+      "bron_naam": "NVLR",
+      "datum": "2026-11-04",
+      "titel": "Concert Horizons romantiques 28 november",
+      "link": "https://www.nvlr.eu/nieuws/concert-horizons-romantiques",
+      "excerpt": "Dit is een van de concerten die plaatsvinden in de abdij Fontfroide. Het concert op 28 november is echt de moeite waard om een bezoek aan te brengen. Klik op de link. Concert Horizons romantiques..."
+    },
+    {
+      "bron_id": "anm",
+      "bron_naam": "ANM",
+      "datum": "2026-11-04",
+      "titel": "Muziek-beoefenaars gezocht",
+      "link": "https://www.a-n-m.nl/nieuws/muziek-beoefenaars-gezocht",
+      "excerpt": "Op 15 oktober werd bij de cultuurgroep een geslaagde uitvoering verzorgd door “Podium Callas” met liederen en pianomuziek uit de afgelopen vier eeuwen. Voor het komende jaar zoeken Elise de Blok,..."
+    },
+    {
+      "bron_id": "anm",
+      "bron_naam": "ANM",
+      "datum": "2026-11-01",
+      "titel": "Evaluatieverslag: ANM-evenement PROEF!",
+      "link": "https://www.a-n-m.nl/nieuws/evaluatieverslag-anm-evenement-proef",
+      "excerpt": "Datum evenement: Zaterdag 31 oktober 2026 Locatie: Beeldentuin van Marianne Lapidaire & Maison des Vins (Tina van Asch) 1. Samenvatting Het evenement PROEF! is zeer succesvol verlopen. Door te..."
+    },
+    {
+      "bron_id": "ern-paris",
+      "bron_naam": "ERN Paris",
+      "datum": "2026-10-28",
+      "titel": "Uitzicht op woensdag 28 oktober",
+      "link": "https://ernparis.fr/uitzicht-op-woensdag-28-oktober/",
+      "excerpt": "Ruth van der Waall-Schaeffer Schaamte"
+    },
+    {
+      "bron_id": "nedazur",
+      "bron_naam": "NEDAZUR",
+      "datum": "2026-10-28",
+      "titel": "Vrijwilligers gezocht",
+      "link": "https://www.nedazur.org/mijn-dnc/nieuws/28233-vrijwilligers-gezocht",
+      "excerpt": "Samen houden we de Nederlandse Club bruisend! Een gezellige Oranje Borrel, een stadswandeling, een klaverjasavond of een andere leuke activiteit: het begint met leden die een handje helpen. En dat..."
+    },
+    {
+      "bron_id": "nvlr",
+      "bron_naam": "NVLR",
+      "datum": "2026-10-27",
+      "titel": "Webinars bij de FANF",
+      "link": "https://www.nvlr.eu/nieuws/webinars-bij-de-fanf",
+      "excerpt": "Er komt weer een nieuw webinar bij de FANF. Zie de nieuwsbrief via deze link. Binnenkort, Bouwen en verbouwen in Frankrijk, waar op te letten Tijdstip: 24 november van 19.00u -21.00u Spreker:..."
+    },
+    {
+      "bron_id": "nlvp",
+      "bron_naam": "NLVP",
+      "datum": "2026-10-24",
+      "titel": "29 november – Sinterklaasfeest",
+      "link": "https://nlvp.fr/29-november-sinterklaasfeest/",
+      "excerpt": "Goed nieuws uit Spanje !!! De Nederlandse vereniging heeft namelijk de volgende brief van Sinterklaas ontvangen : Lieve kinderen van Parijs en omgeving, Mijn Pieten hebben mij verteld dat jullie heel lief zijn geweest dit jaar. Geweldig ! Daarom heb ik besloten met een omweg…"
+    },
+    {
+      "bron_id": "nlvp",
+      "bron_naam": "NLVP",
+      "datum": "2026-10-24",
+      "titel": "19 November : Wijnavond",
+      "link": "https://nlvp.fr/19-november-wijnavond/",
+      "excerpt": "Op donderdag 19 november komt de Beaujolais nouveau weer op tafel. Zoals vorig jaar gaan we de beaujolais samen proeven in het cafe Basile. Ieder lid krijgt het eerste glas aangeboden door onze vereniging op afgifte van een bonnetje Voor het bonnetje kunt u zich wenden tot…"
+    },
+    {
+      "bron_id": "bourgondische-zaken",
+      "bron_naam": "Bourgondische Zaken",
+      "datum": "2026-10-22",
+      "titel": "Geslaagd bezoek aan Opus Gothique",
+      "link": "https://bourgondischezaken.com/geslaagd-bezoek-aan-opus-gothique/",
+      "excerpt": "Op zaterdag 17 oktober organiseerde Bourgondische Zaken een rondleiding op het bouwproject Opus Gothique in Saint Léger de Fougeret. In het herfstnummer 2026 staat een artikel over deze bijzondere onderneming. De Amerikaanse paleontoloog Donald Russell, ook specialist in…"
+    },
+    {
+      "bron_id": "nlvp",
+      "bron_naam": "NLVP",
+      "datum": "2026-10-17",
+      "titel": "25 oktober – Koffieochtend",
+      "link": "https://nlvp.fr/25-oktober-koffieochtend/",
+      "excerpt": "Zondag 25 oktober is het weer tijd voor onze maandelijkse koffieochtend bij Au Père Tranquille. Schuif gezellig aan voor een goede kop koffie, leuke gesprekken en vertrouwde gezichten. We zitten zoals gebruikelijk op de eerste etage, van 10.30 tot 12.00 uur. Iedereen is van…"
+    },
+    {
+      "bron_id": "ern-paris",
+      "bron_naam": "ERN Paris",
+      "datum": "2026-10-17",
+      "titel": "Zondag 17 januari – Kerkdienst (Kerk+YouTube)",
+      "link": "https://ernparis.fr/zondag-17-januari-kerkdienst-kerkyoutube/",
+      "excerpt": "Voorganger: ds. Henrieke van Thije Ouderling van dienst: Rianne Courtin Organist: nnb. Collecte: nnb. Dienst in de kerk en via YouTube Aanvang 9:45"
+    },
+    {
+      "bron_id": "nedazur",
+      "bron_naam": "NEDAZUR",
+      "datum": "2026-10-13",
+      "titel": "Actie: 50% korting op het lidmaatschap 2026",
+      "link": "https://www.nedazur.org/mijn-dnc/nieuws/actie-50-korting-op-het-lidmaatschap-2026",
+      "excerpt": "Het lidmaatschap geeft u toegang tot alle activiteiten en evenementen die door de Nederlandse Club worden georganiseerd, al dan niet tegen betaling van een speciaal voor leden vastgesteld bedrag...."
+    },
+    {
+      "bron_id": "atelier-neerlandais",
+      "bron_naam": "Atelier Néerlandais",
+      "datum": "2026-10-12",
+      "titel": "Atelier Néerlandais netwerk-event @DDW",
+      "link": "https://atelierneerlandais.com/atelier-neerlandais-netwerk-event-ddw-2/",
+      "excerpt": "Op 17 oktober a.s. organiseert het Atelier Néerlandais een netwerk-event tijdens de Dutch Design Week in Eindhoven. Dit is een kans om andere makers, ondernemers en creatievelingen te ontmoeten en te ontdekken wat het Atelier Néerlandais voor jou kan betekenen. Kom vooral…"
+    },
+    {
+      "bron_id": "anm",
+      "bron_naam": "ANM",
+      "datum": "2026-10-08",
+      "titel": "Winter-opening Jardin de Sculptures, Fayence",
+      "link": "https://www.a-n-m.nl/nieuws/winter-opening-jardin-de-sculptures-fayence",
+      "excerpt": "De zomers zijn altijd warm in Zuid Frankrijk maar de afgelopen zomer steeg het kwik langdurig wel heel enthousiast. Het gevolg was, dat de Jardin de Sculptures, na twee succesvolle expositie..."
+    },
+    {
+      "bron_id": "nedazur",
+      "bron_naam": "NEDAZUR",
+      "datum": "2026-10-05",
+      "titel": "Nieuw Bestuur",
+      "link": "https://www.nedazur.org/mijn-dnc/nieuws/nieuw-bestuur",
+      "excerpt": "Op maandag 28 september 2026 is tijdens een Buitengewone Algemene Ledenvergadering een nieuw bestuur voor DNC gekozen. Met zeven kandidaten voor zeven functies werd het bestuur bij acclamatie..."
+    },
+    {
+      "bron_id": "anm",
+      "bron_naam": "ANM",
+      "datum": "2026-10-05",
+      "titel": "Cleveringalezing 28 november",
+      "link": "https://www.a-n-m.nl/nieuws/cleveringalezing-28-november",
+      "excerpt": "Hierbij willen wij u van harte uitnodigen voor de Cleveringabijeenkomst die dit jaar op zaterdag 28 november wordt gehouden. De spreker is Lucia van Geuns. Haar lezing is getiteld “Geopolitiek van..."
+    }
+  ]
+}
