@@ -11,7 +11,7 @@ export const jsonUit = (data: unknown, status = 200, extra: Record<string, strin
 
 export const doorsturen = (pad: string, extra: Record<string, string> = {}) => new Response(null, { status: 303, headers: { location: pad, ...KOPPEN, ...extra } });
 
-/** Bij een POST met een Origin-kop moet die van onze eigen host zijn (aanvulling op SameSite=Strict). */
+/** Bij een POST met een Origin-kop moet die van onze eigen host zijn (aanvulling op SameSite=Lax). */
 export function zelfdeHerkomst(req: Request): boolean {
   const o = req.headers.get("origin");
   if (!o) return true;

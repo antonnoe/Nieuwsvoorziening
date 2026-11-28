@@ -1,6 +1,9 @@
 // Toegang tot de redactie-app (/redactie), zonder mailservice (28-11-2026).
 //  - Beheerder (Anton): de sleutel REDACTIE_SECRET (terugval CRON_SECRET) in een POST-formulier; daarna een HMAC-cookie
-//    (httpOnly, Secure, SameSite=Strict, Path=/redactie). Het geheim staat nooit in de cookie of de url.
+//    (httpOnly, Secure, SameSite=Lax, Path=/redactie), een jaar geldig en bij elk bezoek verlengd. Het geheim staat nooit in de cookie of de url.
+//    Lax (sinds 28-11-2026, was Strict): met Strict stuurt de browser het cookie niet mee als je de app opent via een link uit een andere app
+//    (mail, chat, bladwijzer van een andere site); dan stond je telkens voor het inlogscherm. Acties zijn POST en worden door Lax niet
+//    cross-site meegestuurd, plus de Origin-controle in redactie-http.ts.
 //  - Redacteur (vrijwilliger): een persoonlijke link /redactie/welkom#<token>. Het token is 32 willekeurige bytes; in de database staat alleen de
 //    SHA-256-hash (tabel nv_redacteuren). Openen van de link zet een cookie van 90 dagen (verlengd bij gebruik, zie proxy.ts); intrekken sluit hem.
 //  - Rem: hooguit 5 foute pogingen per 10 minuten per afzender.
@@ -12,7 +15,9 @@ import { TabelOntbreekt, type Opslag } from "@/lib/motor/opslag";
 import type { Redacteur, RedacteurRol } from "@/lib/motor/types";
 
 export const REDACTIE_COOKIE = "nv_redactie";
-export const BEHEERDER_GELDIG_SECONDEN = 7 * 86400;
+export const BEHEERDER_GELDIG_SECONDEN = 365 * 86400;
+/** Een beheerderscookie wordt hooguit eens per dag vernieuwd (proxy.ts). */
+export const BEHEERDER_VERNIEUW_NA_SECONDEN = 86400;
 export const REDACTEUR_GELDIG_SECONDEN = 90 * 86400;
 export const TOKEN_LENGTE = 43; // 32 bytes in base64url
 
@@ -49,7 +54,7 @@ export function maakBeheerderCookie(nu = Date.now()): string | null {
 export const maakRedacteurCookie = (token: string) => `r.${token}`;
 
 export function cookieKop(waarde: string, maxAge: number): string {
-  return `${REDACTIE_COOKIE}=${waarde}; Path=/redactie; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+  return `${REDACTIE_COOKIE}=${waarde}; Path=/redactie; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 }
 export const wisCookieKop = () => cookieKop("", 0);
 
@@ -85,6 +90,14 @@ export async function redacteurVoorToken(token: unknown, opslag: Opslag | null):
  * Wat doet de proxy met het cookie? "verleng": geldige, niet ingetrokken redacteur. "wis": het token bestaat niet (meer) of is ingetrokken.
  * "laat": geen redacteurscookie, of de opslag is onbereikbaar (dan wissen we niets: een storing mag niemand uitloggen).
  */
+/** Nieuwe waarde voor een geldig beheerderscookie dat ouder is dan een dag (rollend een jaar geldig); anders null. */
+export function beheerderVernieuwing(cookie: string | undefined, nu = Date.now()): string | null {
+  if (!cookie || !cookie.startsWith("b.") || !beheerderCookieGeldig(cookie, nu)) return null;
+  const exp = Number(cookie.split(".")[1]);
+  if (exp - Math.floor(nu / 1000) > BEHEERDER_GELDIG_SECONDEN - BEHEERDER_VERNIEUW_NA_SECONDEN) return null;
+  return maakBeheerderCookie(nu);
+}
+
 export async function cookieVerlenging(cookie: string | undefined, opslag: Opslag | null): Promise<"verleng" | "wis" | "laat"> {
   if (!cookie || !cookie.startsWith("r.")) return "laat";
   const token = cookie.slice(2);

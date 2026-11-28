@@ -112,7 +112,7 @@ test("beheerder: sleutel REDACTIE_SECRET (terugval CRON_SECRET); het cookie beva
   const c = maakBeheerderCookie(nu)!;
   assert.ok(c.startsWith("b.") && !c.includes(GEHEIM));
   assert.deepEqual(await bepaalToegang(c, null, nu + 3600_000), { rol: "beheerder", naam: "Beheerder", id: null });
-  assert.equal(await bepaalToegang(c, null, nu + 8 * 86400_000), null, "na 7 dagen verlopen");
+  assert.equal(await bepaalToegang(c, null, nu + 366 * 86400_000), null, "na een jaar verlopen");
   const [b, exp, sig] = c.split(".");
   assert.equal(await bepaalToegang(`${b}.${Number(exp) + 99999}.${sig}`, null, nu), null, "verlengd zonder geldige handtekening");
   assert.equal(await bepaalToegang(`${b}.${exp}.${sig.slice(0, -1)}${sig.endsWith("0") ? "1" : "0"}`, null, nu), null);
@@ -122,9 +122,9 @@ test("beheerder: sleutel REDACTIE_SECRET (terugval CRON_SECRET); het cookie beva
   assert.equal(await bepaalToegang(c, null, nu), null, "een cookie met een ander geheim klopt niet");
 });
 
-test("cookie: httpOnly, Secure, SameSite=Strict, Path=/redactie; Cookie-header lezen", () => {
+test("cookie: httpOnly, Secure, SameSite=Lax, Path=/redactie; Cookie-header lezen", () => {
   const k = cookieKop("b.1.2", 604800);
-  assert.match(k, new RegExp(`^${REDACTIE_COOKIE}=b\\.1\\.2; Path=/redactie; HttpOnly; Secure; SameSite=Strict; Max-Age=604800$`));
+  assert.match(k, new RegExp(`^${REDACTIE_COOKIE}=b\\.1\\.2; Path=/redactie; HttpOnly; Secure; SameSite=Lax; Max-Age=604800$`));
   assert.equal(leesCookie("a=1; nv_redactie=r.abc; b=2"), "r.abc");
   assert.equal(leesCookie("nv_redactie_x=1"), undefined);
   assert.equal(leesCookie(null), undefined);
@@ -156,7 +156,7 @@ test("proxy: verlengt het cookie alleen als het token geldig is; ingetrokken of 
   assert.equal(await cookieVerlenging(geldig, opslag), "wis", "ingetrokken");
 });
 
-test("proxy: zet bij een geldig token 90 dagen (httpOnly, Secure, strict, Path /redactie) en wist een ongeldig token; niets zonder cookie", async () => {
+test("proxy: zet bij een geldig token 90 dagen (httpOnly, Secure, lax, Path /redactie) en wist een ongeldig token; niets zonder cookie", async () => {
   const opslag = new GeheugenOpslag();
   const u = await maakVrijwilliger(opslag, "Marijke");
   assert.ok(u.ok);
@@ -177,7 +177,7 @@ test("proxy: zet bij een geldig token 90 dagen (httpOnly, Secure, strict, Path /
     assert.match(gezet, /Max-Age=7776000/);
     assert.match(gezet, /HttpOnly/i);
     assert.match(gezet, /Secure/i);
-    assert.match(gezet, /SameSite=strict/i);
+    assert.match(gezet, /samesite=lax/i);
     assert.match(gezet, /Path=\/redactie/);
     assert.equal((await proxy(maak(undefined))).headers.get("set-cookie"), null);
     assert.equal((await proxy(maak("b.1.2"))).headers.get("set-cookie"), null);
@@ -398,7 +398,7 @@ test("route aanmelden: juiste sleutel zet het cookie (zonder geheim erin), foute
   assert.equal(goed.status, 303);
   assert.equal(goed.headers.get("location"), "/redactie");
   const c = goed.headers.get("set-cookie") || "";
-  assert.match(c, /^nv_redactie=b\.\d+\.[0-9a-f]{64}; Path=\/redactie; HttpOnly; Secure; SameSite=Strict; Max-Age=604800$/);
+  assert.match(c, /^nv_redactie=b\.\d+\.[0-9a-f]{64}; Path=\/redactie; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000$/);
   assert.ok(!c.includes(GEHEIM));
   for (let i = 0; i < 5; i++) assert.equal((await aanmelden(post("/redactie/aanmelden", { body: form({ sleutel: "fout" }), ip: "9.9.9.9" }))).headers.get("location"), "/redactie/inloggen?fout=onjuist");
   const geremd = await aanmelden(post("/redactie/aanmelden", { body: form({ sleutel: GEHEIM }), ip: "9.9.9.9" }));
@@ -458,7 +458,7 @@ test("routes: een persoonlijke link maken, activeren en gebruiken; alleen de has
     const act = await activeer(post("/redactie/welkom/activeer", { json: { token: j.token } }));
     assert.equal(act.status, 200);
     const cookie = act.headers.get("set-cookie") || "";
-    assert.match(cookie, new RegExp(`^nv_redactie=r\\.${j.token}; Path=/redactie; HttpOnly; Secure; SameSite=Strict; Max-Age=7776000$`));
+    assert.match(cookie, new RegExp(`^nv_redactie=r\\.${j.token}; Path=/redactie; HttpOnly; Secure; SameSite=Lax; Max-Age=7776000$`));
     // Met dit cookie komt een redacteur binnen, maar niet bij /mensen/maak.
     const metCookie = `r.${j.token}`;
     assert.equal((await maakMens(post("/redactie/mensen/maak", { json: { naam: "Piet" }, cookie: metCookie }))).status, 403);
@@ -499,4 +499,20 @@ test("routes: tekenen en gebruiken vragen een geldig cookie; zonder cookie 401; 
     assert.deepEqual(await r.json(), { ok: false, melding: TEKEN_MELDING });
     assert.ok(!log.some((l) => l.includes("storage")), "niets naar Storage");
   });
+});
+
+test("beheerder blijft ingelogd: cookie rollend een jaar, hooguit eens per dag vernieuwd, ongeldig nooit", async () => {
+  const { beheerderVernieuwing, maakBeheerderCookie, bepaalToegang } = await import("../lib/redactie-toegang");
+  const oud = process.env.REDACTIE_SECRET; process.env.REDACTIE_SECRET = "geheim-voor-test";
+  try {
+    const nu = Date.parse("2026-11-28T12:00:00Z");
+    const c = maakBeheerderCookie(nu)!;
+    assert.equal(beheerderVernieuwing(c, nu + 3600_000), null, "zelfde dag: niets");
+    const later = nu + 200 * 86400_000;
+    const n = beheerderVernieuwing(c, later)!;
+    assert.ok(n && n !== c);
+    assert.ok(await bepaalToegang(n, null, later + 360 * 86400_000), "na vernieuwing weer een jaar");
+    assert.equal(beheerderVernieuwing("b.1.ongeldig", later), null);
+    assert.equal(beheerderVernieuwing("r.x", later), null);
+  } finally { if (oud === undefined) delete process.env.REDACTIE_SECRET; else process.env.REDACTIE_SECRET = oud; }
 });
