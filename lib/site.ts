@@ -166,6 +166,15 @@ export function onderschrift(credit: { bron?: string; maker?: string; naam?: str
 /** Vaste regel onder de tekst op de artikelpagina en in de redactie-app (weergave, geen deel van de opgeslagen tekst; besluit 28-11-2026). */
 /** Blok "Over dit bericht" op de artikelpagina (besluit 28-11-2026, vervangt "Verantwoording" en de vaste tekst "Gecontroleerd ✓ ja"). */
 export const geplaatstTekst = (iso: string) => `Door ons geplaatst op ${datumLang(iso)}.`;
-export const totStandTekst = (aantal: number) => `Kwaliteitscontrole: vertaald en samengesteld uit ${aantalBronnen(aantal)}, herschreven in eigen woorden.`;
+/** Persbericht: altijd 2 of meer bronnen. Overheidsbericht: mag 1 bron zijn, en dan staat de officiële afzender er met naam. */
+export function totStandTekst(b: { soort?: string; regime?: string; bronnen: { naam?: string; url?: string }[] }): string {
+  const n = b.bronnen.length;
+  const overheid = b.soort === "overheid" || b.regime === "overheid";
+  if (overheid && n === 1) {
+    const host = (() => { try { return new URL(b.bronnen[0].url || "").hostname.replace(/^www\./, ""); } catch { return ""; } })();
+    return `Kwaliteitscontrole: vertaald uit een officieel overheidsbericht${host ? ` van ${host}` : ""}, herschreven in eigen woorden.`;
+  }
+  return `Kwaliteitscontrole: vertaald en samengesteld uit ${aantalBronnen(n)}${overheid ? " van de overheid" : ""}, herschreven in eigen woorden.`;
+}
 export const EIGEN_WOORDEN = "Tekst en foto's nemen we niet over; de originelen staan bij Bronnen.";
 export const HERFORMULERING = "Dit bericht is een eigen herformulering en vertaling van berichtgeving uit de bronnen hieronder.";

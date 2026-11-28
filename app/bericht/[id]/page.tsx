@@ -61,7 +61,7 @@ export default async function BerichtPagina({ params }: { params: P }) {
             <div className="paneel">
               <h4>Over dit bericht</h4>
               <p className="totstand">{geplaatstTekst(b.gepubliceerdOp)}</p>
-              <p className="totstand">{totStandTekst(b.bronnen.length)} {EIGEN_WOORDEN}</p>
+              <p className="totstand">{totStandTekst(b)} {EIGEN_WOORDEN}</p>
               <div className="rij"><span>Correcties</span><a href="/werkwijze#correcties">Zo melden</a></div>
               <a className="link" href="/werkwijze">Zo werken wij</a>
             </div>

@@ -519,8 +519,11 @@ test("beheerder blijft ingelogd: cookie rollend een jaar, hooguit eens per dag v
 
 test("artikelpagina: blok 'Over dit bericht' met aantal bronnen uit de gegevens, zin over eigen woorden, geen vaste 'Gecontroleerd ✓ ja'", async () => {
   const { totStandTekst, EIGEN_WOORDEN, geplaatstTekst } = await import("../lib/site");
-  assert.equal(totStandTekst(1), "Kwaliteitscontrole: vertaald en samengesteld uit 1 bron, herschreven in eigen woorden.");
-  assert.equal(totStandTekst(4), "Kwaliteitscontrole: vertaald en samengesteld uit 4 bronnen, herschreven in eigen woorden.");
+  const br = (n: number) => Array.from({ length: n }, (_, i) => ({ naam: `B${i}`, url: `https://www.service-public.gouv.fr/a${i}` }));
+  assert.equal(totStandTekst({ soort: "pers", bronnen: br(4) }), "Kwaliteitscontrole: vertaald en samengesteld uit 4 bronnen, herschreven in eigen woorden.");
+  assert.equal(totStandTekst({ soort: "overheid", bronnen: br(1) }), "Kwaliteitscontrole: vertaald uit een officieel overheidsbericht van service-public.gouv.fr, herschreven in eigen woorden.");
+  assert.equal(totStandTekst({ soort: "overheid", bronnen: br(2) }), "Kwaliteitscontrole: vertaald en samengesteld uit 2 bronnen van de overheid, herschreven in eigen woorden.");
+  assert.doesNotMatch(totStandTekst({ soort: "pers", bronnen: br(2) }), /1 bron/);
   assert.equal(EIGEN_WOORDEN, "Tekst en foto's nemen we niet over; de originelen staan bij Bronnen.");
   assert.equal(geplaatstTekst("2026-11-28T10:00:00Z"), "Door ons geplaatst op 28 november 2026.");
   const { readFileSync: lees } = await import("node:fs");
