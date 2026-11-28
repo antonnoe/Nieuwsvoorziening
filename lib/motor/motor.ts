@@ -32,7 +32,7 @@ import { overheidPoort } from "./overheidpoort";
 import { dagStart } from "./tijd";
 import { leesSignaal, type Bericht, type Bron, type Cluster, type PeilParameter, type PeilSignaalNieuw, type StapResultaat, type Synthese } from "./types";
 import { beoordeelSignaal } from "./signaal";
-import { draaiRadar, herkoppelOpenTips, RADAR_BEWAAR_DAGEN } from "./radar";
+import { draaiRadar, herkoppelOpenTips, sluitGepubliceerdeTips, RADAR_BEWAAR_DAGEN } from "./radar";
 import { laadBronnenLijst, kiesOogstBronnen, actieveRadarBronnen, GEEN_ACTIEVE_BRONNEN_MELDING } from "./bronnenlijst";
 import { isVerbodenBron } from "./config";
 import { draaiOverheidKort, OVERHEIDKORT_BEWAAR_DAGEN } from "./overheidkort";
@@ -203,6 +203,14 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     } catch (e) {
       noteer({ stap: "radar_herkoppel", ok: false, fout: fout(e) });
     }
+  }
+
+  // 2e. Open tips die al als bericht live staan, sluiten (zelfde bron of zelfde Nederlandse werktitel; geen model).
+  try {
+    const r = await sluitGepubliceerdeTips({ opslag: o.opslag, nu });
+    if (r.bekeken) noteer({ stap: "radar_gepubliceerd", ok: true, aantal: r.gesloten, detail: r });
+  } catch (e) {
+    noteer({ stap: "radar_gepubliceerd", ok: false, fout: fout(e) });
   }
 
   // 3. Open pool binnen het venster

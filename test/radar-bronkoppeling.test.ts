@@ -226,3 +226,32 @@ test("radarVorm: persbronnen alleen als ze er zijn; overheidskandidaten blijven 
   assert.deepEqual(radarVorm({ ...basis, persBronnen: [{ naam: "Le Monde", url: "https://lemonde.test/x", datum: "2026-11-27" }] }).persbronnen, [{ naam: "Le Monde", url: "https://lemonde.test/x", datum: "2026-11-27" }]);
   assert.equal(overheidKandidaten([KERST, PERS_A]).length, 1);
 });
+
+// ---- Al gepubliceerd (28-11-2026): echte open tips en echte berichten -------------------------------------------
+import { inhoudsWoorden, sluitGepubliceerdeTips, zoekGepubliceerdVoorTip } from "../lib/motor/radar";
+import { readFileSync as leesBestand } from "node:fs";
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const echt: any = JSON.parse(leesBestand(new URL("./fixtures/radar-gepubliceerd-2026-11-28.json", import.meta.url), "utf8"));
+
+test("al gepubliceerd: alleen de minimumloontip sluit (echte tips en berichten van 28-11-2026); een vervolg zoals de rampstatus blijft open", () => {
+  for (const t of echt.tips) assert.equal(zoekGepubliceerdVoorTip(t, echt.berichten), t.verwacht, t.werktitel);
+});
+
+test("al gepubliceerd: dezelfde bron sluit de tip, ook zonder woordovereenkomst; weggehaald of concept telt niet", () => {
+  const b = { id: "x", kop: "Iets heel anders", samenvatting: "", status: "gepubliceerd" as const, redactie: null as "weg" | null, bronnen: [{ url: "https://www.service-public.gouv.fr/particuliers/actualites/A99999/" }] };
+  assert.equal(zoekGepubliceerdVoorTip({ werktitel: "kerstpremie", bronUrls: ["http://service-public.gouv.fr/particuliers/actualites/A99999?xtor=1"] }, [b]), "x");
+  assert.equal(zoekGepubliceerdVoorTip({ werktitel: "kerstpremie", bronUrls: ["https://www.service-public.gouv.fr/particuliers/actualites/A99999"] }, [{ ...b, redactie: "weg" }]), null);
+  assert.equal(zoekGepubliceerdVoorTip({ werktitel: "kerstpremie", bronUrls: ["https://www.service-public.gouv.fr/particuliers/actualites/A99999"] }, [{ ...b, status: "concept" as const }]), null);
+  assert.deepEqual(inhoudsWoorden("minimumloon stijgt per 1 december"), ["minimumloon"]);
+});
+
+test("al gepubliceerd: de opruimstap sluit open tips in de opslag (geen model)", async () => {
+  const opslag = new GeheugenOpslag();
+  const nu = Date.parse("2026-11-28T21:00:00Z");
+  await opslag.radarOpslaan([{ signaalUrl: "https://frankrijkactueel.nl/posts/x", signaalDatum: "2026-11-27T05:00:00Z", werktitel: "minimumloon stijgt per 1 december", categorie: "Belastingen", relevantie: "r", status: "klaar voor redactie", primaireBron: null, berichtId: null, beoordeeldOp: new Date(nu).toISOString() }]);
+  const b = echt.berichten[0];
+  await opslag.slaBerichtOp({ id: b.id, kop: b.kop, samenvatting: b.samenvatting, tekst: "", categorie: "economie en ondernemen", score: 70, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [], beeldUrl: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: "2026-11-26T11:00:00Z" } as never);
+  const r = await sluitGepubliceerdeTips({ opslag, nu });
+  assert.deepEqual(r, { bekeken: 1, gesloten: 1 });
+  assert.equal((await opslag.radarOpen(10)).length, 0);
+});

@@ -299,6 +299,58 @@ export function zoekBestaandBericht(zoektermen: string[], berichten: Pick<Opgesl
   return beste?.id ?? null;
 }
 
+// ---- Al gepubliceerd? (28-11-2026) ------------------------------------------------------------------------------
+// Gemeten: de tip "minimumloon stijgt per 1 december" stond open terwijl bericht 523a0d4d ("Minimumloon in Frankrijk stijgt op
+// 1 december ...") al twee dagen live stond. De oude controle vergeleek alleen de Franse zoektermen met de Nederlandse kop, en de
+// herkoppeling (stap 2d) controleerde niets. Nu twee controles zonder model: (1) een bron van de tip is al bron van een gepubliceerd
+// bericht; (2) de inhoudswoorden van de Nederlandse werktitel staan in kop of samenvatting van een gepubliceerd bericht.
+
+const STOP_NL = new Set(["stijgt", "daalt", "wordt", "worden", "vanaf", "frankrijk", "franse", "frans", "nieuwe", "nieuw", "meer", "minder", "voor", "naar", "door", "over", "tegen", "onder", "tussen", "vanaf", "beschikbaar", "verplicht", "mogelijk", "januari", "februari", "maart", "april", "juni", "juli", "augustus", "september", "oktober", "november", "december"]);
+const kaleUrl = (u: string) => String(u || "").trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+
+/** Inhoudswoorden van een Nederlandse werktitel: 5+ letters, geen algemene werkwoorden of maanden. */
+export function inhoudsWoorden(titel: string): string[] {
+  return [...new Set(zonder(titel).split(" ").filter((w) => w.length >= 5 && !STOP_NL.has(w)))];
+}
+
+type GepubliceerdBericht = Pick<OpgeslagenBericht, "id" | "kop" | "samenvatting" | "status" | "redactie"> & { bronnen?: { url: string }[] };
+
+/** Het id van een gepubliceerd bericht over hetzelfde onderwerp als deze tip, of null. */
+export function zoekGepubliceerdVoorTip(tip: { werktitel: string; bronUrls: string[] }, berichten: GepubliceerdBericht[]): string | null {
+  const live = berichten.filter((b) => b.status === "gepubliceerd" && b.redactie !== "weg");
+  const urls = new Set(tip.bronUrls.map(kaleUrl).filter(Boolean));
+  if (urls.size) for (const b of live) if ((b.bronnen || []).some((x) => urls.has(kaleUrl(x.url)))) return b.id;
+  const woorden = inhoudsWoorden(tip.werktitel);
+  if (!woorden.length) return null;
+  let beste: { id: string; n: number } | null = null;
+  for (const b of live) {
+    const h = ` ${zonder(`${b.kop} ${b.samenvatting}`)} `;
+    const n = woorden.filter((w) => h.includes(` ${w}`)).length;
+    const genoeg = woorden.length === 1 ? n === 1 && woorden[0].length >= 8 : n >= Math.max(2, Math.ceil(woorden.length * 0.75));
+    if (genoeg && (!beste || n > beste.n)) beste = { id: b.id, n };
+  }
+  return beste?.id ?? null;
+}
+
+/** Open tips die al als bericht live staan, sluiten (status "al gepubliceerd" met het bericht). Geen model. */
+export async function sluitGepubliceerdeTips(o: { opslag: Opslag; nu?: number }): Promise<{ bekeken: number; gesloten: number }> {
+  const nu = o.nu ?? Date.now();
+  let tips: RadarRij[] = [];
+  try { tips = await o.opslag.radarOpen(200); } catch { return { bekeken: 0, gesloten: 0 }; }
+  tips = tips.filter((t) => t.status !== "al gepubliceerd");
+  if (!tips.length) return { bekeken: 0, gesloten: 0 };
+  const sinds = new Date(nu - RADAR_BRONNEN_DAGEN * 86400_000).toISOString();
+  const berichten = await o.opslag.berichtenVoorRedactie(sinds, 500).catch(() => [] as OpgeslagenBericht[]);
+  let gesloten = 0;
+  for (const t of tips) {
+    const bronUrls = [...(t.primaireBron || []), ...(t.persBronnen || [])].map((b) => b.url);
+    const id = zoekGepubliceerdVoorTip({ werktitel: t.werktitel, bronUrls }, berichten);
+    if (!id) continue;
+    try { await o.opslag.radarKoppelBericht(t.id, id, nu); gesloten += 1; } catch { /* volgende run opnieuw */ }
+  }
+  return { bekeken: tips.length, gesloten };
+}
+
 export const SYSTEEM_RADAR_BEVESTIG = `Je controleert of Franse overheidsberichten over DEZELFDE maatregel gaan als een onderwerp. Je krijgt een onderwerp (een korte Nederlandse omschrijving) en genummerde kandidaten (kop en omschrijving van een overheidsbron). Kies alleen de kandidaten die over precies dezelfde maatregel of regeling gaan, niet over een verwant onderwerp. Bij twijfel kies je niets.
 Antwoord uitsluitend met JSON: {"matches": [nummers]} (een lege lijst bij geen match of twijfel).`;
 
@@ -648,13 +700,19 @@ export async function draaiRadar(o: RadarOpties): Promise<RadarUitslag> {
     let alGepubliceerd = 0, klaarVoorRedactie = 0, klaarMetPers = 0, handmatig = 0;
     for (const g of gekozen) {
       const basis = { signaalUrl: g.item.url, signaalDatum: g.item.datum, werktitel: g.werktitel, categorie: g.categorie, relevantie: g.relevantie, beoordeeldOp: new Date(nu).toISOString() };
-      const bestaand = zoekBestaandBericht(g.zoektermen, berichten);
+      const bestaand = zoekBestaandBericht(g.zoektermen, berichten) || zoekGepubliceerdVoorTip({ werktitel: g.werktitel, bronUrls: [] }, berichten);
       if (bestaand) {
         rijen.push({ ...basis, status: "al gepubliceerd", primaireBron: null, berichtId: bestaand });
         alGepubliceerd += 1;
         continue;
       }
       const k = await koppelBronnen({ werktitel: g.werktitel, zoektermen: g.zoektermen }, ctx);
+      const viaBron = zoekGepubliceerdVoorTip({ werktitel: "", bronUrls: [...k.overheid, ...k.pers].map((b) => b.url) }, berichten);
+      if (viaBron) {
+        rijen.push({ ...basis, status: "al gepubliceerd", primaireBron: null, berichtId: viaBron });
+        alGepubliceerd += 1;
+        continue;
+      }
       if (k.overheid.length) {
         rijen.push({ ...basis, status: "klaar voor redactie", primaireBron: k.overheid.map(naarBron), berichtId: null });
         uit.voorrangUrls.push(...k.overheid.map((b) => b.url));
