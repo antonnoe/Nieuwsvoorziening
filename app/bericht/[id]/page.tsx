@@ -4,7 +4,7 @@ import PeilRegel from "../../_componenten/PeilRegel";
 import Kaart, { Beeld } from "../../_componenten/Kaart";
 import Kop from "../../_componenten/Kop";
 import { NIEUWSBRIEF_URL } from "@/lib/netwerkbalk";
-import { BASIS_URL, CATEGORIE_VOL, EIGEN_WOORDEN, HERFORMULERING, totStandTekst, aantalBronnen, categorieSlug, datumLang, laadBericht, laadVerwant, leestijd, peilWeergave, veiligeUrl } from "@/lib/site";
+import { BASIS_URL, CATEGORIE_VOL, EIGEN_WOORDEN, HERFORMULERING, geplaatstTekst, totStandTekst, aantalBronnen, categorieSlug, datumLang, laadBericht, laadVerwant, leestijd, peilWeergave, veiligeUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 type P = Promise<{ id: string }>;
@@ -60,9 +60,8 @@ export default async function BerichtPagina({ params }: { params: P }) {
           <aside className="zij">
             <div className="paneel">
               <h4>Over dit bericht</h4>
-              <div className="rij"><span>Geplaatst</span><span>{datumLang(b.gepubliceerdOp)}</span></div>
-              <p className="totstand">{totStandTekst(b.bronnen.length)}</p>
-              <p className="totstand">{EIGEN_WOORDEN}</p>
+              <p className="totstand">{geplaatstTekst(b.gepubliceerdOp)}</p>
+              <p className="totstand">{totStandTekst(b.bronnen.length)} {EIGEN_WOORDEN}</p>
               <div className="rij"><span>Correcties</span><a href="/werkwijze#correcties">Zo melden</a></div>
               <a className="link" href="/werkwijze">Zo werken wij</a>
             </div>

@@ -518,10 +518,11 @@ test("beheerder blijft ingelogd: cookie rollend een jaar, hooguit eens per dag v
 });
 
 test("artikelpagina: blok 'Over dit bericht' met aantal bronnen uit de gegevens, zin over eigen woorden, geen vaste 'Gecontroleerd ✓ ja'", async () => {
-  const { totStandTekst, EIGEN_WOORDEN } = await import("../lib/site");
-  assert.equal(totStandTekst(1), "Door onze machine geschreven uit 1 bron en door de kwaliteitscontrole gekomen.");
-  assert.equal(totStandTekst(3), "Door onze machine geschreven uit 3 bronnen en door de kwaliteitscontrole gekomen.");
-  assert.match(EIGEN_WOORDEN, /eigen woorden/);
+  const { totStandTekst, EIGEN_WOORDEN, geplaatstTekst } = await import("../lib/site");
+  assert.equal(totStandTekst(1), "Kwaliteitscontrole: vertaald en samengesteld uit 1 bron, herschreven in eigen woorden.");
+  assert.equal(totStandTekst(4), "Kwaliteitscontrole: vertaald en samengesteld uit 4 bronnen, herschreven in eigen woorden.");
+  assert.equal(EIGEN_WOORDEN, "Tekst en foto's nemen we niet over; de originelen staan bij Bronnen.");
+  assert.equal(geplaatstTekst("2026-11-28T10:00:00Z"), "Door ons geplaatst op 28 november 2026.");
   const { readFileSync: lees } = await import("node:fs");
   const pagina = lees(new URL("../app/bericht/[id]/page.tsx", import.meta.url), "utf8");
   assert.match(pagina, /Over dit bericht/);
