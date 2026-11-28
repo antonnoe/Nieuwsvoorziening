@@ -4,7 +4,7 @@ import PeilRegel from "../../_componenten/PeilRegel";
 import Kaart, { Beeld } from "../../_componenten/Kaart";
 import Kop from "../../_componenten/Kop";
 import { NIEUWSBRIEF_URL } from "@/lib/netwerkbalk";
-import { BASIS_URL, CATEGORIE_VOL, HERFORMULERING, aantalBronnen, categorieSlug, datumLang, laadBericht, laadVerwant, leestijd, peilWeergave, veiligeUrl } from "@/lib/site";
+import { BASIS_URL, CATEGORIE_VOL, EIGEN_WOORDEN, HERFORMULERING, totStandTekst, aantalBronnen, categorieSlug, datumLang, laadBericht, laadVerwant, leestijd, peilWeergave, veiligeUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 type P = Promise<{ id: string }>;
@@ -42,7 +42,7 @@ export default async function BerichtPagina({ params }: { params: P }) {
           <article>
             <h2 className="titel">{b.kop}</h2>
             <span className="meta">
-              <time dateTime={b.gepubliceerdOp}>{datumLang(b.gepubliceerdOp)}</time> · {leestijd(b)} min leestijd · {aantalBronnen(b.bronnen.length)} · gecontroleerd
+              <time dateTime={b.gepubliceerdOp}>{datumLang(b.gepubliceerdOp)}</time> · {leestijd(b)} min leestijd · {aantalBronnen(b.bronnen.length)}
             </span>
             <p className="intro">{b.samenvatting}</p>
             <Beeld b={b} klasse="groot" />
@@ -59,9 +59,10 @@ export default async function BerichtPagina({ params }: { params: P }) {
           </article>
           <aside className="zij">
             <div className="paneel">
-              <h4>Verantwoording</h4>
+              <h4>Over dit bericht</h4>
               <div className="rij"><span>Geplaatst</span><span>{datumLang(b.gepubliceerdOp)}</span></div>
-              <div className="rij"><span>Gecontroleerd</span><span className="ja">✓ ja</span></div>
+              <p className="totstand">{totStandTekst(b.bronnen.length)}</p>
+              <p className="totstand">{EIGEN_WOORDEN}</p>
               <div className="rij"><span>Correcties</span><a href="/werkwijze#correcties">Zo melden</a></div>
               <a className="link" href="/werkwijze">Zo werken wij</a>
             </div>

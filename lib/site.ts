@@ -164,4 +164,7 @@ export function onderschrift(credit: { bron?: string; maker?: string; naam?: str
 }
 
 /** Vaste regel onder de tekst op de artikelpagina en in de redactie-app (weergave, geen deel van de opgeslagen tekst; besluit 28-11-2026). */
+/** Blok "Over dit bericht" op de artikelpagina (besluit 28-11-2026, vervangt "Verantwoording" en de vaste tekst "Gecontroleerd ✓ ja"). */
+export const totStandTekst = (aantal: number) => `Door onze machine geschreven uit ${aantalBronnen(aantal)} en door de kwaliteitscontrole gekomen.`;
+export const EIGEN_WOORDEN = "We schrijven elk bericht in eigen woorden. We nemen geen tekst of foto's uit de bronnen over en verwijzen naar het origineel.";
 export const HERFORMULERING = "Dit bericht is een eigen herformulering en vertaling van berichtgeving uit de bronnen hieronder.";

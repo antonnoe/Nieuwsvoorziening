@@ -516,3 +516,14 @@ test("beheerder blijft ingelogd: cookie rollend een jaar, hooguit eens per dag v
     assert.equal(beheerderVernieuwing("r.x", later), null);
   } finally { if (oud === undefined) delete process.env.REDACTIE_SECRET; else process.env.REDACTIE_SECRET = oud; }
 });
+
+test("artikelpagina: blok 'Over dit bericht' met aantal bronnen uit de gegevens, zin over eigen woorden, geen vaste 'Gecontroleerd ✓ ja'", async () => {
+  const { totStandTekst, EIGEN_WOORDEN } = await import("../lib/site");
+  assert.equal(totStandTekst(1), "Door onze machine geschreven uit 1 bron en door de kwaliteitscontrole gekomen.");
+  assert.equal(totStandTekst(3), "Door onze machine geschreven uit 3 bronnen en door de kwaliteitscontrole gekomen.");
+  assert.match(EIGEN_WOORDEN, /eigen woorden/);
+  const { readFileSync: lees } = await import("node:fs");
+  const pagina = lees(new URL("../app/bericht/[id]/page.tsx", import.meta.url), "utf8");
+  assert.match(pagina, /Over dit bericht/);
+  assert.doesNotMatch(pagina, /Verantwoording|✓ ja|· gecontroleerd/);
+});

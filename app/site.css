@@ -37,6 +37,7 @@ a:focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; border-
 .paneel .rij a { color: var(--maroon); font-weight: 700; }
 .paneel li .link { margin-top: 4px; font-size: 13px; }
 .paneel p { font-size: 14.5px; color: #3b3430; margin-bottom: 14px; }
+.paneel p.totstand { margin: 12px 0 0; padding-bottom: 12px; border-bottom: 1px solid var(--lijn); line-height: 1.5; }
 .paneel .knop { display: inline-block; }
 
 /* er is geen bijschrift: de ruimte die de schets daar geeft komt onder het beeld */
