@@ -20,7 +20,7 @@ window.addEventListener("message", function (e) {
 
 Aandachtspunten
 - Alleen de volgende sites mogen de pagina in een iframe tonen (Content-Security-Policy `frame-ancestors`): www.nederlanders.fr, nederlanders.fr, *.ning.com, infofrankrijk.com, *.infofrankrijk.com en infopoche.fr. Elke andere site krijgt een leeg vak.
-- Het tabblad "NL'ers in FR" leest tijdelijk uit nlfr-menu (`/api/actueel`, tegels infofrankrijk en verenigingen) tot die bronnen naar deze motor zijn verhuisd.
+- Het tabblad "NL'ers in FR" komt sinds 28-11-2026 uit de eigen rubrieken (`lib/netwerk.ts`, `/api/netwerk`), niet meer uit nlfr-menu.
 - Links openen in een nieuw tabblad; de tabs blijven binnen de iframe.
 
 ## Zijbalk (vervangt nlfr-menu /sidebar-nieuws)
