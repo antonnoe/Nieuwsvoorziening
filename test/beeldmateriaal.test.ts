@@ -71,7 +71,7 @@ test("detailpagina: een onbekend id geeft 404 (notFound)", async () => {
 
 test("raster: elk beeld heeft het id als anker en linkt in hetzelfde tabblad naar de detailpagina; detailpagina's staan in de sitemap", async () => {
   const { default: Pagina } = await import("../app/beeldmateriaal/page");
-  const h = renderToStaticMarkup(createElement(Pagina));
+  const h = renderToStaticMarkup(await (Pagina as unknown as () => Promise<ReturnType<typeof createElement>>)());
   for (const b of ILLUSTRATIES.beelden) {
     assert.ok(h.includes(`id="${b.id}"`), b.id);
     assert.ok(h.includes(`href="/beeldmateriaal/${b.id}"`), b.id);
@@ -79,4 +79,18 @@ test("raster: elk beeld heeft het id als anker en linkt in hetzelfde tabblad naa
   assert.ok(!/class="beeldlink"[^>]*target=/.test(h), "geen target=_blank op de rasterlink");
   const urls = (await Sitemap()).map((x) => x.url);
   for (const b of ILLUSTRATIES.beelden) assert.ok(urls.some((u) => u.endsWith(`/beeldmateriaal/${b.id}`)), b.id);
+});
+
+test("tekeningen van de redactie: alleen https-svg, naam of terugval, en ze staan niet in de automatische keuze", async () => {
+  const { leesTekeningen } = await import("../lib/beeldmateriaal");
+  const echt = [
+    { id: "a3fa4ae7", url: "https://mqkhfyvrizgmmmcbdkxh.supabase.co/storage/v1/object/public/nv-tekeningen/2026-11-29-3420896c-3471-4b70-81b8-d3a159e2d4d1.svg", naam: "Renners bij geoglief op heuvel", gemaaktOp: "2026-11-29T21:05:01Z" },
+    { id: "x", url: "http://voorbeeld.test/a.svg", naam: "onveilig", gemaaktOp: "2026-11-29T21:05:01Z" },
+    { id: "y", url: "https://voorbeeld.test/a.png", naam: "geen svg", gemaaktOp: "2026-11-29T21:05:01Z" },
+    { id: "z", url: "https://voorbeeld.test/b.svg", naam: "  ", gemaaktOp: "2026-11-29T21:05:01Z" },
+  ];
+  const t = leesTekeningen(echt);
+  assert.deepEqual(t.map((x) => x.naam), ["Renners bij geoglief op heuvel", "Tekening van de redactie"]);
+  const { readFileSync: lees } = await import("node:fs");
+  assert.doesNotMatch(lees(new URL("../lib/motor/illustraties.ts", import.meta.url), "utf8"), /tekening/i, "de motor kiest geen tekeningen");
 });

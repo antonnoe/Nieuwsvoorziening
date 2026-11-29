@@ -58,3 +58,18 @@ export function beeldDetail(id: string): (Illustratie & { categorieKop: string; 
 
 /** Alle id's met een detailpagina (voor generateStaticParams en de sitemap). */
 export const beeldIds = (): string[] => ILLUSTRATIES.beelden.map((b) => b.id);
+
+// ---- Getekend door de redactie (besluit 29-11-2026): tekeningen uit de redactie-app staan in de beeldbank, in een eigen blok.
+// Ze doen NIET mee in de automatische beeldkeuze van de motor (kiesIllustratie leest alleen index.json).
+export interface Tekening { id: string; naam: string; svg: string; datum: string }
+/** Alleen https-adressen van een .svg; zonder naam "Tekening van de redactie". */
+export function leesTekeningen(rijen: { id?: string; url: string; naam: string; gemaaktOp: string }[]): Tekening[] {
+  const uit: Tekening[] = [];
+  for (const r of rijen) {
+    let u: URL;
+    try { u = new URL(r.url); } catch { continue; }
+    if (u.protocol !== "https:" || !/\.svg$/i.test(u.pathname)) continue;
+    uit.push({ id: `tekening-${r.id || uit.length}`, naam: (r.naam || "").trim() || "Tekening van de redactie", svg: u.toString(), datum: r.gemaaktOp });
+  }
+  return uit;
+}

@@ -204,6 +204,8 @@ export interface Opslag {
   redacteurIntrekken(id: string, nu?: number): Promise<void>;
   // ---- Getekende beelden (28-11-2026, tabel nv_tekeningen): lijst voor een latere stap naar de beeldbank.
   tekeningNoteer(t: TekeningRij): Promise<void>;
+  /** Getekende beelden, nieuwste eerst (voor /beeldmateriaal). Ontbreekt de tabel: leeg. */
+  tekeningLijst(limiet: number): Promise<TekeningRij[]>;
   // ---- Overheidskort (28-11-2026, tabel nv_overheid_kort). Ontbreekt de tabel: overheidKortTeMaken, overheidKortOpslaan en zetOverheidKortRedactie
   // gooien TabelOntbreekt; overheidKortLijst en overheidKortOpruimen geven dan leeg/0.
   /** Items van overheidsbronnen (`bronIds`) sinds `sindsIso` zonder kort (ook geen afgekeurd of niet-relevant kort), nieuwste eerst. */
@@ -365,6 +367,9 @@ export class GeheugenOpslag implements Opslag {
   }
   async tekeningNoteer(t: TekeningRij) {
     this.tekeningen.push({ ...t, id: `tek-${(this.n += 1)}` });
+  }
+  async tekeningLijst(limiet: number) {
+    return [...this.tekeningen].sort((a, b) => b.gemaaktOp.localeCompare(a.gemaaktOp)).slice(0, limiet);
   }
   // ---- overheidskort (geheugen)
   overheidKorten: OverheidKortRij[] = [];
@@ -871,6 +876,15 @@ export class SupabaseOpslag implements Opslag {
       method: "POST", prefer: "return=minimal",
       body: JSON.stringify({ bericht_id: t.berichtId && /^[0-9a-f-]{36}$/i.test(t.berichtId) ? t.berichtId : null, url: t.url, naam: t.naam, gemaakt_op: t.gemaaktOp }),
     }));
+  }
+
+  async tekeningLijst(limiet: number): Promise<TekeningRij[]> {
+    try {
+      const rijen = (await (await this.vraag(`nv_tekeningen?select=id,bericht_id,url,naam,gemaakt_op&order=gemaakt_op.desc&limit=${Math.max(1, Math.min(500, limiet))}`)).json()) as Rij[];
+      return rijen.map((r) => ({ id: String(r.id), berichtId: r.bericht_id ? String(r.bericht_id) : null, url: String(r.url || ""), naam: String(r.naam || ""), gemaaktOp: String(r.gemaakt_op) }));
+    } catch {
+      return [];
+    }
   }
 
   // ---- Overheidskort: tabel nv_overheid_kort (migratie 20261128170000_nv_overheid_kort.sql, door de regisseur toe te passen)
