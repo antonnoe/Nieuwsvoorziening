@@ -123,6 +123,8 @@ export interface Opslag {
   /** Gepubliceerde berichten zonder beeld (nieuwste eerst), om alsnog een beeld te geven. */
   zonderBeeld(limiet: number): Promise<OpgeslagenBericht[]>;
   zetBeeld(id: string, url: string, credit: BeeldCredit | null): Promise<void>;
+  /** Taalherstel van kop en samenvatting (alleen die twee velden; een handmatig gecorrigeerd bericht blijft staan). */
+  zetKopSamenvatting(id: string, kop: string, samenvatting: string): Promise<void>;
   /**
    * Gepubliceerde berichten sinds `sindsIso` (niet redactie "weg", nieuwste eerst) waarvan het beeld herkozen moet worden:
    * beeld_credit.bron "Unsplash", of bron "Illustratie" met keuze "trefwoord" of zonder keuze (besluit 28-11-2026; "model", "redactie" en "getekend" blijven staan).
@@ -561,6 +563,10 @@ export class GeheugenOpslag implements Opslag {
   async zetBeeld(id: string, url: string, credit: BeeldCredit | null) {
     const b = this.berichtenLijst.find((x) => x.id === id);
     if (b) ((b.beeldUrl = url), (b.beeldCredit = credit));
+  }
+  async zetKopSamenvatting(id: string, kop: string, samenvatting: string) {
+    const b = this.berichtenLijst.find((x) => x.id === id);
+    if (b && !b.handmatigOp) ((b.kop = kop), (b.samenvatting = samenvatting));
   }
   async redactieBericht(id: string) {
     return this.berichtenLijst.find((x) => x.id === id) || null;
@@ -1277,6 +1283,11 @@ export class SupabaseOpslag implements Opslag {
       method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
       body: JSON.stringify({ parameter_id: id, bron_hash: hash, zin, titel: titel || null, model: process.env.NIEUWS_MODEL_GOEDKOOP || null, aangemaakt_op: new Date().toISOString() }),
     });
+  }
+  async zetKopSamenvatting(id: string, kop: string, samenvatting: string) {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+    const patch = (extra: string) => this.vraag(`nv_berichten?id=eq.${id}${extra}`, { method: "PATCH", prefer: "return=minimal", body: JSON.stringify({ kop, samenvatting }) });
+    await this.metKolommen(() => patch("&handmatig_op=is.null"), () => patch(""));
   }
   async zetBeeld(id: string, url: string, credit: BeeldCredit | null) {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return;

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./inbed.css";
 import Hoogte from "./Hoogte";
 import { leesOpslag } from "@/lib/motor/api";
-import { AANTAL, LEEG, NLFR_FOUT, TABS, TAB_NAAM, bijgewerktTekst, datumItem, laadBerichtItems, laadBijgewerkt, laadOverheidItems, OVERHEID_MAX, laadNlfr, leesTab, type InbedItem } from "@/lib/inbed";
+import { AANTAL, LEEG, NLFR_FOUT, TABS, TAB_NAAM, bijgewerktTekst, laadBerichtItems, laadBijgewerkt, laadOverheidItems, OVERHEID_MAX, laadNlfr, leesTab, type InbedItem } from "@/lib/inbed";
 import { BASIS_URL, CATEGORIE_VOL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -43,16 +43,15 @@ export default async function Inbed({ searchParams }: { searchParams: Promise<{ 
           {items.slice(0, tab === "overheid" ? OVERHEID_MAX : AANTAL).map((i: InbedItem) => (
             <li key={i.sleutel}>
               <a href={i.url} target="_blank" rel="noopener">
-                {i.beeld && (
-                  <span className="ib-beeld">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={i.beeld} alt="" loading="lazy" />
-                  </span>
-                )}
+                <span className="ib-beeld">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {i.beeld && <img src={i.beeld} alt="" loading="lazy" />}
+                </span>
                 <span className="ib-tekst">
+                  {i.datumTekst && <span className={i.datumVandaag ? "ib-datum vandaag" : "ib-datum"}>{i.datumTekst}</span>}
                   <b>{i.titel}</b>
                   {i.samenvatting && <span className="ib-sam">{i.samenvatting}</span>}
-                  <span className="ib-meta">{[datumItem(i.datum), i.label].filter(Boolean).join(" · ")}</span>
+                  {i.label && <span className="ib-meta">{i.label}</span>}
                 </span>
               </a>
             </li>

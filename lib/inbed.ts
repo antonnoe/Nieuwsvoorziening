@@ -5,6 +5,9 @@ import { soortVan } from "@/lib/motor/opslag";
 import { BASIS_URL, TZ, veiligeUrl } from "@/lib/site";
 import { OVERHEID_THEMA_NAAM } from "@/lib/motor/types";
 import { laadNetwerk } from "@/lib/netwerk";
+import { afzenderNaam } from "@/lib/afzenders";
+import { activiteitVoorbij, activiteitsDatum, datumActiviteit, datumTegel } from "@/lib/inbed-datum";
+import { THEMA_CATEGORIE, kiesBeelden } from "@/lib/inbed-beeld";
 
 export const TABS = ["nieuws", "overheid", "nlfr"] as const;
 export type Tab = (typeof TABS)[number];
@@ -23,7 +26,29 @@ const RUIM = 200;
 
 export const leesTab = (t?: string | null): Tab => ((TABS as readonly string[]).includes(String(t)) ? (t as Tab) : "nieuws");
 
-export interface InbedItem { sleutel: string; titel: string; samenvatting: string; url: string; datum: string; label: string; beeld?: string | null }
+export interface InbedItem {
+  sleutel: string; titel: string; samenvatting: string; url: string;
+  /** Moment waarop het bericht binnenkwam (ISO): bepaalt de volgorde (nieuwste bovenaan). */
+  datum: string;
+  /** Onderregel: "Afzender · Thema" (zonder afzender alleen het thema). */
+  label: string;
+  beeld?: string | null;
+  /** Datumregel boven de kop; bij een activiteit de datum van de activiteit. */
+  datumTekst?: string; datumVandaag?: boolean;
+  /** Categorie van de beeldbank voor de tekeningkeuze. */
+  categorie?: string; nederlanders?: boolean;
+}
+
+export const onderregel = (afzender: string | null | undefined, thema: string | null | undefined) => [afzenderNaam(afzender), thema].filter(Boolean).join(" · ");
+
+/** Zet de datumregel en kiest een tekening voor elke tegel zonder beeld. Verlopen activiteiten zijn al eerder weggefilterd. */
+export function werkAf(items: InbedItem[], nu = Date.now()): InbedItem[] {
+  const beelden = kiesBeelden(items.map((i) => ({ kop: i.titel, samenvatting: i.samenvatting, categorie: i.categorie || "algemeen", beeld: i.beeld, nederlanders: i.nederlanders })));
+  return items.map((i, n) => {
+    const d = i.datumTekst ? { tekst: i.datumTekst, vandaag: !!i.datumVandaag } : datumTegel(i.datum, nu);
+    return { ...i, beeld: beelden[n], datumTekst: d?.tekst, datumVandaag: d?.vandaag ?? false };
+  });
+}
 
 /** Gepubliceerd, zichtbaar (niet weg), kanaal actueel aan, juiste soort, nieuwste eerst. */
 export function filterBerichten(lijst: OpgeslagenBericht[], soort: "pers" | "overheid"): OpgeslagenBericht[] {
@@ -33,13 +58,18 @@ export function filterBerichten(lijst: OpgeslagenBericht[], soort: "pers" | "ove
     .slice(0, AANTAL);
 }
 
-export async function laadBerichtItems(opslag: Opslag | null, soort: "pers" | "overheid", categorieNaam: (c: string) => string): Promise<InbedItem[] | null> {
+const uitBericht = (b: OpgeslagenBericht, categorieNaam: (c: string) => string): InbedItem => ({
+  sleutel: b.id, titel: b.kop, samenvatting: b.samenvatting, url: `${BASIS_URL}/bericht/${b.id}`, datum: b.gepubliceerdOp,
+  // Pers: alleen het thema (nooit een krantennaam); overheid: de afzender (de overheidsinstelling) en het thema.
+  label: onderregel(soortVan(b) === "overheid" ? b.bronnen[0]?.naam : "", categorieNaam(b.categorie)),
+  beeld: b.beeldUrl ? veiligeUrl(b.beeldUrl) : null, categorie: b.categorie,
+});
+
+export async function laadBerichtItems(opslag: Opslag | null, soort: "pers" | "overheid", categorieNaam: (c: string) => string, nu = Date.now()): Promise<InbedItem[] | null> {
   if (!opslag) return null;
   try {
     const lijst = await opslag.berichten({ limiet: RUIM, kanaal: "actueel" });
-    return filterBerichten(lijst, soort).map((b) => ({
-      sleutel: b.id, titel: b.kop, samenvatting: b.samenvatting, url: `${BASIS_URL}/bericht/${b.id}`, datum: b.gepubliceerdOp, label: categorieNaam(b.categorie), beeld: b.beeldUrl ? veiligeUrl(b.beeldUrl) : null,
-    }));
+    return werkAf(filterBerichten(lijst, soort).map((b) => uitBericht(b, categorieNaam)), nu);
   } catch {
     return null;
   }
@@ -51,7 +81,7 @@ export async function laadBerichtItems(opslag: Opslag | null, soort: "pers" | "o
  * Faalt (of ontbreekt) de tabel van de korten, dan blijven de berichten; faalt het lezen van de berichten, dan blijven de korten;
  * faalt beide, dan null.
  */
-export async function laadOverheidItems(opslag: Opslag | null, categorieNaam: (c: string) => string): Promise<InbedItem[] | null> {
+export async function laadOverheidItems(opslag: Opslag | null, categorieNaam: (c: string) => string, nu = Date.now()): Promise<InbedItem[] | null> {
   if (!opslag) return null;
   let berichten: OpgeslagenBericht[] | null = null;
   let korten: Awaited<ReturnType<Opslag["overheidKortLijst"]>> | null = null;
@@ -63,16 +93,14 @@ export async function laadOverheidItems(opslag: Opslag | null, categorieNaam: (c
   } catch { /* alleen de berichten */ }
   if (berichten === null && korten === null) return null;
   const bronUrls = new Set((berichten || []).flatMap((b) => b.bronnen.map((x) => x.url)));
-  const uitBerichten: InbedItem[] = (berichten || []).map((b) => ({
-    sleutel: b.id, titel: b.kop, samenvatting: b.samenvatting, url: `${BASIS_URL}/bericht/${b.id}`, datum: b.gepubliceerdOp, label: categorieNaam(b.categorie), beeld: b.beeldUrl ? veiligeUrl(b.beeldUrl) : null,
-  }));
+  const uitBerichten: InbedItem[] = (berichten || []).map((b) => uitBericht(b, categorieNaam));
   const uitKorten: InbedItem[] = [];
   for (const k of korten || []) {
     const url = veiligeUrl(k.itemUrl);
     if (!url || k.redactie === "weg" || !k.relevant || bronUrls.has(k.itemUrl)) continue;
-    uitKorten.push({ sleutel: `kort-${k.id}`, titel: k.titel, samenvatting: k.samenvatting, url, datum: k.datum, label: [k.bronNaam, k.thema ? OVERHEID_THEMA_NAAM[k.thema] : ""].filter(Boolean).join(" · ") });
+    uitKorten.push({ sleutel: `kort-${k.id}`, titel: k.titel, samenvatting: k.samenvatting, url, datum: k.datum, label: onderregel(k.bronNaam, k.thema ? OVERHEID_THEMA_NAAM[k.thema] : ""), categorie: k.thema ? THEMA_CATEGORIE[k.thema] : "algemeen" });
   }
-  return [...uitBerichten, ...uitKorten].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, OVERHEID_MAX);
+  return werkAf([...uitBerichten, ...uitKorten].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, OVERHEID_MAX), nu);
 }
 
 let nlfrCache: { op: number; items: InbedItem[] } | null = null;
@@ -89,11 +117,19 @@ export async function laadNlfr(fetchFn: typeof fetch = fetch, nu = Date.now()): 
     for (const a of t.artikelen) {
       const url = veiligeUrl(a.url);
       if (!url || !a.titel) continue;
-      items.push({ sleutel: url, titel: a.titel, url, samenvatting: a.summary, label: a.bronMeta.naam, datum: a.bronMeta.datum });
+      const vereniging = t.soort === "verenigingen";
+      // Verenigingsagenda: de datum van de activiteit zelf; een verlopen activiteit verdwijnt.
+      const act = vereniging ? activiteitsDatum(a.titel, a.summary, a.bronMeta.datum, nu) : null;
+      if (act !== null && activiteitVoorbij(act, nu)) continue;
+      const d = act !== null ? datumActiviteit(act, nu) : null;
+      items.push({
+        sleutel: url, titel: a.titel, url, samenvatting: a.summary, label: onderregel(a.bronMeta.naam, vereniging ? "Verenigingsleven" : "Artikel"), datum: a.bronMeta.datum,
+        categorie: vereniging ? "toerisme en evenementen" : "algemeen", nederlanders: vereniging, ...(d ? { datumTekst: d.tekst, datumVandaag: d.vandaag } : {}),
+      });
     }
   }
   items.sort((a, b) => b.datum.localeCompare(a.datum));
-  const uit = items.slice(0, AANTAL);
+  const uit = werkAf(items.slice(0, AANTAL), nu);
   nlfrCache = { op: nu, items: uit };
   return uit;
 }

@@ -36,6 +36,7 @@ import { draaiRadar, herkoppelOpenTips, sluitGepubliceerdeTips, RADAR_BEWAAR_DAG
 import { laadBronnenLijst, kiesOogstBronnen, actieveRadarBronnen, GEEN_ACTIEVE_BRONNEN_MELDING } from "./bronnenlijst";
 import { isVerbodenBron } from "./config";
 import { draaiOverheidKort, OVERHEIDKORT_BEWAAR_DAGEN } from "./overheidkort";
+import { herstelKop } from "./kopcorrectie";
 
 export interface RunOpties {
   opslag: Opslag;
@@ -564,6 +565,25 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     } catch (e) {
       noteer({ stap: "signaal_naloop", ok: false, fout: fout(e) });
     }
+  }
+
+  // 6f. Taalherstel van koppen (30-11-2026): gepubliceerde berichten waarvan kop of samenvatting een bijvoeglijk naamwoord
+  // van herkomst zonder -e voor een de-woord heeft ("Frans economie") worden hersteld (`herstelKop`, geen model). Idempotent:
+  // na het herstel is er niets meer te doen. Een fout laat de rest van de run ongemoeid.
+  try {
+    const lijst = await o.opslag.berichten({ limiet: 300 });
+    let hersteld = 0;
+    for (const b of lijst) {
+      if (!tijdOver()) break;
+      const kop = herstelKop(b.kop), sam = herstelKop(b.samenvatting);
+      if (kop === b.kop && sam === b.samenvatting) continue;
+      await o.opslag.zetKopSamenvatting(b.id, kop, sam);
+      hersteld += 1;
+    }
+    aantallen.koppenHersteld = hersteld;
+    if (hersteld) noteer({ stap: "kopherstel", ok: true, aantal: hersteld });
+  } catch (e) {
+    noteer({ stap: "kopherstel", ok: false, fout: fout(e) });
   }
 
   // 7. Opruimen: ruwe items ouder dan 30 dagen

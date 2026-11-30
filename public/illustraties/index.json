@@ -4072,6 +4072,200 @@
    ],
    "svg": "/illustraties/economie-dalende-grafiek-fr.svg",
    "png": "/illustraties/economie-dalende-grafiek-fr.png"
+  },
+  {
+   "id": "toerisme-kerkdienst-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Kerkdienst op zondag",
+   "beschrijving": "Dorpskerk met bezoekers die naar binnen gaan; voor kerkdiensten en samenkomsten van Nederlandstalige gemeenten in Frankrijk.",
+   "binding": "nl",
+   "trefwoorden": [
+    "kerkdienst",
+    "kerk",
+    "zondagse dienst",
+    "eredienst",
+    "oecumenische dienst",
+    "protestantse gemeente",
+    "pastoor",
+    "dominee",
+    "église"
+   ],
+   "svg": "/illustraties/toerisme-kerkdienst-nl.svg",
+   "png": "/illustraties/toerisme-kerkdienst-nl.png"
+  },
+  {
+   "id": "toerisme-boekenmarkt-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Boekenmarkt",
+   "beschrijving": "Kramen met tafels vol boeken; voor boekenbeurzen, boekenmarkten en boekenverkoop van verenigingen.",
+   "binding": "nl",
+   "trefwoorden": [
+    "boekenmarkt",
+    "boekenbeurs",
+    "boekenverkoop",
+    "boekenkraam",
+    "boekenruil",
+    "tweedehands boeken",
+    "boeken te koop"
+   ],
+   "svg": "/illustraties/toerisme-boekenmarkt-nl.svg",
+   "png": "/illustraties/toerisme-boekenmarkt-nl.png"
+  },
+  {
+   "id": "toerisme-online-bijeenkomst-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Online bijeenkomst",
+   "beschrijving": "Laptop met een videovergadering van zes deelnemers; voor zoomsessies, webinars en online ontmoetingen.",
+   "binding": "nl",
+   "trefwoorden": [
+    "online bijeenkomst",
+    "zoom",
+    "zoomsessie",
+    "videovergadering",
+    "webinar",
+    "online lezing",
+    "online ontmoeting",
+    "videobellen"
+   ],
+   "svg": "/illustraties/toerisme-online-bijeenkomst-nl.svg",
+   "png": "/illustraties/toerisme-online-bijeenkomst-nl.png"
+  },
+  {
+   "id": "toerisme-borrel-vereniging-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Verenigingsborrel",
+   "beschrijving": "Mensen met een glas bij een statafel onder lichtsnoeren; voor borrels, nieuwjaarsbijeenkomsten en ontmoetingen van verenigingen.",
+   "binding": "nl",
+   "trefwoorden": [
+    "borrel",
+    "verenigingsborrel",
+    "nieuwjaarsborrel",
+    "nieuwjaarsreceptie",
+    "aperitief"
+   ],
+   "svg": "/illustraties/toerisme-borrel-vereniging-nl.svg",
+   "png": "/illustraties/toerisme-borrel-vereniging-nl.png"
+  },
+  {
+   "id": "toerisme-lezing-informatieavond-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Lezing of informatieavond",
+   "beschrijving": "Zaal met publiek en een spreker bij een scherm met een grafiek; voor lezingen, presentaties en informatieavonden.",
+   "binding": "nl",
+   "trefwoorden": [
+    "lezing",
+    "informatieavond",
+    "voordracht",
+    "themabijeenkomst",
+    "infoavond"
+   ],
+   "svg": "/illustraties/toerisme-lezing-informatieavond-nl.svg",
+   "png": "/illustraties/toerisme-lezing-informatieavond-nl.png"
+  },
+  {
+   "id": "toerisme-wijn-kunst-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Wijn en kunst",
+   "beschrijving": "Galerijmuur met drie schilderijen en een tafel met fles en glazen; voor kunstexposities, vernissages en wijnproeverijen.",
+   "binding": "nl",
+   "trefwoorden": [
+    "wijn en kunst",
+    "vernissage",
+    "expositie",
+    "kunstexpositie",
+    "wijnproeverij",
+    "galerie",
+    "schilderijen",
+    "kunstavond",
+    "tentoonstelling"
+   ],
+   "svg": "/illustraties/toerisme-wijn-kunst-nl.svg",
+   "png": "/illustraties/toerisme-wijn-kunst-nl.png"
+  },
+  {
+   "id": "toerisme-wandeling-uitstapje-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Wandeling of uitstapje",
+   "beschrijving": "Groepje wandelaars op een landweg met een wegwijzer; voor wandelingen, fietstochten en uitstapjes van verenigingen.",
+   "binding": "nl",
+   "trefwoorden": [
+    "wandeling",
+    "wandeltocht",
+    "uitstapje",
+    "excursie",
+    "dagtocht",
+    "wandelgroep",
+    "wandelen",
+    "vereniging uitje",
+    "rondwandeling"
+   ],
+   "svg": "/illustraties/toerisme-wandeling-uitstapje-nl.svg",
+   "png": "/illustraties/toerisme-wandeling-uitstapje-nl.png"
+  },
+  {
+   "id": "toerisme-koffieochtend-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Koffieochtend",
+   "beschrijving": "Tafel met koffiekan, kopjes en gebak voor een gezellig ochtendje; voor koffieochtenden en maandelijkse ontmoetingen.",
+   "binding": "nl",
+   "trefwoorden": [
+    "koffieochtend",
+    "koffie",
+    "koffiedrinken",
+    "koffiemiddag",
+    "ochtendbijeenkomst",
+    "kopje koffie",
+    "ontmoetingsochtend"
+   ],
+   "svg": "/illustraties/toerisme-koffieochtend-nl.svg",
+   "png": "/illustraties/toerisme-koffieochtend-nl.png"
+  },
+  {
+   "id": "toerisme-ledenvergadering-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Ledenvergadering",
+   "beschrijving": "Vergadertafel met vier deelnemers en een flipover; voor jaarvergaderingen, ledenvergaderingen en bestuursoverleg.",
+   "binding": "nl",
+   "trefwoorden": [
+    "ledenvergadering",
+    "jaarvergadering",
+    "algemene ledenvergadering",
+    "bestuursvergadering",
+    "jaarverslag",
+    "bestuursverkiezing"
+   ],
+   "svg": "/illustraties/toerisme-ledenvergadering-nl.svg",
+   "png": "/illustraties/toerisme-ledenvergadering-nl.png"
+  },
+  {
+   "id": "toerisme-kerstmarkt-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Kerstmarkt van de vereniging",
+   "beschrijving": "Twee houten kerstkraampjes met lichtjes en dennenbomen; voor kerstmarkten en kerstbijeenkomsten van Nederlandse verenigingen in Frankrijk.",
+   "binding": "nl",
+   "trefwoorden": [
+    "kerstmarkt",
+    "kerstbijeenkomst",
+    "kerstviering",
+    "kerstborrel",
+    "kerstdiner",
+    "kerstbazaar",
+    "kerst",
+    "glühwein",
+    "feestdagenmarkt"
+   ],
+   "svg": "/illustraties/toerisme-kerstmarkt-nl.svg",
+   "png": "/illustraties/toerisme-kerstmarkt-nl.png"
   }
  ]
 }

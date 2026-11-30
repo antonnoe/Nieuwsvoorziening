@@ -180,8 +180,8 @@ test("echte koppen kiezen de passende illustratie", () => {
 test("alle illustraties in de index hebben een bestaand svg- en png-bestand", async () => {
   const { existsSync } = await import("node:fs");
   const { join } = await import("node:path");
-  assert.equal(ILLUSTRATIES.beelden.length, 215);
-  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 215);
+  assert.equal(ILLUSTRATIES.beelden.length, 225);
+  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 225);
   for (const i of ILLUSTRATIES.beelden) {
     assert.ok(existsSync(join(process.cwd(), "public", i.svg)), i.svg);
     assert.ok(existsSync(join(process.cwd(), "public", i.png)), i.png);

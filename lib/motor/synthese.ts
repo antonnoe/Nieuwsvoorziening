@@ -1,6 +1,7 @@
 // Synthese per onderwerp: eigen Nederlandse tekst uit de koppen en omschrijvingen
 // van de bronnen. De bronnen zijn voor het model geanonimiseerd (Bron 1, 2, 3),
 // zodat een krantennaam niet in de tekst kan sluipen. Geen volledige artikelen.
+import { herstelKop } from "./kopcorrectie";
 import { schoneZoektermen } from "./beeld";
 import { haalJson, type ModelClient } from "./ai";
 import { modelSynthese } from "./config";
@@ -58,8 +59,8 @@ export function leesSynthese(ruw: string): Synthese | null {
   const j = haalJson<Record<string, unknown>>(ruw);
   if (!j || typeof j !== "object" || Array.isArray(j)) return null;
   if (j.publiceren === false) return null;
-  const kop = String(j.kop || "").trim();
-  const samenvatting = String(j.samenvatting || "").trim();
+  const kop = herstelKop(String(j.kop || "").trim());
+  const samenvatting = herstelKop(String(j.samenvatting || "").trim());
   const tekst = String(j.tekst || "").trim();
   const cat = String(j.categorie || "").trim().toLowerCase() as Categorie;
   if (!kop || !tekst) return null;
