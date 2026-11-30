@@ -157,3 +157,10 @@ test("tab NL'ers in FR: een verlopen activiteit verdwijnt uit de lijst", async (
   const r = (await laadNlfr(f, Date.parse("2027-02-22T10:00:00Z")))!;
   assert.ok(!r || !r.some((i) => /Kerkdienst/.test(i.titel)));
 });
+
+test("tab Overheid: rubricering naar dienst telt per afzender, korte namen, meest voorkomend eerst; één dienst geeft geen knoppen", async () => {
+  const { overheidDiensten } = await import("../lib/inbed");
+  const i = (afzender: string) => ({ sleutel: afzender + Math.random(), titel: "t", samenvatting: "", url: "u", datum: "", label: "", afzender });
+  assert.deepEqual(overheidDiensten([i("Insee"), i("Service-Public"), i("Service-Public")]), [{ naam: "Service-Public", aantal: 2 }, { naam: "Insee", aantal: 1 }]);
+  assert.deepEqual(overheidDiensten([i("Insee"), i("Insee")]), []);
+});

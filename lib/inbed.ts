@@ -38,6 +38,8 @@ export interface InbedItem {
   datumTekst?: string; datumVandaag?: boolean;
   /** Categorie van de beeldbank voor de tekeningkeuze. */
   categorie?: string; nederlanders?: boolean;
+  /** Korte naam van de afzender (alleen overheid), voor de rubricering per dienst. */
+  afzender?: string;
 }
 
 export const onderregel = (afzender: string | null | undefined, thema: string | null | undefined) => [afzenderNaam(afzender), thema].filter(Boolean).join(" · ");
@@ -64,6 +66,7 @@ const uitBericht = (b: OpgeslagenBericht, categorieNaam: (c: string) => string):
   // Pers: alleen het thema (nooit een krantennaam); overheid: de afzender (de overheidsinstelling) en het thema.
   label: onderregel(soortVan(b) === "overheid" ? b.bronnen[0]?.naam : "", categorieNaam(b.categorie)),
   beeld: b.beeldUrl ? veiligeUrl(b.beeldUrl) : null, categorie: b.categorie,
+  afzender: soortVan(b) === "overheid" ? afzenderNaam(b.bronnen[0]?.naam) || undefined : undefined,
 });
 
 export async function laadBerichtItems(opslag: Opslag | null, soort: "pers" | "overheid", categorieNaam: (c: string) => string, nu = Date.now()): Promise<InbedItem[] | null> {
@@ -99,7 +102,7 @@ export async function laadOverheidItems(opslag: Opslag | null, categorieNaam: (c
   for (const k of korten || []) {
     const url = veiligeUrl(k.itemUrl);
     if (!url || k.redactie === "weg" || !k.relevant || bronUrls.has(k.itemUrl)) continue;
-    uitKorten.push({ sleutel: `kort-${k.id}`, titel: k.titel, samenvatting: k.samenvatting, url, datum: k.datum, label: onderregel(k.bronNaam, k.thema ? OVERHEID_THEMA_NAAM[k.thema] : ""), categorie: k.thema ? THEMA_CATEGORIE[k.thema] : "algemeen" });
+    uitKorten.push({ sleutel: `kort-${k.id}`, titel: k.titel, samenvatting: k.samenvatting, url, datum: k.datum, label: onderregel(k.bronNaam, k.thema ? OVERHEID_THEMA_NAAM[k.thema] : ""), categorie: k.thema ? THEMA_CATEGORIE[k.thema] : "algemeen", afzender: afzenderNaam(k.bronNaam) || undefined });
   }
   return werkAf([...uitBerichten, ...uitKorten].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, OVERHEID_MAX), nu);
 }
@@ -157,4 +160,12 @@ export async function laadBijgewerkt(opslag: Opslag | null): Promise<string | un
   } catch {
     return undefined;
   }
+}
+
+/** Rubricering naar dienst (Overheid): de afzenders met het aantal berichten, de dienst met de meeste eerst; leeg bij minder dan twee diensten. */
+export function overheidDiensten(items: InbedItem[]): { naam: string; aantal: number }[] {
+  const t = new Map<string, number>();
+  for (const i of items) if (i.afzender) t.set(i.afzender, (t.get(i.afzender) || 0) + 1);
+  const lijst = [...t].map(([naam, aantal]) => ({ naam, aantal })).sort((a, b) => b.aantal - a.aantal || a.naam.localeCompare(b.naam));
+  return lijst.length >= 2 ? lijst : [];
 }

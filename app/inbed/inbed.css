@@ -7,6 +7,10 @@ body:has(.ib) { background: var(--kaart); }
 .ib-kop nav a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 14px; font-weight: 700; font-size: 15px; color: var(--grijs); border-bottom: 3px solid transparent; }
 .ib-kop nav a.aan { color: var(--maroon); border-bottom-color: var(--maroon); }
 .ib-tijd { font-size: 12px; color: var(--grijs); }
+.ib-diensten { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.ib-diensten a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--lijn); border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--inkt); background: var(--kaart); }
+.ib-diensten a span { font-weight: 400; color: var(--grijs); }
+.ib-diensten a.aan { border-color: var(--maroon); color: var(--maroon); }
 .ib-lijst { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 10px; }
 .ib-lijst li a { display: flex; gap: 12px; padding: 10px; height: 100%; border: 1px solid var(--lijn); border-radius: 12px; background: var(--kaart); color: var(--inkt); }
 .ib-lijst li a:hover b { color: var(--maroon); }

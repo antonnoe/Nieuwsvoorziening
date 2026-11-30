@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./inbed.css";
 import Hoogte from "./Hoogte";
 import { leesOpslag } from "@/lib/motor/api";
-import { AANTAL, LEEG, NLFR_FOUT, TABS, TAB_NAAM, bijgewerktTekst, laadBerichtItems, laadBijgewerkt, laadOverheidItems, OVERHEID_MAX, laadNlfr, leesTab, type InbedItem } from "@/lib/inbed";
+import { AANTAL, LEEG, NLFR_FOUT, TABS, TAB_NAAM, bijgewerktTekst, laadBerichtItems, laadBijgewerkt, laadOverheidItems, overheidDiensten, OVERHEID_MAX, laadNlfr, leesTab, type InbedItem } from "@/lib/inbed";
 import { BASIS_URL, CATEGORIE_VOL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -15,14 +15,18 @@ export const metadata: Metadata = {
 
 const categorieNaam = (c: string) => (CATEGORIE_VOL as Record<string, string>)[c] || c;
 
-export default async function Inbed({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const tab = leesTab((await searchParams).tab);
+export default async function Inbed({ searchParams }: { searchParams: Promise<{ tab?: string; dienst?: string }> }) {
+  const sp = await searchParams;
+  const tab = leesTab(sp.tab);
   const opslag = leesOpslag();
   const [items, bijgewerkt] = await Promise.all([
     tab === "nlfr" ? laadNlfr() : tab === "overheid" ? laadOverheidItems(opslag, categorieNaam) : laadBerichtItems(opslag, "pers", categorieNaam),
     laadBijgewerkt(opslag),
   ]);
   const tekst = bijgewerktTekst(bijgewerkt);
+  const diensten = tab === "overheid" && items ? overheidDiensten(items) : [];
+  const dienst = diensten.find((d) => d.naam === sp.dienst)?.naam;
+  const getoond = dienst && items ? items.filter((i) => i.afzender === dienst) : items;
   return (
     <main className="ib" id="inhoud">
       <Hoogte />
@@ -34,13 +38,21 @@ export default async function Inbed({ searchParams }: { searchParams: Promise<{ 
         </nav>
         {tekst && <span className="ib-tijd">{tekst}</span>}
       </header>
+      {diensten.length > 0 && (
+        <nav className="ib-diensten" aria-label="Dienst">
+          <a href="/inbed?tab=overheid" className={!dienst ? "aan" : undefined} aria-current={!dienst ? "true" : undefined}>Alle</a>
+          {diensten.map((d) => (
+            <a key={d.naam} href={`/inbed?tab=overheid&dienst=${encodeURIComponent(d.naam)}`} className={d.naam === dienst ? "aan" : undefined} aria-current={d.naam === dienst ? "true" : undefined}>{d.naam} <span>{d.aantal}</span></a>
+          ))}
+        </nav>
+      )}
       {items === null ? (
         <p className="ib-leeg">{tab === "nlfr" ? NLFR_FOUT : "Even niet beschikbaar."}</p>
-      ) : items.length === 0 ? (
+      ) : getoond!.length === 0 ? (
         <p className="ib-leeg">{LEEG}</p>
       ) : (
         <ul className="ib-lijst">
-          {items.slice(0, tab === "overheid" ? OVERHEID_MAX : AANTAL).map((i: InbedItem) => (
+          {getoond!.slice(0, tab === "overheid" ? OVERHEID_MAX : AANTAL).map((i: InbedItem) => (
             <li key={i.sleutel}>
               <a href={i.url} target="_blank" rel="noopener">
                 <span className="ib-beeld">
