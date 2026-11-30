@@ -235,3 +235,6 @@ nlfr-menu, france-newsdesk, verenigingen-kalender en Café Claude worden nooit g
 
 ## Laatst nagelopen
 Laatst nagelopen: 28 november 2026 (radar-bronkoppeling, Insee, huiseigenaren)
+
+## Tips zonder overheidslink (30-11-2026, keuze B)
+Een tip kan een bericht worden uit minstens twee persbronnen; dat bestond al, maar de zoektocht vond bijna nooit iets (11 van 14 open tips zonder bron, ook de gasprijstip met zes passende persartikelen). Oorzaak: de trefwoordvoorselectie vergelijkt een Nederlandse werktitel of korte Franse woorden ("gaz") met Franse koppen. Nu: vindt de voorselectie minder dan twee persitems, dan krijgt het model de nieuwste persitems van het venster (`RADAR_PERS_TERUGVAL` 40) en vergelijkt het op betekenis; een tip met meer maatregelen mag koppen over minstens één ervan kiezen. Minstens twee verschillende bronnen blijft verplicht. `RADAR_HERKOPPEL_VOOR` opnieuw gezet zodat de open tips één keer opnieuw gezocht worden. Test met echte koppen in test/radar-bronkoppeling.test.ts.

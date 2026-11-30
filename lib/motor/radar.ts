@@ -33,9 +33,12 @@ export const RADAR_BRONKEUZE_ITEMS = 60;
 /** Terugval persbronnen: items van de laatste 3 dagen, hooguit 30 kandidaten per tip, hooguit 10 modelaanroepen per run. */
 export const RADAR_PERS_DAGEN = 3;
 export const RADAR_PERS_KANDIDATEN = 30;
+/** Vindt de trefwoordvoorselectie minder dan twee persitems (bijv. Nederlandse werktitel tegen Franse koppen, of korte woorden als "gaz"), dan krijgt het model de nieuwste persitems van het venster (besluit 30-11-2026, keuze B). */
+export const RADAR_PERS_TERUGVAL = 40;
 export const RADAR_MAX_PERSKEUZE_AANROEPEN = 10;
 /** Eenmalige herkoppeling van open tips met status "handmatige broncheck vereist": alleen tips beoordeeld vóór dit moment, hooguit 20 per run. */
-export const RADAR_HERKOPPEL_VOOR = "2026-11-28T17:00:00.000Z";
+// 30-11-2026: opnieuw gezet zodat de open tips zonder bron één keer de verruimde persbronnenzoektocht krijgen.
+export const RADAR_HERKOPPEL_VOOR = "2026-11-30T19:30:00.000Z";
 export const RADAR_HERKOPPEL_MAX = 20;
 /** Tijdbudget voor de hele radarstap; daarna stopt ze netjes (de rest komt in de volgende run). */
 export const RADAR_BUDGET_MS = 90_000;
@@ -375,7 +378,7 @@ export const SYSTEEM_RADAR_BRONKEUZE = `Je koppelt een onderwerp aan precies é�
 Kies het bericht dat over DEZELFDE maatregel, regeling of uitkering gaat als het onderwerp, ook als de woorden verschillen (bijvoorbeeld "kerstpremie" en "prime de Noël"). Een verwant maar ander onderwerp is geen match. Bij twijfel kies je niets.
 Antwoord uitsluitend met JSON: {"id": "<id uit de lijst>"} of {"id": null}.`;
 
-export const SYSTEEM_RADAR_PERSKEUZE = `Je zoekt in een lijst met nieuwskoppen de berichten die over DEZELFDE gebeurtenis of maatregel gaan als een onderwerp. Je krijgt een onderwerp (een korte Nederlandse omschrijving, eventueel met Franse zoektermen) en een lijst met id en kop. Kies alleen koppen die over precies hetzelfde gaan, niet over een verwant onderwerp. Bij twijfel kies je niets.
+export const SYSTEEM_RADAR_PERSKEUZE = `Je zoekt in een lijst met nieuwskoppen de berichten die over DEZELFDE gebeurtenis of maatregel gaan als een onderwerp. Je krijgt een onderwerp (een korte Nederlandse omschrijving, eventueel met Franse zoektermen) en een lijst met id en kop. Kies alleen koppen die over precies hetzelfde gaan, niet over een verwant onderwerp. Noemt het onderwerp meer dan één maatregel (bijvoorbeeld "gasprijs stijgt en nieuwe vervoersregels per 1 december"), kies dan de koppen die over minstens één van die maatregelen gaan. De koppen zijn meestal Frans, het onderwerp Nederlands: vergelijk de betekenis, niet de woorden. Bij twijfel kies je niets.
 Antwoord uitsluitend met JSON: {"ids": ["<id>", ...]} (een lege lijst bij geen match of twijfel).`;
 
 const zonderTags = (t: string) => String(t || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -485,7 +488,8 @@ export async function koppelBronnen(g: { werktitel: string; zoektermen: string[]
   if (overheid.length) return { overheid, pers: [] };
   // Stap 2: terugval op persbronnen (een overheidsbron heeft altijd voorrang).
   let pers: BronItem[] = [];
-  const kand = zoekPersItems(g.werktitel, g.zoektermen, c.pers);
+  let kand = zoekPersItems(g.werktitel, g.zoektermen, c.pers);
+  if (kand.length < 2) kand = [...c.pers].sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp)).slice(0, RADAR_PERS_TERUGVAL);
   if (kand.length >= 2 && c.budget.perskeuze > 0 && !c.klaar()) {
     c.budget.perskeuze -= 1;
     c.gebruikt.perskeuze += 1;
