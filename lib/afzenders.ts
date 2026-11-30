@@ -5,7 +5,7 @@ export const AFZENDER_NAMEN: Record<string, string> = {
   "Service-Public — particuliers": "Service-Public",
   "Service-Public — professionnels": "Service-Public",
   "vie-publique.fr": "vie-publique",
-  "Bercy — Ministère de l'Économie": "Franse ministerie van Economie",
+  "Bercy — Ministère de l'Économie": "Ministerie van Economie",
   "Douane — douane.gouv.fr": "Franse douane",
   "Rijksoverheid — Nieuws": "Rijksoverheid",
   "impots.gouv.fr": "Franse belastingdienst",
