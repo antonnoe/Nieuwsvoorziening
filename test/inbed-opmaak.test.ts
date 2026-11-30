@@ -122,7 +122,7 @@ test("tab Overheid: korten en berichten hebben tekening, datum bovenaan en onder
   const o = new GeheugenOpslag();
   o.berichtenLijst.push(bericht(1));
   await o.overheidKortOpslaan([
-    { itemUrl: "https://www.insee.fr/fr/statistiques/1", bronNaam: "Insee - publications conjoncturelles", bronDomein: "insee.fr", datum: "2026-11-30T08:40:00Z", titel: "Franse economie krimpt", samenvatting: "Het bbp kromp in het derde kwartaal.", thema: "economie", relevant: true, reden: null, gemaaktOp: "2026-11-30T08:50:00Z" },
+    { itemUrl: "https://www.insee.fr/fr/statistiques/1", bronNaam: "Insee - publications conjoncturelles", bronDomein: "insee.fr", datum: "2026-11-30T08:40:00Z", titel: "Frans economie krimpt", samenvatting: "Het bbp kromp in het derde kwartaal.", thema: "economie", relevant: true, reden: null, gemaaktOp: "2026-11-30T08:50:00Z" },
     { itemUrl: "https://www.service-public.gouv.fr/2", bronNaam: "Service-Public — professionnels", bronDomein: "service-public.gouv.fr", datum: "2026-11-27T10:00:00Z", titel: "Belastingkalender", samenvatting: "Wanneer je belasting betaalt.", thema: "geld-belasting", relevant: true, reden: null, gemaaktOp: "2026-11-27T10:50:00Z" },
   ]);
   const items = (await laadOverheidItems(o, (c) => c, NU))!;
@@ -133,6 +133,7 @@ test("tab Overheid: korten en berichten hebben tekening, datum bovenaan en onder
   assert.ok(items.every((i) => !/conjoncturelles/.test(i.label)));
   assert.ok(items.every((i) => !i.label.includes("Service-Public — ")));
   assert.equal(items[0].datumVandaag, true);
+  assert.equal(items[0].titel, "Franse economie krimpt"); // kopcorrectie ook bij bestaande korten
 });
 
 test("tab NL'ers in FR: tekening en datum bij elke tegel, kerkdienst toont de datum van de dienst, afzender kort", async () => {

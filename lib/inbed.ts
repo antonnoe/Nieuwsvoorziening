@@ -5,6 +5,7 @@ import { soortVan } from "@/lib/motor/opslag";
 import { BASIS_URL, TZ, veiligeUrl } from "@/lib/site";
 import { OVERHEID_THEMA_NAAM } from "@/lib/motor/types";
 import { laadNetwerk } from "@/lib/netwerk";
+import { herstelKop } from "@/lib/motor/kopcorrectie";
 import { afzenderNaam } from "@/lib/afzenders";
 import { activiteitVoorbij, activiteitsDatum, datumActiviteit, datumTegel } from "@/lib/inbed-datum";
 import { THEMA_CATEGORIE, kiesBeelden } from "@/lib/inbed-beeld";
@@ -46,7 +47,7 @@ export function werkAf(items: InbedItem[], nu = Date.now()): InbedItem[] {
   const beelden = kiesBeelden(items.map((i) => ({ kop: i.titel, samenvatting: i.samenvatting, categorie: i.categorie || "algemeen", beeld: i.beeld, nederlanders: i.nederlanders })));
   return items.map((i, n) => {
     const d = i.datumTekst ? { tekst: i.datumTekst, vandaag: !!i.datumVandaag } : datumTegel(i.datum, nu);
-    return { ...i, beeld: beelden[n], datumTekst: d?.tekst, datumVandaag: d?.vandaag ?? false };
+    return { ...i, titel: herstelKop(i.titel), samenvatting: herstelKop(i.samenvatting), beeld: beelden[n], datumTekst: d?.tekst, datumVandaag: d?.vandaag ?? false };
   });
 }
 

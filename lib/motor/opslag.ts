@@ -1,6 +1,7 @@
 // Opslag: Supabase via de REST-interface (geen extra afhankelijkheid), met een
 // geheugenvariant voor tests en droge runs. Elke methode gooit bij een storing;
 // de motor vangt dat per stap op.
+import { herstelKop } from "./kopcorrectie";
 import { leesKanalen, leesSignaal, groenePeil, isOverheidThema, type Signaal, type BeeldCredit, type Bericht, type BronItem, type Kanaal, type PeilBesluit, type PeilKoppeling, type PeilSignaalIn, type PeilSignaalRij } from "./types";
 import { zoekSamenvoeging } from "./peilbeoordeling";
 import { dagStart } from "./tijd";
@@ -898,7 +899,7 @@ export class SupabaseOpslag implements Opslag {
     const thema = isOverheidThema(r.thema) ? r.thema : null;
     return {
       id: String(r.id), itemUrl: String(r.item_url), bronNaam: String(r.bron_naam || ""), bronDomein: String(r.bron_domein || ""), datum: String(r.datum),
-      titel: String(r.titel), samenvatting: String(r.samenvatting || ""), thema, relevant: r.relevant === true, reden: r.reden == null ? null : String(r.reden),
+      titel: herstelKop(String(r.titel)), samenvatting: herstelKop(String(r.samenvatting || "")), thema, relevant: r.relevant === true, reden: r.reden == null ? null : String(r.reden),
       gemaaktOp: String(r.gemaakt_op), redactie: r.redactie === "weg" ? "weg" : null,
     };
   }

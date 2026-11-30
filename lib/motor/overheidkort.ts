@@ -4,6 +4,7 @@
 // Regels: nooit een getal dat niet in kop of omschrijving staat, geen links, geen meta-taal; Nederlands binnenlands bestuur zonder
 // buitenlandkenmerk (R17) en Caribisch Nederland komen vooraf, zonder model, buiten beeld (zelfde regels als overheidpoort.ts).
 // De artikeltekst wordt niet gelezen en nooit opgeslagen. Zonder de tabel (migratie niet toegepast) slaat de stap over.
+import { herstelKop } from "./kopcorrectie";
 import { haalJson, type ModelClient } from "./ai";
 import { kaleHost, modelGoedkoop } from "./config";
 import { buitenlandKenmerk, isNlOverheid, nlOverheidUitgesloten } from "./overheidpoort";
@@ -79,7 +80,7 @@ export async function maakKort(item: Pick<BronItem, "titel" | "samenvatting" | "
   const j = haalJson<{ titel?: unknown; samenvatting?: unknown; thema?: unknown; relevant?: unknown }>(antw);
   if (!j || typeof j !== "object" || Array.isArray(j)) return { ok: false, reden: "antwoord is geen JSON", modelfout: false };
   const schoon = (x: unknown) => String(x ?? "").replace(/\s+/g, " ").replace(/^["'\s]+|["'\s]+$/g, "");
-  const titel = schoon(j.titel), samenvatting = schoon(j.samenvatting);
+  const titel = herstelKop(schoon(j.titel)), samenvatting = herstelKop(schoon(j.samenvatting));
   const relevant = j.relevant !== false && String(j.relevant).toLowerCase() !== "false";
   const thema = String(j.thema ?? "").trim().toLowerCase();
   if (!isOverheidThema(thema)) return { ok: false, reden: `onbekend thema: ${thema.slice(0, 30)}`, modelfout: false };
