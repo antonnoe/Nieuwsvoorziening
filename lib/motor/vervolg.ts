@@ -21,7 +21,7 @@ export function lijkendeKoppen(c: Cluster, koppen: { kop: string; datum: string 
 }
 
 /** Items die duidelijk na de nieuwste bron van het bestaande bericht verschenen. */
-export function nieuweItems(c: Cluster, lijkend: { datum: string }[]): BronItem[] {
+export function nieuweItems(c: Cluster, lijkend: { kop?: string; datum: string }[]): BronItem[] {
   const laatste = Math.max(...lijkend.map((k) => Date.parse(k.datum)).filter((t) => Number.isFinite(t)));
   if (!Number.isFinite(laatste)) return [];
   return c.items.filter((i) => Date.parse(i.gepubliceerdOp) >= laatste + VERVOLG_MARGE_MS);
