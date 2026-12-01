@@ -33,12 +33,14 @@ export const RADAR_BRONKEUZE_ITEMS = 60;
 /** Terugval persbronnen: items van de laatste 3 dagen, hooguit 30 kandidaten per tip, hooguit 10 modelaanroepen per run. */
 export const RADAR_PERS_DAGEN = 3;
 export const RADAR_PERS_KANDIDATEN = 30;
-/** Vindt de trefwoordvoorselectie minder dan twee persitems (bijv. Nederlandse werktitel tegen Franse koppen, of korte woorden als "gaz"), dan krijgt het model de nieuwste persitems van het venster (besluit 30-11-2026, keuze B). */
-export const RADAR_PERS_TERUGVAL = 40;
+/** Franse vulwoorden die als los zoekwoord niets zeggen (losse woorden uit de zoektermen, sinds 01-12-2026). */
+const FR_STOP = new Set(["les", "des", "une", "est", "pour", "par", "sur", "dans", "avec", "aux", "du", "de", "la", "le", "et", "en", "au", "qui", "que", "ses", "son", "nouveau", "nouvelle", "nouvelles", "nouveaux", "france", "francais", "francaise"]);
+/** Opdracht om bij een Nederlandse werktitel Franse zoektermen te maken (alleen als de tip er geen heeft, zoals bij het herkoppelen). */
+export const SYSTEEM_RADAR_ZOEKTERMEN = `Je krijgt een kort Nederlands onderwerp uit het nieuws over Frankrijk. Geef 3 tot 6 korte Franse zoektermen (1 tot 3 woorden) zoals Franse kranten ze in een kop zouden gebruiken. Antwoord uitsluitend met JSON: {"zoektermen": ["...", "..."]}.`;
 export const RADAR_MAX_PERSKEUZE_AANROEPEN = 10;
 /** Eenmalige herkoppeling van open tips met status "handmatige broncheck vereist": alleen tips beoordeeld vóór dit moment, hooguit 20 per run. */
-// 30-11-2026: opnieuw gezet zodat de open tips zonder bron één keer de verruimde persbronnenzoektocht krijgen.
-export const RADAR_HERKOPPEL_VOOR = "2026-11-30T19:30:00.000Z";
+// 01-12-2026: opnieuw gezet zodat de open tips zonder bron één keer de verbeterde persbronnenzoektocht (Franse zoektermen, losse kernwoorden) krijgen.
+export const RADAR_HERKOPPEL_VOOR = "2026-12-01T03:10:00.000Z";
 export const RADAR_HERKOPPEL_MAX = 20;
 /** Tijdbudget voor de hele radarstap; daarna stopt ze netjes (de rest komt in de volgende run). */
 export const RADAR_BUDGET_MS = 90_000;
@@ -412,8 +414,10 @@ export const persKandidaten = (items: BronItem[]): BronItem[] =>
 
 /** Zoektermen voor de trefwoordvoorselectie bij de persbronnen: de Franse zoektermen, of zonder die de woorden van 5+ letters uit de werktitel. */
 function persTermen(werktitel: string, zoektermen: string[]): string[] {
-  if (zoektermen.length) return zoektermen;
-  return [...new Set(zonder(werktitel).split(" ").filter((w) => w.length >= 5))].slice(0, 8);
+  if (!zoektermen.length) return [...new Set(zonder(werktitel).split(" ").filter((w) => w.length >= 5))].slice(0, 8);
+  // 01-12-2026: naast de hele termen ook de losse kernwoorden (3+ letters, geen vulwoord), anders vindt "prix du gaz" niets omdat "gaz" te kort was.
+  const los = zoektermen.flatMap((z) => zonder(z).split(" ")).filter((w) => w.length >= 3 && !FR_STOP.has(w) && !/^\d+(er|e)?$/.test(w));
+  return [...new Set([...zoektermen, ...los])];
 }
 
 /** Top `max` persitems op trefwoordtreffers (minstens 1), beste eerst, bij gelijk nieuwste eerst. */
@@ -488,8 +492,20 @@ export async function koppelBronnen(g: { werktitel: string; zoektermen: string[]
   if (overheid.length) return { overheid, pers: [] };
   // Stap 2: terugval op persbronnen (een overheidsbron heeft altijd voorrang).
   let pers: BronItem[] = [];
-  let kand = zoekPersItems(g.werktitel, g.zoektermen, c.pers);
-  if (kand.length < 2) kand = [...c.pers].sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp)).slice(0, RADAR_PERS_TERUGVAL);
+  let termen = g.zoektermen;
+  let kand = zoekPersItems(g.werktitel, termen, c.pers);
+  if (kand.length < 2 && !termen.length && c.budget.perskeuze > 0 && !c.klaar()) {
+    // Geen Franse zoektermen (herkoppelen): eerst laten maken, dan opnieuw zoeken in het hele venster.
+    try {
+      const antw = await c.client.tekst({ model: modelGoedkoop(), maxTokens: 120, system: SYSTEEM_RADAR_ZOEKTERMEN, user: g.werktitel });
+      const o = haalJson<{ zoektermen?: unknown }>(antw);
+      termen = (Array.isArray(o?.zoektermen) ? o!.zoektermen : []).filter((z): z is string => typeof z === "string" && z.trim().length >= 3).map((z) => z.trim().slice(0, 60)).slice(0, 6);
+    } catch {
+      termen = [];
+    }
+    if (termen.length) kand = zoekPersItems(g.werktitel, termen, c.pers);
+  }
+  g = { ...g, zoektermen: termen };
   if (kand.length >= 2 && c.budget.perskeuze > 0 && !c.klaar()) {
     c.budget.perskeuze -= 1;
     c.gebruikt.perskeuze += 1;

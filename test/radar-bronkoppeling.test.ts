@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { GeheugenOpslag } from "../lib/motor/opslag";
 import {
-  zoekOverheidsItems, termTreffers, koppelBronnen, herkoppelOpenTips, persKandidaten, zoekPersItems, isRampTip, LEGIFRANCE_ZOEKLINK, radarVorm,
+  zoekOverheidsItems, termTreffers, koppelBronnen, herkoppelOpenTips, SYSTEEM_RADAR_ZOEKTERMEN, persKandidaten, zoekPersItems, isRampTip, LEGIFRANCE_ZOEKLINK, radarVorm,
   leesBronKeuze, leesPersKeuze, overheidKandidaten, SYSTEEM_RADAR_BRONKEUZE, SYSTEEM_RADAR_PERSKEUZE, RADAR_HERKOPPEL_VOOR, type KoppelContext,
 } from "../lib/motor/radar";
 import { maakBerichtUitTip, MELDING_PERSBRONNEN_WEG } from "../lib/redactie-maak-bericht";
@@ -256,15 +256,24 @@ test("al gepubliceerd: de opruimstap sluit open tips in de opslag (geen model)",
   assert.equal((await opslag.radarOpen(10)).length, 0);
 });
 
-// 30-11-2026 (keuze B): echte koppen uit nv_bron_items; de tip "gasprijs stijgt en nieuwe vervoersregels per 1 december" had geen
-// zoektermen en de Nederlandse werktitel trof geen enkele Franse kop, dus kwam er nooit een persbron. Nu krijgt het model de nieuwste persitems.
-test("terugval persbronnen 30-11: Nederlandse werktitel zonder trefwoordtreffer, model kiest uit de nieuwste persitems", async () => {
-  const GAS1 = persItem("economiematin", "Économie Matin", 1, "Gaz : combien allez-vous réellement payer en plus dès le 1er décembre ?");
-  const GAS2 = persItem("sudouest", "Sud Ouest", 2, "Hausse du prix du gaz, Smic revalorisé… ce qui change au 1er décembre");
-  const werktitel = "gasprijs stijgt en nieuwe vervoersregels per 1 december";
-  assert.ok(zoekPersItems(werktitel, [], [GAS1, GAS2, PERS_X]).length < 2, "reproductie: de voorselectie vindt ze niet");
-  const c = model((a) => a.system === SYSTEEM_RADAR_PERSKEUZE ? JSON.stringify({ ids: [idVan(a.user, "combien allez-vous"), idVan(a.user, "Hausse du prix du gaz")] }) : '{"id": null}');
-  const k = await koppelBronnen({ werktitel, zoektermen: [] }, ctx(c, { overheid: [], pers: [GAS1, GAS2, PERS_X] }));
+// 30-11/01-12-2026 (keuze B): echte koppen uit nv_bron_items. De tip "gasprijs stijgt en nieuwe vervoersregels per 1 december" had geen
+// persbronnen: "prix du gaz" vond niets ("gaz" te kort) en bij het herkoppelen waren er geen Franse zoektermen. Nu: losse kernwoorden en,
+// zonder zoektermen, eerst Franse zoektermen van het model; gezocht wordt in het hele venster (hier met 200 andere koppen ertussen).
+const RUIS = Array.from({ length: 200 }, (_, n) => persItem(`bron${n % 7}`, `Bron ${n % 7}`, 10 + n, `Actualité régionale numéro ${n}: travaux sur la route départementale`));
+const GAS1 = persItem("economiematin", "Économie Matin", 400, "Gaz : combien allez-vous réellement payer en plus dès le 1er décembre ?");
+const GAS2 = persItem("sudouest", "Sud Ouest", 401, "Hausse du prix du gaz, Smic revalorisé… ce qui change au 1er décembre");
+const GASTIP = "gasprijs stijgt en nieuwe vervoersregels per 1 december";
+
+test("01-12: met Franse zoektermen vinden losse kernwoorden (gaz) de echte koppen tussen 200 andere", () => {
+  const k = zoekPersItems(GASTIP, ["prix du gaz", "1er décembre"], [...RUIS, GAS1, GAS2]);
+  assert.ok(k.includes(GAS1) && k.includes(GAS2));
+  assert.deepEqual(k.slice(0, 2).map((i) => i.bronNaam).sort(), ["Sud Ouest", "Économie Matin"].sort());
+});
+
+test("01-12: herkoppelen zonder zoektermen: model maakt Franse zoektermen, kiest daarna de twee gasartikelen", async () => {
+  const c = model((a) => a.system === SYSTEEM_RADAR_ZOEKTERMEN ? '{"zoektermen": ["prix du gaz", "hausse du gaz", "1er décembre"]}'
+    : a.system === SYSTEEM_RADAR_PERSKEUZE ? JSON.stringify({ ids: [idVan(a.user, "combien allez-vous"), idVan(a.user, "Hausse du prix du gaz")] }) : '{"id": null}');
+  const k = await koppelBronnen({ werktitel: GASTIP, zoektermen: [] }, ctx(c, { overheid: [], pers: [...RUIS, GAS1, GAS2] }));
   assert.deepEqual(k.pers.map((i) => i.bronNaam).sort(), ["Sud Ouest", "Économie Matin"].sort());
-  assert.match(c.aanroepen.at(-1)!.system, /minstens één van die maatregelen/);
+  assert.match(c.aanroepen.find((x) => x.system === SYSTEEM_RADAR_PERSKEUZE)!.system, /minstens één van die maatregelen/);
 });
