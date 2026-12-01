@@ -3,11 +3,12 @@
 // met wat er wel is.
 import { haalJson, type ModelClient } from "./ai";
 import { laadConfig, modelSynthese, REGELVERSIE, MAX_HERSCHRIJVEN_PER_RUN, EENMALIGE_PEIL_HERTOETS, SIGNAAL_NALOOP_DAGEN, MAX_SIGNAAL_NALOOP_PER_RUN, type MotorConfig } from "./config";
-import { aantalBronnen, clusterItems } from "./cluster";
+import { aantalBronnen, clusterItems, clusterSleutel } from "./cluster";
 import { koppelKanttekeningen, splitsKanttekeningen } from "./kanttekening";
 import { oogstBronnen, type OogstBronResultaat } from "./feeds";
 import { schoneZoektermen, beeldResultaat, fotoSleutel, type BeeldGenerator, actieveGenerator } from "./beeld";
 import "./beeld-unsplash";
+import { lijkendeKoppen, nieuweItems, isVervolg, MAX_VERVOLG_PER_RUN } from "./vervolg";
 import { illustratieResultaatMetModel, dubbeleBeelden, pad, HARDE_UITSLUITING } from "./illustraties";
 
 /** Stap 6b: hooguit zoveel dubbele illustraties op de eerste pagina per run herkiezen. */
@@ -253,7 +254,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
   // 5. Kandidaten: genoeg bronnen, geen dubbel van een recent bericht, ruimte per dag
   let kandidaten: Cluster[] = [];
   try {
-    const bronKoppen = await o.opslag.recenteBronKoppen(new Date(nu - 48 * 3600_000).toISOString()).catch(() => [] as string[]);
+    const bronKoppen = await o.opslag.recenteBronKoppenMetDatum(new Date(nu - 48 * 3600_000).toISOString()).catch(() => [] as { kop: string; datum: string }[]);
     const genoegBronnen = clusters.filter((c) => (clusterRegime(c) === "overheid" ? aantalBronnen(c) >= cfg.minBronnenOverheid : aantalBronnen(c) >= cfg.minBronnenPers));
     aantallen.clustersGenoegBronnen = genoegBronnen.length;
     // Overheidsstroom: Nederlands binnenlands bestuur (R17) en Caribisch Nederland komen niet door, vóór de synthese.
@@ -268,11 +269,25 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     aantallen.overheidR17 = r17;
     aantallen.overheidCaribisch = caribisch;
     const nietDubbel: Cluster[] = [];
+    let vervolgAanroepen = 0, vervolg = 0;
     for (const c of genoeg) {
-      const dubbel = bronKoppen.some((k) => c.items.some((i) => { const x = overlap(i.titel, k); return x.gedeeld >= 2 && x.verhouding >= 0.5; }));
-      if (dubbel) await o.opslag.markeerVerwerkt(c.items.map((i) => i.url), null, "dubbel").catch(() => {});
-      else nietDubbel.push(c);
+      const lijkend = lijkendeKoppen(c, bronKoppen);
+      if (!lijkend.length) { nietDubbel.push(c); continue; }
+      // 01-12-2026: lijkt op een recent bericht, maar is het een nieuwe ontwikkeling (uitspraak, besluit, uitslag)? Dan een eigen bericht uit de nieuwe items.
+      const nieuw = nieuweItems(c, lijkend);
+      const vc: Cluster = { sleutel: clusterSleutel(nieuw), items: nieuw };
+      if (o.client && nieuw.length && aantalBronnen(vc) >= cfg.minBronnenPers && vervolgAanroepen < MAX_VERVOLG_PER_RUN) {
+        vervolgAanroepen += 1;
+        if (await isVervolg(o.client, lijkend.map((k) => k.kop), nieuw.map((i) => i.titel))) {
+          vervolg += 1;
+          nietDubbel.push(vc);
+          continue;
+        }
+      }
+      await o.opslag.markeerVerwerkt(c.items.map((i) => i.url), null, "dubbel").catch(() => {});
     }
+    aantallen.vervolg = vervolg;
+    aantallen.vervolgAanroepen = vervolgAanroepen;
     const vandaag = await o.opslag.telGepubliceerdSinds(dagStart(nu)).catch(() => 0);
     const ruimte = Math.max(0, cfg.maxBerichtenPerDag - vandaag);
     // Volgorde op verwachte relevantie (niet meer alleen op aantal bronnen), binnen de ruimte van vandaag.

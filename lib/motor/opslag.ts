@@ -94,6 +94,8 @@ export interface Opslag {
   markeerVerwerkt(urls: string[], berichtId: string | null, verwerking: string): Promise<void>;
   /** Originele bronkoppen van recent verwerkte berichten, om een tweede bericht over hetzelfde onderwerp te voorkomen. */
   recenteBronKoppen(sindsIso: string): Promise<string[]>;
+  /** Als recenteBronKoppen, met de datum van elke bron (voor het herkennen van een vervolg, 01-12-2026). */
+  recenteBronKoppenMetDatum(sindsIso: string): Promise<{ kop: string; datum: string }[]>;
   slaBerichtOp(b: Bericht): Promise<string>;
   /**
    * Slaat signalen op; "ontbreekt"-signalen over hetzelfde onderwerp worden samengevoegd (aantal). Een bestaande rij voor
@@ -444,6 +446,9 @@ export class GeheugenOpslag implements Opslag {
   }
   async recenteBronKoppen(sinds: string) {
     return this.berichtenLijst.filter((b) => b.gepubliceerdOp >= sinds).flatMap((b) => b.bronnen.map((x) => x.origineleKop));
+  }
+  async recenteBronKoppenMetDatum(sinds: string) {
+    return this.berichtenLijst.filter((b) => b.gepubliceerdOp >= sinds).flatMap((b) => b.bronnen.map((x) => ({ kop: x.origineleKop, datum: x.datum || b.gepubliceerdOp })));
   }
   private sleutelId = new Map<string, string>();
   async slaBerichtOp(b: Bericht) {
@@ -1000,6 +1005,9 @@ export class SupabaseOpslag implements Opslag {
   }
   async recenteBronKoppen(sinds: string) {
     return (await this.lees(`nv_bronnen_per_bericht?datum=gte.${encodeURIComponent(sinds)}&select=originele_kop&limit=2000`)).map((r) => String(r.originele_kop));
+  }
+  async recenteBronKoppenMetDatum(sinds: string) {
+    return (await this.lees(`nv_bronnen_per_bericht?datum=gte.${encodeURIComponent(sinds)}&select=originele_kop,datum&limit=2000`)).map((r) => ({ kop: String(r.originele_kop), datum: String(r.datum ?? "") }));
   }
   async slaBerichtOp(b: Bericht) {
     // Handmatige correctie gaat voor: bestaat het bericht al met handmatig_op of redactie, dan niet schrijven.
