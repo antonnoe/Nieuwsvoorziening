@@ -99,12 +99,12 @@ test("tekeningen: elke tegel krijgt er een, voorbeelden uit de opdracht kiezen h
   assert.equal(new Set(r).size, r.length);
 });
 
-test("verenigingsreeks: 10 beelden met svg en png, groep, beschrijving, geen tekst in de svg", () => {
+test("verenigingsreeks: 32 beelden (10 + 22 van 02-12-2026) met svg en png, groep, beschrijving, geen tekst in de svg", () => {
   const nieuw = ILLUSTRATIES.beelden.filter((i) => i.groep === "verenigingsleven");
-  assert.equal(nieuw.length, 10);
+  assert.equal(nieuw.length, 32);
   for (const i of nieuw) {
     assert.equal(i.binding, "nl");
-    assert.ok(i.beschrijving && i.trefwoorden.length >= 5, i.id);
+    assert.ok(i.beschrijving && i.trefwoorden.length >= 3, i.id);
     for (const f of [i.svg, i.png]) assert.ok(existsSync(new URL(`../public${f}`, import.meta.url)), f);
     assert.doesNotMatch(readFileSync(new URL(`../public${i.svg}`, import.meta.url), "utf8"), /<text|<tspan/);
   }

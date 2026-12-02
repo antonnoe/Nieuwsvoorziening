@@ -180,8 +180,8 @@ test("echte koppen kiezen de passende illustratie", () => {
 test("alle illustraties in de index hebben een bestaand svg- en png-bestand", async () => {
   const { existsSync } = await import("node:fs");
   const { join } = await import("node:path");
-  assert.equal(ILLUSTRATIES.beelden.length, 286);
-  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 286);
+  assert.equal(ILLUSTRATIES.beelden.length, 312);
+  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 312);
   for (const i of ILLUSTRATIES.beelden) {
     assert.ok(existsSync(join(process.cwd(), "public", i.svg)), i.svg);
     assert.ok(existsSync(join(process.cwd(), "public", i.png)), i.png);
@@ -248,4 +248,32 @@ test("kerststal en processie (bewuste uitzondering, 02-12-2026): smalle trefwoor
   const samenvattingen = ["", "Een rechter oordeelt dat de kerststal in het gemeentehuis in strijd is met de laïcité; de crèche moet weg.", "De burgemeester moet de crèche de Noël uit de mairie halen."];
   for (const categorie of ["politiek", "algemeen", "toerisme en evenementen", "merkwaardig"])
     for (const s of samenvattingen) assert.notEqual(kiesIllustratie({ kop, samenvatting: s, categorie })?.id, "toerisme-kerststal-santons-fr", `${categorie} / ${s}`);
+});
+
+test("verenigingsreeks 2 en cultuur (02-12-2026): 26 beelden, geen tekst in de SVG, typische koppen kiezen het verwachte beeld", async () => {
+  const { readFileSync } = await import("node:fs");
+  const nieuw = ILLUSTRATIES.beelden.filter((i) => i.id.startsWith("toerisme-") && (i.groep === "verenigingsleven" || i.groep === "cultuur"));
+  assert.ok(nieuw.length >= 26);
+  for (const i of nieuw) assert.ok(!/<text[\s>]/i.test(readFileSync(`public${i.svg}`, "utf8")), `tekst in ${i.id}`);
+  const k = (kop: string, samenvatting = "", categorie = "toerisme en evenementen") => kiesIllustratie({ kop, samenvatting, categorie })?.id;
+  assert.equal(k("Koningsdag in Frankrijk"), "toerisme-koningsdag-nl");
+  assert.equal(k("Bridgemiddag van de vereniging"), "toerisme-bridge-kaartmiddag-nl");
+  assert.equal(k("Sinterklaas komt aan met de stoomboot"), "toerisme-sinterklaas-stoomboot-nl");
+  assert.equal(k("Pakjesavond voor de kinderen"), "toerisme-pakjesavond-nl");
+  assert.ok(["toerisme-nieuwjaarsreceptie-nl", "toerisme-borrel-vereniging-nl"].includes(k("Nieuwjaarsreceptie in Frankrijk")!)); // beide passen, de borrel had dit trefwoord al
+  assert.equal(k("Vernissage in de galerie d'art"), "toerisme-vernissage-galerie-fr");
+  assert.equal(k("Straattheater in Aurillac"), "toerisme-straattheater-fr");
+  assert.equal(k("Oldtimershow bij het kasteel"), "toerisme-oldtimershow-nl");
+});
+
+test("verenigingsreeks 2: algemene nieuwskoppen kiezen nooit een verenigingsbeeld", () => {
+  const k = (kop: string, categorie: string) => kiesIllustratie({ kop, samenvatting: "", categorie })?.id;
+  const nieuw = new Set(ILLUSTRATIES.beelden.filter((i) => i.groep === "verenigingsleven" && i.id.endsWith("-nl")).map((i) => i.id));
+  const echte: [string, string][] = [
+    ["Golf van hitte treft Zuid-Frankrijk", "natuur en rampen"], ["Koorts bij kinderen: artsen waarschuwen", "algemeen"],
+    ["Galeries Lafayette sluit winkels", "economie en ondernemen"], ["Barbecue verboden vanwege bosbrandgevaar", "natuur en rampen"],
+    ["Macron houdt nieuwjaarstoespraak", "politiek"], ["Fietsen op de snelweg verboden", "reizen en verkeer"],
+    ["Rit naar de rechter: Franse spoorstaking", "reizen en verkeer"], ["Frankrijk in recessie", "economie en ondernemen"],
+  ];
+  for (const [kop, cat] of echte) assert.ok(!nieuw.has(k(kop, cat)!), `${kop} -> ${k(kop, cat)}`);
 });

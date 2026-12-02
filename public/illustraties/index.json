@@ -5508,6 +5508,480 @@
    ],
    "svg": "/illustraties/toerisme-fete-vin-nouveau-fr.svg",
    "png": "/illustraties/toerisme-fete-vin-nouveau-fr.png"
+  },
+  {
+   "id": "toerisme-bijpraatlunch-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Bijpraatlunch",
+   "beschrijving": "Een groepje aan een gedekte lunchtafel op een bistroterras, met borden, glazen en een mand brood",
+   "binding": "nl",
+   "trefwoorden": [
+    "bijpraatlunch",
+    "verenigingslunch",
+    "samen lunchen"
+   ],
+   "svg": "/illustraties/toerisme-bijpraatlunch-nl.svg",
+   "png": "/illustraties/toerisme-bijpraatlunch-nl.png"
+  },
+  {
+   "id": "toerisme-jeu-de-boules-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Jeu de boules",
+   "beschrijving": "Een boulesbaan met ballen en een rood cochonnet, spelers als silhouet en platanen langs het veld",
+   "binding": "nl",
+   "trefwoorden": [
+    "jeu de boules",
+    "boules",
+    "pétanque",
+    "petanque",
+    "cochonnet",
+    "boulen",
+    "boulestoernooi"
+   ],
+   "svg": "/illustraties/toerisme-jeu-de-boules-nl.svg",
+   "png": "/illustraties/toerisme-jeu-de-boules-nl.png"
+  },
+  {
+   "id": "toerisme-golf-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Golf",
+   "beschrijving": "Een golfer op de fairway, met een green, een rode vlag, een bunker en een vijver",
+   "binding": "nl",
+   "trefwoorden": [
+    "golfwedstrijd",
+    "golftoernooi",
+    "golfen",
+    "golfbaan"
+   ],
+   "svg": "/illustraties/toerisme-golf-nl.svg",
+   "png": "/illustraties/toerisme-golf-nl.png"
+  },
+  {
+   "id": "toerisme-koor-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Koor",
+   "beschrijving": "Een koor in rijen op een podium in een zaal, met een dirigent als silhouet en muziekstandaards",
+   "binding": "nl",
+   "trefwoorden": [
+    "koorrepetitie",
+    "chorale",
+    "zangkoor",
+    "korenfestival"
+   ],
+   "svg": "/illustraties/toerisme-koor-nl.svg",
+   "png": "/illustraties/toerisme-koor-nl.png"
+  },
+  {
+   "id": "toerisme-kookatelier-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Kookatelier",
+   "beschrijving": "Een keuken met fornuis, pannen en een aanrecht waar silhouetten met koksmuts samen koken",
+   "binding": "nl",
+   "trefwoorden": [
+    "kookatelier",
+    "atelier cuisine",
+    "kookworkshop"
+   ],
+   "svg": "/illustraties/toerisme-kookatelier-nl.svg",
+   "png": "/illustraties/toerisme-kookatelier-nl.png"
+  },
+  {
+   "id": "toerisme-kerststukjes-maken-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Kerststukjes maken",
+   "beschrijving": "Een werktafel met zelfgemaakte kerststukjes van dennengroen, kaarsen en rode linten, en een krans aan de muur",
+   "binding": "nl",
+   "trefwoorden": [
+    "kerststukjes",
+    "kerststuk",
+    "kerststukjes maken",
+    "bloemschikken",
+    "workshop kerststuk",
+    "adventskrans",
+    "couronne de Noël"
+   ],
+   "svg": "/illustraties/toerisme-kerststukjes-maken-nl.svg",
+   "png": "/illustraties/toerisme-kerststukjes-maken-nl.png"
+  },
+  {
+   "id": "toerisme-kerstdiner-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Kerstdiner",
+   "beschrijving": "Een lange gedekte tafel met kaarsen en glazen, met een versierde kerstboom op de achtergrond",
+   "binding": "nl",
+   "trefwoorden": [
+    "kerstdiner",
+    "kerstlunch",
+    "dîner de Noël",
+    "kerstmaaltijd",
+    "kerstetentje",
+    "kerstdiner vereniging"
+   ],
+   "svg": "/illustraties/toerisme-kerstdiner-nl.svg",
+   "png": "/illustraties/toerisme-kerstdiner-nl.png"
+  },
+  {
+   "id": "toerisme-nieuwjaarsreceptie-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Nieuwjaarsreceptie",
+   "beschrijving": "Silhouetten proosten met glazen onder slingers en ballonnen, met vuurwerk buiten het raam",
+   "binding": "nl",
+   "trefwoorden": [
+    "nieuwjaarsreceptie",
+    "nieuwjaarsborrel",
+    "nieuwjaarsbijeenkomst",
+    "proosten"
+   ],
+   "svg": "/illustraties/toerisme-nieuwjaarsreceptie-nl.svg",
+   "png": "/illustraties/toerisme-nieuwjaarsreceptie-nl.png"
+  },
+  {
+   "id": "toerisme-winterbarbecue-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Winterbarbecue",
+   "beschrijving": "Een rokende barbecue in de sneeuw, met gasten in muts en sjaal tussen kale bomen",
+   "binding": "nl",
+   "trefwoorden": [
+    "winterbarbecue",
+    "winter-bbq",
+    "winter bbq",
+    "barbecue vereniging"
+   ],
+   "svg": "/illustraties/toerisme-winterbarbecue-nl.svg",
+   "png": "/illustraties/toerisme-winterbarbecue-nl.png"
+  },
+  {
+   "id": "toerisme-quizavond-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Quizavond",
+   "beschrijving": "Een quizmaster achter een katheder met bel, en tafeltjes waar teams met antwoordbladen zitten",
+   "binding": "nl",
+   "trefwoorden": [
+    "quiz",
+    "quizavond",
+    "pubquiz",
+    "verenigingsquiz",
+    "kwis",
+    "kwisavond",
+    "jeu-concours"
+   ],
+   "svg": "/illustraties/toerisme-quizavond-nl.svg",
+   "png": "/illustraties/toerisme-quizavond-nl.png"
+  },
+  {
+   "id": "toerisme-cabriorit-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Cabriorit",
+   "beschrijving": "Twee open cabrio's met opvarenden als silhouet op een bochtige landweg door de heuvels",
+   "binding": "nl",
+   "trefwoorden": [
+    "cabriorit",
+    "toertocht",
+    "autorit",
+    "cabrio",
+    "balade en voiture"
+   ],
+   "svg": "/illustraties/toerisme-cabriorit-nl.svg",
+   "png": "/illustraties/toerisme-cabriorit-nl.png"
+  },
+  {
+   "id": "toerisme-koningsdag-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Koningsdag",
+   "beschrijving": "Een straat vol oranje, met vlaggetjes, ballonnen, een Nederlandse vlag met oranje wimpel en gasten met oranje hoedjes",
+   "binding": "nl",
+   "trefwoorden": [
+    "koningsdag",
+    "koningsnacht",
+    "koningsdagfeest",
+    "oranjefeest",
+    "koningsdag vereniging",
+    "fête du roi"
+   ],
+   "svg": "/illustraties/toerisme-koningsdag-nl.svg",
+   "png": "/illustraties/toerisme-koningsdag-nl.png"
+  },
+  {
+   "id": "toerisme-sinterklaas-stoomboot-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Aankomst van de stoomboot",
+   "beschrijving": "Een stoomboot aan de kade met een schimmel met leeg zadel, een gouden staf tegen de reling en cadeaus op de kade",
+   "binding": "nl",
+   "trefwoorden": [
+    "sinterklaas",
+    "sinterklaasfeest",
+    "intocht",
+    "intocht sinterklaas",
+    "stoomboot",
+    "pakjesboot",
+    "aankomst stoomboot",
+    "sinterklaasintocht",
+    "saint-nicolas"
+   ],
+   "svg": "/illustraties/toerisme-sinterklaas-stoomboot-nl.svg",
+   "png": "/illustraties/toerisme-sinterklaas-stoomboot-nl.png"
+  },
+  {
+   "id": "toerisme-pakjesavond-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Pakjesavond",
+   "beschrijving": "Een open haard met een schoen met wortel, een kom pepernoten en een zak vol ingepakte cadeaus",
+   "binding": "nl",
+   "trefwoorden": [
+    "pakjesavond",
+    "sinterklaasavond",
+    "sinterklaas",
+    "schoen zetten",
+    "pepernoten",
+    "cadeautjes uitpakken",
+    "soirée Saint-Nicolas"
+   ],
+   "svg": "/illustraties/toerisme-pakjesavond-nl.svg",
+   "png": "/illustraties/toerisme-pakjesavond-nl.png"
+  },
+  {
+   "id": "toerisme-zeilmiddag-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Zeilmiddag",
+   "beschrijving": "Zeilboten met witte zeilen op het water voor een kleine haven met vuurtoren en huisjes",
+   "binding": "nl",
+   "trefwoorden": [
+    "zeilen",
+    "zeilmiddag",
+    "zeiltocht",
+    "zeiltoernooi",
+    "zeilen met de vereniging",
+    "bootje varen"
+   ],
+   "svg": "/illustraties/toerisme-zeilmiddag-nl.svg",
+   "png": "/illustraties/toerisme-zeilmiddag-nl.png"
+  },
+  {
+   "id": "toerisme-culturele-excursie-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Culturele excursie",
+   "beschrijving": "Een touringcar bij een middeleeuws kasteel, met een groep bezoekers en een gids met wimpel op weg naar de poort",
+   "binding": "nl",
+   "trefwoorden": [
+    "excursie",
+    "culturele excursie",
+    "uitstap",
+    "busreis",
+    "kasteelbezoek",
+    "dagtocht",
+    "bezoek aan kasteel",
+    "cultureel uitstapje"
+   ],
+   "svg": "/illustraties/toerisme-culturele-excursie-nl.svg",
+   "png": "/illustraties/toerisme-culturele-excursie-nl.png"
+  },
+  {
+   "id": "toerisme-fietstocht-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Fietstocht",
+   "beschrijving": "Een groep fietsers op een landweg tussen wijngaarden en heuvels",
+   "binding": "nl",
+   "trefwoorden": [
+    "fietstocht",
+    "fietsrit",
+    "fietsroute",
+    "fietsdag",
+    "balade à vélo",
+    "fietsuitstap"
+   ],
+   "svg": "/illustraties/toerisme-fietstocht-nl.svg",
+   "png": "/illustraties/toerisme-fietstocht-nl.png"
+  },
+  {
+   "id": "toerisme-oldtimershow-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Oldtimershow",
+   "beschrijving": "Een rij oude auto's op een dorpsplein met bezoekers die ze bekijken",
+   "binding": "nl",
+   "trefwoorden": [
+    "oldtimer",
+    "oldtimershow",
+    "autoshow",
+    "voitures anciennes",
+    "oldtimerdag",
+    "klassieke auto's",
+    "rassemblement de voitures",
+    "autotreffen"
+   ],
+   "svg": "/illustraties/toerisme-oldtimershow-nl.svg",
+   "png": "/illustraties/toerisme-oldtimershow-nl.png"
+  },
+  {
+   "id": "toerisme-schilderworkshop-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Schilderworkshop",
+   "beschrijving": "Een atelier met ezels en doeken, en silhouetten met verfpalet en kwast aan het schilderen",
+   "binding": "nl",
+   "trefwoorden": [
+    "schilderworkshop",
+    "schilderles",
+    "schilderatelier",
+    "atelier de peinture"
+   ],
+   "svg": "/illustraties/toerisme-schilderworkshop-nl.svg",
+   "png": "/illustraties/toerisme-schilderworkshop-nl.png"
+  },
+  {
+   "id": "toerisme-open-tuin-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Open tuin",
+   "beschrijving": "Een bloeiende tuin voor een huis, met een openstaand hekje en bezoekers die over het pad wandelen",
+   "binding": "nl",
+   "trefwoorden": [
+    "open tuin",
+    "tuinbezoek",
+    "tuinen open",
+    "jardins ouverts",
+    "tuinroute",
+    "tuinendag",
+    "bezoek aan de tuin",
+    "rendez-vous aux jardins"
+   ],
+   "svg": "/illustraties/toerisme-open-tuin-nl.svg",
+   "png": "/illustraties/toerisme-open-tuin-nl.png"
+  },
+  {
+   "id": "toerisme-bridge-kaartmiddag-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Bridge of kaartmiddag",
+   "beschrijving": "Vier spelers rond een groene kaarttafel met speelkaarten, vanuit de zijkant en achterkant gezien",
+   "binding": "nl",
+   "trefwoorden": [
+    "bridge",
+    "kaartmiddag",
+    "kaartavond",
+    "bridgeclub",
+    "bridgemiddag",
+    "spelletjesmiddag",
+    "jeu de cartes",
+    "tarot",
+    "kaartspel"
+   ],
+   "svg": "/illustraties/toerisme-bridge-kaartmiddag-nl.svg",
+   "png": "/illustraties/toerisme-bridge-kaartmiddag-nl.png"
+  },
+  {
+   "id": "toerisme-taalcafe-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Taalcafé",
+   "beschrijving": "Twee gesprekspartners aan een cafétafel met koffie en twee kleine vlaggetjes, Nederlands en Frans, in een zacht gesprek",
+   "binding": "nl",
+   "trefwoorden": [
+    "taalcafé",
+    "taalcafe",
+    "Frans oefenen",
+    "taalcafe Frans",
+    "conversation française",
+    "Nederlands praten",
+    "taalles"
+   ],
+   "svg": "/illustraties/toerisme-taalcafe-nl.svg",
+   "png": "/illustraties/toerisme-taalcafe-nl.png"
+  },
+  {
+   "id": "toerisme-vernissage-galerie-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "cultuur",
+   "naam": "Vernissage in een galerie",
+   "beschrijving": "Bezoekers met een glas in een lichte galerie met witte wanden en lijsten met abstracte doeken",
+   "binding": "fr",
+   "trefwoorden": [
+    "vernissage",
+    "exposition",
+    "opening tentoonstelling",
+    "expositie opening",
+    "exposition vernissage",
+    "galerie d'art",
+    "kunstgalerie"
+   ],
+   "svg": "/illustraties/toerisme-vernissage-galerie-fr.svg",
+   "png": "/illustraties/toerisme-vernissage-galerie-fr.png"
+  },
+  {
+   "id": "toerisme-tentoonstelling-kapel-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "cultuur",
+   "naam": "Tentoonstelling in een oude zaal",
+   "beschrijving": "Een tentoonstelling in een stenen gewelfzaal met schilderijen op panelen, sokkels met voorwerpen en bezoekers",
+   "binding": "fr",
+   "trefwoorden": [
+    "exposition",
+    "expo",
+    "tentoonstelling",
+    "salon des artistes",
+    "expositie",
+    "kunsttentoonstelling",
+    "exposition d'été",
+    "salon d'art"
+   ],
+   "svg": "/illustraties/toerisme-tentoonstelling-kapel-fr.svg",
+   "png": "/illustraties/toerisme-tentoonstelling-kapel-fr.png"
+  },
+  {
+   "id": "toerisme-dansvoorstelling-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "cultuur",
+   "naam": "Dansvoorstelling",
+   "beschrijving": "Dansers als silhouet op een podium met rode gordijnen en bundels toneellicht, met publiek op de voorgrond",
+   "binding": "fr",
+   "trefwoorden": [
+    "danse",
+    "spectacle de danse",
+    "ballet",
+    "dansvoorstelling",
+    "dansshow",
+    "danseres",
+    "gala de danse",
+    "dansgala"
+   ],
+   "svg": "/illustraties/toerisme-dansvoorstelling-fr.svg",
+   "png": "/illustraties/toerisme-dansvoorstelling-fr.png"
+  },
+  {
+   "id": "toerisme-straattheater-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "cultuur",
+   "naam": "Straattheater",
+   "beschrijving": "Een openluchtvoorstelling op een plein met een steltloper, een jongleur en publiek rondom",
+   "binding": "fr",
+   "trefwoorden": [
+    "théâtre de rue",
+    "arts de la rue",
+    "straattheater",
+    "openluchtvoorstelling",
+    "spectacle de rue",
+    "openluchttheater",
+    "steltlopers"
+   ],
+   "svg": "/illustraties/toerisme-straattheater-fr.svg",
+   "png": "/illustraties/toerisme-straattheater-fr.png"
   }
  ]
 }
