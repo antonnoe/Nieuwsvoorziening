@@ -57,6 +57,12 @@ export default async function Vandaag({ searchParams }: { searchParams: SP }) {
           <span aria-hidden="true">›</span>
         </a>
       )}
+      {toegang.rol === "beheerder" && (
+        <>
+          <a className="sneak" href="/redactie/sneak" target="_blank" rel="noopener">Sneak preview van de nieuwsbrief</a>
+          <p className="stil">Zo ziet de brief van de volgende verzending er nu uit. Opent in een nieuw tabblad.</p>
+        </>
+      )}
       {toegang.rol === "beheerder" && tegengehouden.length > 0 && (
         <details className="weggehaald nietgeplaatst">
           <summary>Tegengehouden door de controle ({tegengehouden.length})</summary>
