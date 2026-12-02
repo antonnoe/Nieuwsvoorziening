@@ -180,8 +180,8 @@ test("echte koppen kiezen de passende illustratie", () => {
 test("alle illustraties in de index hebben een bestaand svg- en png-bestand", async () => {
   const { existsSync } = await import("node:fs");
   const { join } = await import("node:path");
-  assert.equal(ILLUSTRATIES.beelden.length, 225);
-  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 225);
+  assert.equal(ILLUSTRATIES.beelden.length, 272);
+  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 272);
   for (const i of ILLUSTRATIES.beelden) {
     assert.ok(existsSync(join(process.cwd(), "public", i.svg)), i.svg);
     assert.ok(existsSync(join(process.cwd(), "public", i.png)), i.png);
@@ -227,4 +227,25 @@ test("loon en krimp: de minimumloon-kop en de recessie-kop kiezen de nieuwe econ
   const k = (kop: string, samenvatting: string) => kiesIllustratie({ kop, samenvatting, categorie: "economie en ondernemen" })?.id;
   assert.equal(k("Minimumloon in Frankrijk stijgt op 1 december", "Het smic gaat omhoog voor werknemers."), "economie-loonstrook-fr");
   assert.equal(k("Frankrijk officieel in recessie na tweede kwartaal met krimp", "Het bbp krimpt."), "economie-dalende-grafiek-fr");
+});
+
+test("agenda-reeks (02-12-2026): groepen brocante, markt, kerstmarkt, concert en feest zijn gevuld", () => {
+  const per = new Map<string, number>();
+  for (const i of ILLUSTRATIES.beelden) per.set(i.groep ?? "", (per.get(i.groep ?? "") ?? 0) + 1);
+  for (const g of ["brocante", "markt", "kerstmarkt", "concert", "feest"]) assert.ok((per.get(g) ?? 0) >= 2, g);
+  const k = (kop: string, samenvatting = "", categorie = "toerisme en evenementen") => kiesIllustratie({ kop, samenvatting, categorie })?.id;
+  assert.equal(k("Grote brocante en vide-grenier op het dorpsplein", "Rommelmarkt met tweedehands spullen."), "toerisme-brocante-plein-platanen-fr");
+});
+
+test("kerststal en processie (bewuste uitzondering, 02-12-2026): smalle trefwoorden, nooit gekozen voor een nieuwskop over het verbod op een kerststal in een gemeentehuis", () => {
+  for (const id of ["toerisme-kerststal-santons-fr", "toerisme-processie-straat-fr"]) {
+    const i = ILLUSTRATIES.beelden.find((b) => b.id === id)!;
+    assert.equal(i.groep, "feest");
+    assert.ok(i.trefwoorden.length <= 4, id);
+    assert.ok(!i.trefwoorden.includes("kerststal") && !i.trefwoorden.includes("crèche"), id);
+  }
+  const kop = "Mairie moet kerststal weghalen na rechterlijke uitspraak over laïcité";
+  const samenvattingen = ["", "Een rechter oordeelt dat de kerststal in het gemeentehuis in strijd is met de laïcité; de crèche moet weg.", "De burgemeester moet de crèche de Noël uit de mairie halen."];
+  for (const categorie of ["politiek", "algemeen", "toerisme en evenementen", "merkwaardig"])
+    for (const s of samenvattingen) assert.notEqual(kiesIllustratie({ kop, samenvatting: s, categorie })?.id, "toerisme-kerststal-santons-fr", `${categorie} / ${s}`);
 });

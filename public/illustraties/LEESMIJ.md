@@ -41,3 +41,5 @@ Bijvoorbeeld: "Ambulance in de nacht · illustratie Communities Abroad". Gebruik
 ## Rechten
 
 Gebruik is vrij op de eigen platforms van Communities Abroad: Nederlanders.fr, Infofrankrijk, nieuws.infofrankrijk.com en Infopoche. Gebruik buiten die platforms is alleen toegestaan met schriftelijke toestemming van Communities Abroad.
+
+Let op: `toerisme-kerststal-santons-fr` en `toerisme-processie-straat-fr` zijn bewuste, ingetogen uitzonderingen op "geen religieuze symbolen" en zijn niet bedoeld bij berichten over geloof of laïcité-kwesties; gebruik ze alleen voor folklore en tradities.

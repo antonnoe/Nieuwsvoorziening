@@ -4266,6 +4266,968 @@
    ],
    "svg": "/illustraties/toerisme-kerstmarkt-nl.svg",
    "png": "/illustraties/toerisme-kerstmarkt-nl.png"
+  },
+  {
+   "id": "toerisme-brocante-plein-platanen-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "brocante",
+   "naam": "Brocante onder platanen",
+   "beschrijving": "Tafels met oude spullen op een dorpsplein onder grote platanen.",
+   "binding": "fr",
+   "trefwoorden": [
+    "brocante",
+    "platanen",
+    "dorpsplein",
+    "vide-grenier",
+    "rommelmarkt",
+    "tweedehands",
+    "antiek",
+    "curiosa",
+    "zondagsmarkt",
+    "dorpsfeest"
+   ],
+   "svg": "/illustraties/toerisme-brocante-plein-platanen-fr.svg",
+   "png": "/illustraties/toerisme-brocante-plein-platanen-fr.png"
+  },
+  {
+   "id": "toerisme-kofferbakmarkt-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "brocante",
+   "naam": "Kofferbakmarkt",
+   "beschrijving": "Auto's met open achterklep op een grasveld, met spullen op een kleed ervoor.",
+   "binding": "fr",
+   "trefwoorden": [
+    "kofferbakmarkt",
+    "autoboot",
+    "achterklep",
+    "grasveld",
+    "vide-grenier",
+    "brocante",
+    "rommelmarkt",
+    "tweedehands"
+   ],
+   "svg": "/illustraties/toerisme-kofferbakmarkt-fr.svg",
+   "png": "/illustraties/toerisme-kofferbakmarkt-fr.png"
+  },
+  {
+   "id": "toerisme-brocante-servies-koper-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "brocante",
+   "naam": "Servies en koperen pannen",
+   "beschrijving": "Koperen pannen aan een rek boven een tafel met oud servies, terrine en kopjes.",
+   "binding": "fr",
+   "trefwoorden": [
+    "servies",
+    "koperen",
+    "pannen",
+    "aardewerk",
+    "terrine",
+    "kopjes",
+    "brocante",
+    "antiek",
+    "keukengerei",
+    "vide-grenier"
+   ],
+   "svg": "/illustraties/toerisme-brocante-servies-koper-fr.svg",
+   "png": "/illustraties/toerisme-brocante-servies-koper-fr.png"
+  },
+  {
+   "id": "toerisme-brocante-commode-stoep-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "brocante",
+   "naam": "Oude commode op de stoep",
+   "beschrijving": "Een oude houten commode met lamp en bloemen op de stoep, met twee stoelen ernaast.",
+   "binding": "fr",
+   "trefwoorden": [
+    "commode",
+    "meubels",
+    "stoep",
+    "stoelen",
+    "antiek",
+    "brocante",
+    "vide-grenier",
+    "tweedehands",
+    "meubelen"
+   ],
+   "svg": "/illustraties/toerisme-brocante-commode-stoep-fr.svg",
+   "png": "/illustraties/toerisme-brocante-commode-stoep-fr.png"
+  },
+  {
+   "id": "toerisme-brocante-flessen-weckpotten-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "brocante",
+   "naam": "Kratten met oude flessen en weckpotten",
+   "beschrijving": "Houten kratten vol oude flessen onder een plank met weckpotten.",
+   "binding": "fr",
+   "trefwoorden": [
+    "flessen",
+    "weckpotten",
+    "kratten",
+    "bocaux",
+    "glaswerk",
+    "brocante",
+    "vide-grenier",
+    "inmaak",
+    "oude"
+   ],
+   "svg": "/illustraties/toerisme-brocante-flessen-weckpotten-fr.svg",
+   "png": "/illustraties/toerisme-brocante-flessen-weckpotten-fr.png"
+  },
+  {
+   "id": "toerisme-brocante-platen-boeken-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "brocante",
+   "naam": "Bak met platen en boeken",
+   "beschrijving": "Een bak met langspeelplaten en een stapel oude boeken op een kraam.",
+   "binding": "fr",
+   "trefwoorden": [
+    "grammofoonplaten",
+    "langspeelplaten",
+    "vinyl",
+    "boeken",
+    "boekenstapel",
+    "brocante",
+    "vide-grenier",
+    "tweedehands"
+   ],
+   "svg": "/illustraties/toerisme-brocante-platen-boeken-fr.svg",
+   "png": "/illustraties/toerisme-brocante-platen-boeken-fr.png"
+  },
+  {
+   "id": "toerisme-brocante-fiets-emaille-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "brocante",
+   "naam": "Oude fiets bij emaille kannen",
+   "beschrijving": "Een oude fiets met mand naast emaille kannen en een schaal op een tafeltje.",
+   "binding": "fr",
+   "trefwoorden": [
+    "oude",
+    "fiets",
+    "emaille",
+    "kannen",
+    "emaillewerk",
+    "brocante",
+    "antiek",
+    "vide-grenier",
+    "tweedehands",
+    "fietsmand"
+   ],
+   "svg": "/illustraties/toerisme-brocante-fiets-emaille-fr.svg",
+   "png": "/illustraties/toerisme-brocante-fiets-emaille-fr.png"
+  },
+  {
+   "id": "toerisme-brocante-lampen-spiegels-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "brocante",
+   "naam": "Kraam met lampen en spiegels",
+   "beschrijving": "Een kraam met hangende lampen, tafellampen en grote spiegels.",
+   "binding": "fr",
+   "trefwoorden": [
+    "lampen",
+    "spiegels",
+    "verlichting",
+    "kraam",
+    "brocante",
+    "antiek",
+    "vide-grenier",
+    "tweedehands",
+    "lampenkap"
+   ],
+   "svg": "/illustraties/toerisme-brocante-lampen-spiegels-fr.svg",
+   "png": "/illustraties/toerisme-brocante-lampen-spiegels-fr.png"
+  },
+  {
+   "id": "toerisme-vide-grenier-sportveld-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "brocante",
+   "naam": "Vide-grenier met parasols op een sportveld",
+   "beschrijving": "Tafels onder parasols op een sportveld, met een doel en veldlijnen op de achtergrond.",
+   "binding": "fr",
+   "trefwoorden": [
+    "vide-grenier",
+    "sportveld",
+    "parasols",
+    "rommelmarkt",
+    "zolderopruiming",
+    "dorpsmarkt",
+    "brocante",
+    "buurtmarkt",
+    "voetbalveld"
+   ],
+   "svg": "/illustraties/toerisme-vide-grenier-sportveld-fr.svg",
+   "png": "/illustraties/toerisme-vide-grenier-sportveld-fr.png"
+  },
+  {
+   "id": "toerisme-markthal-oud-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "markt",
+   "naam": "Oude markthal met houten spanten",
+   "beschrijving": "Een oude markthal met houten spanten en twee kramen met groente en fruit.",
+   "binding": "fr",
+   "trefwoorden": [
+    "markthal",
+    "halle",
+    "spanten",
+    "overdekte",
+    "markt",
+    "marché",
+    "couvert",
+    "kramen",
+    "marktkramen",
+    "dorpsmarkt"
+   ],
+   "svg": "/illustraties/toerisme-markthal-oud-fr.svg",
+   "png": "/illustraties/toerisme-markthal-oud-fr.png"
+  },
+  {
+   "id": "toerisme-markt-groentekraam-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "markt",
+   "naam": "Groentekraam met kisten",
+   "beschrijving": "Een marktkraam met kisten tomaten, wortels, kool, aubergines en paprika's.",
+   "binding": "fr",
+   "trefwoorden": [
+    "groentekraam",
+    "groente",
+    "tomaten",
+    "wortels",
+    "paprika",
+    "marché",
+    "marktkraam",
+    "weekmarkt",
+    "fruit"
+   ],
+   "svg": "/illustraties/toerisme-markt-groentekraam-fr.svg",
+   "png": "/illustraties/toerisme-markt-groentekraam-fr.png"
+  },
+  {
+   "id": "toerisme-markt-kaaskraam-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "markt",
+   "naam": "Kaaskraam",
+   "beschrijving": "Een kraam met kaaswielen, een aangesneden punt en een stolp met kaas.",
+   "binding": "fr",
+   "trefwoorden": [
+    "kaaskraam",
+    "kaas",
+    "kaaswielen",
+    "fromage",
+    "marché",
+    "marktkraam",
+    "stolp",
+    "weekmarkt",
+    "streekproducten"
+   ],
+   "svg": "/illustraties/toerisme-markt-kaaskraam-fr.svg",
+   "png": "/illustraties/toerisme-markt-kaaskraam-fr.png"
+  },
+  {
+   "id": "toerisme-markt-olijven-kruiden-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "markt",
+   "naam": "Olijven en kruiden (Provençaalse kraam)",
+   "beschrijving": "Een Provençaalse kraam met schalen olijven, lavendelbosjes en kruiden onder een gele luifel.",
+   "binding": "fr",
+   "trefwoorden": [
+    "olijven",
+    "kruiden",
+    "lavendel",
+    "Provence",
+    "provençaals",
+    "marché",
+    "provençal",
+    "marktkraam",
+    "streekproducten",
+    "tapenade"
+   ],
+   "svg": "/illustraties/toerisme-markt-olijven-kruiden-fr.svg",
+   "png": "/illustraties/toerisme-markt-olijven-kruiden-fr.png"
+  },
+  {
+   "id": "toerisme-markt-bloemenkraam-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "markt",
+   "naam": "Bloemenkraam",
+   "beschrijving": "Zinken emmers met kleurrijke boeketten op een bloemenkraam.",
+   "binding": "fr",
+   "trefwoorden": [
+    "bloemenkraam",
+    "bloemen",
+    "boeketten",
+    "emmers",
+    "marché",
+    "fleurs",
+    "fleuriste",
+    "bloemenmarkt",
+    "marktkraam"
+   ],
+   "svg": "/illustraties/toerisme-markt-bloemenkraam-fr.svg",
+   "png": "/illustraties/toerisme-markt-bloemenkraam-fr.png"
+  },
+  {
+   "id": "toerisme-avondmarkt-lampionnen-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "markt",
+   "naam": "Avondmarkt met lampionnen en lange tafels",
+   "beschrijving": "Een lange tafel onder slingers van lampionnen op een zomeravond.",
+   "binding": "fr",
+   "trefwoorden": [
+    "avondmarkt",
+    "lampionnen",
+    "lange",
+    "tafels",
+    "marché",
+    "nocturne",
+    "nuit",
+    "zomeravond",
+    "slingers",
+    "dorpsfeest"
+   ],
+   "svg": "/illustraties/toerisme-avondmarkt-lampionnen-fr.svg",
+   "png": "/illustraties/toerisme-avondmarkt-lampionnen-fr.png"
+  },
+  {
+   "id": "toerisme-marche-au-gras-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "markt",
+   "naam": "Marché au gras (eenden en ganzen, levers op schalen)",
+   "beschrijving": "Een gans en een eend naast een kraam met schalen foie gras.",
+   "binding": "fr",
+   "trefwoorden": [
+    "marché",
+    "gras",
+    "foie",
+    "ganzen",
+    "eenden",
+    "gans",
+    "eend",
+    "Périgord",
+    "Gers",
+    "Landes",
+    "streekproducten",
+    "wintermarkt"
+   ],
+   "svg": "/illustraties/toerisme-marche-au-gras-fr.svg",
+   "png": "/illustraties/toerisme-marche-au-gras-fr.png"
+  },
+  {
+   "id": "toerisme-truffelmarkt-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "markt",
+   "naam": "Truffelmarkt met mandjes",
+   "beschrijving": "Rieten manden vol zwarte truffels en een weegschaal op een kraam.",
+   "binding": "fr",
+   "trefwoorden": [
+    "truffelmarkt",
+    "truffels",
+    "truffel",
+    "marché",
+    "truffes",
+    "zwarte",
+    "Périgord",
+    "mandjes",
+    "weegschaal"
+   ],
+   "svg": "/illustraties/toerisme-truffelmarkt-fr.svg",
+   "png": "/illustraties/toerisme-truffelmarkt-fr.png"
+  },
+  {
+   "id": "toerisme-landbouwfoire-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "markt",
+   "naam": "Landbouwfoire met koeien en tractor",
+   "beschrijving": "Een koe, een tractor en vlaggetjes op een landbouwbeurs.",
+   "binding": "fr",
+   "trefwoorden": [
+    "landbouwfoire",
+    "foire",
+    "agricole",
+    "landbouwbeurs",
+    "koeien",
+    "tractor",
+    "veemarkt",
+    "comice",
+    "slingers"
+   ],
+   "svg": "/illustraties/toerisme-landbouwfoire-fr.svg",
+   "png": "/illustraties/toerisme-landbouwfoire-fr.png"
+  },
+  {
+   "id": "toerisme-kerstmarkt-chalets-sneeuw-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "kerstmarkt",
+   "naam": "Chalets met lichtjes in de sneeuw",
+   "beschrijving": "Houten kerstmarktchalets met lichtslingers en sneeuw op de daken bij avond.",
+   "binding": "fr",
+   "trefwoorden": [
+    "kerstmarkt",
+    "chalets",
+    "sneeuw",
+    "lichtjes",
+    "winter",
+    "marché",
+    "Noël",
+    "houten",
+    "kraampjes",
+    "slingers",
+    "feestdagen"
+   ],
+   "svg": "/illustraties/toerisme-kerstmarkt-chalets-sneeuw-fr.svg",
+   "png": "/illustraties/toerisme-kerstmarkt-chalets-sneeuw-fr.png"
+  },
+  {
+   "id": "toerisme-kerstmarkt-vin-chaud-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "kerstmarkt",
+   "naam": "Vin chaud op de kerstmarkt",
+   "beschrijving": "Kraam op de kerstmarkt met een dampende ketel warme wijn en mokken.",
+   "binding": "fr",
+   "trefwoorden": [
+    "chaud",
+    "glühwein",
+    "warme",
+    "wijn",
+    "kerstmarkt",
+    "kraam",
+    "ketel",
+    "marché",
+    "Noël",
+    "mokken"
+   ],
+   "svg": "/illustraties/toerisme-kerstmarkt-vin-chaud-fr.svg",
+   "png": "/illustraties/toerisme-kerstmarkt-vin-chaud-fr.png"
+  },
+  {
+   "id": "toerisme-schaatsbaan-plein-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "kerstmarkt",
+   "naam": "Schaatsbaan op een plein",
+   "beschrijving": "Schaatsers op een tijdelijke ijsbaan midden op een stadsplein.",
+   "binding": "fr",
+   "trefwoorden": [
+    "schaatsbaan",
+    "schaatsen",
+    "ijsbaan",
+    "patinoire",
+    "plein",
+    "winter",
+    "kerstperiode"
+   ],
+   "svg": "/illustraties/toerisme-schaatsbaan-plein-fr.svg",
+   "png": "/illustraties/toerisme-schaatsbaan-plein-fr.png"
+  },
+  {
+   "id": "toerisme-kerstboom-plein-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "kerstmarkt",
+   "naam": "Verlichte kerstboom op een plein",
+   "beschrijving": "Grote verlichte kerstboom op een plein met huizen eromheen.",
+   "binding": "fr",
+   "trefwoorden": [
+    "kerstboom",
+    "verlicht",
+    "plein",
+    "sapin",
+    "Noël",
+    "feestverlichting",
+    "centrum"
+   ],
+   "svg": "/illustraties/toerisme-kerstboom-plein-fr.svg",
+   "png": "/illustraties/toerisme-kerstboom-plein-fr.png"
+  },
+  {
+   "id": "toerisme-kastanjepoffer-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "kerstmarkt",
+   "naam": "Kastanjepoffer",
+   "beschrijving": "Kastanjes poffen boven een gloeiende kachel met puntzakjes ernaast.",
+   "binding": "fr",
+   "trefwoorden": [
+    "kastanjes",
+    "poffen",
+    "kastanjepoffer",
+    "marrons",
+    "chauds",
+    "puntzak",
+    "kachel",
+    "kerstmarkt"
+   ],
+   "svg": "/illustraties/toerisme-kastanjepoffer-fr.svg",
+   "png": "/illustraties/toerisme-kastanjepoffer-fr.png"
+  },
+  {
+   "id": "toerisme-kerstballen-kraam-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "kerstmarkt",
+   "naam": "Kraam met kerstballen",
+   "beschrijving": "Kraam vol kleurrijke kerstballen in rijen onder lichtslingers.",
+   "binding": "fr",
+   "trefwoorden": [
+    "kerstballen",
+    "kerstversiering",
+    "kraam",
+    "decoratie",
+    "boules",
+    "Noël",
+    "kerstmarkt",
+    "ornamenten"
+   ],
+   "svg": "/illustraties/toerisme-kerstballen-kraam-fr.svg",
+   "png": "/illustraties/toerisme-kerstballen-kraam-fr.png"
+  },
+  {
+   "id": "toerisme-reuzenrad-verlicht-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "kerstmarkt",
+   "naam": "Verlicht reuzenrad",
+   "beschrijving": "Verlicht reuzenrad met gondels op een winterse kermis.",
+   "binding": "fr",
+   "trefwoorden": [
+    "reuzenrad",
+    "grande",
+    "roue",
+    "kermis",
+    "verlicht",
+    "gondels",
+    "winter",
+    "kerstkermis",
+    "attractie"
+   ],
+   "svg": "/illustraties/toerisme-reuzenrad-verlicht-fr.svg",
+   "png": "/illustraties/toerisme-reuzenrad-verlicht-fr.png"
+  },
+  {
+   "id": "toerisme-kerstmarkt-kasteel-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "kerstmarkt",
+   "naam": "Kerstmarkt bij een kasteel",
+   "beschrijving": "Kerstmarktkraampjes in de sneeuw voor een kasteel met torens.",
+   "binding": "fr",
+   "trefwoorden": [
+    "kerstmarkt",
+    "kasteel",
+    "château",
+    "marché",
+    "Noël",
+    "sneeuw",
+    "torens",
+    "kraampjes",
+    "historisch"
+   ],
+   "svg": "/illustraties/toerisme-kerstmarkt-kasteel-fr.svg",
+   "png": "/illustraties/toerisme-kerstmarkt-kasteel-fr.png"
+  },
+  {
+   "id": "toerisme-feestverlichting-straat-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "kerstmarkt",
+   "naam": "Straat met feestverlichting",
+   "beschrijving": "Winkelstraat met lichtslingers en sterren over de straat bij nacht.",
+   "binding": "fr",
+   "trefwoorden": [
+    "feestverlichting",
+    "straatverlichting",
+    "lichtslingers",
+    "illuminations",
+    "sterren",
+    "winkelstraat",
+    "kerstsfeer"
+   ],
+   "svg": "/illustraties/toerisme-feestverlichting-straat-fr.svg",
+   "png": "/illustraties/toerisme-feestverlichting-straat-fr.png"
+  },
+  {
+   "id": "toerisme-concert-kasteelbinnenplaats-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "concert",
+   "naam": "Concert op een kasteelbinnenplaats",
+   "beschrijving": "Klassiek concert op een podium op een kasteelbinnenplaats met publiek.",
+   "binding": "fr",
+   "trefwoorden": [
+    "concert",
+    "kasteel",
+    "binnenplaats",
+    "klassiek",
+    "muziek",
+    "château",
+    "cour",
+    "publiek",
+    "openlucht",
+    "strijkers"
+   ],
+   "svg": "/illustraties/toerisme-concert-kasteelbinnenplaats-fr.svg",
+   "png": "/illustraties/toerisme-concert-kasteelbinnenplaats-fr.png"
+  },
+  {
+   "id": "toerisme-jazzpodium-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "concert",
+   "naam": "Jazzpodium met contrabas en saxofoon",
+   "beschrijving": "Jazzpodium met contrabas, saxofoon en microfoon in het schijnwerperlicht.",
+   "binding": "fr",
+   "trefwoorden": [
+    "jazz",
+    "concert",
+    "podium",
+    "contrabas",
+    "saxofoon",
+    "jazzfestival",
+    "muziek",
+    "schijnwerpers"
+   ],
+   "svg": "/illustraties/toerisme-jazzpodium-fr.svg",
+   "png": "/illustraties/toerisme-jazzpodium-fr.png"
+  },
+  {
+   "id": "toerisme-muziekkiosk-park-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "concert",
+   "naam": "Muziekkiosk in een park",
+   "beschrijving": "Muziekkiosk met vlaggetjes in een park, klaar voor een optreden.",
+   "binding": "fr",
+   "trefwoorden": [
+    "muziekkiosk",
+    "kiosque",
+    "musique",
+    "park",
+    "fanfare",
+    "harmonie",
+    "optreden",
+    "vlaggetjes",
+    "zomer"
+   ],
+   "svg": "/illustraties/toerisme-muziekkiosk-park-fr.svg",
+   "png": "/illustraties/toerisme-muziekkiosk-park-fr.png"
+  },
+  {
+   "id": "toerisme-festivalterrein-tenten-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "concert",
+   "naam": "Festivalterrein met tenten en vlaggetjes",
+   "beschrijving": "Festivalterrein met gestreepte tenten, vlaggetjes, een podium en publiek.",
+   "binding": "fr",
+   "trefwoorden": [
+    "festival",
+    "festivalterrein",
+    "tenten",
+    "vlaggetjes",
+    "podium",
+    "muziekfestival",
+    "publiek",
+    "zomer",
+    "openlucht"
+   ],
+   "svg": "/illustraties/toerisme-festivalterrein-tenten-fr.svg",
+   "png": "/illustraties/toerisme-festivalterrein-tenten-fr.png"
+  },
+  {
+   "id": "toerisme-strijkkwartet-tuin-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "concert",
+   "naam": "Strijkkwartet in de tuin",
+   "beschrijving": "Stoelen, lessenaars en strijkinstrumenten klaar voor een kamermuziekconcert in een tuin.",
+   "binding": "fr",
+   "trefwoorden": [
+    "strijkkwartet",
+    "kamermuziek",
+    "tuin",
+    "concert",
+    "viool",
+    "cello",
+    "lessenaars",
+    "klassiek",
+    "jardin"
+   ],
+   "svg": "/illustraties/toerisme-strijkkwartet-tuin-fr.svg",
+   "png": "/illustraties/toerisme-strijkkwartet-tuin-fr.png"
+  },
+  {
+   "id": "toerisme-zomerpodium-rivier-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "concert",
+   "naam": "Zomerpodium aan een rivier",
+   "beschrijving": "Podium aan een rivieroever met publiek bij zonsondergang.",
+   "binding": "fr",
+   "trefwoorden": [
+    "zomerpodium",
+    "rivier",
+    "oever",
+    "openluchtconcert",
+    "zonsondergang",
+    "fête",
+    "musique",
+    "festival",
+    "publiek"
+   ],
+   "svg": "/illustraties/toerisme-zomerpodium-rivier-fr.svg",
+   "png": "/illustraties/toerisme-zomerpodium-rivier-fr.png"
+  },
+  {
+   "id": "toerisme-accordeon-bal-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "concert",
+   "naam": "Accordeon naast de dansvloer",
+   "beschrijving": "Accordeon naast een dansvloer onder vlaggetjes en lichtjes bij een bal populaire.",
+   "binding": "fr",
+   "trefwoorden": [
+    "accordeon",
+    "populaire",
+    "dansvloer",
+    "dansen",
+    "vlaggetjes",
+    "feest",
+    "muziek",
+    "guinguette"
+   ],
+   "svg": "/illustraties/toerisme-accordeon-bal-fr.svg",
+   "png": "/illustraties/toerisme-accordeon-bal-fr.png"
+  },
+  {
+   "id": "toerisme-vleugel-terras-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "concert",
+   "naam": "Vleugel op een terras bij avondlicht",
+   "beschrijving": "Vleugel op een terras met balustrade bij zonsondergang.",
+   "binding": "fr",
+   "trefwoorden": [
+    "vleugel",
+    "piano",
+    "terras",
+    "avondlicht",
+    "pianoconcert",
+    "zonsondergang",
+    "recital",
+    "klassiek"
+   ],
+   "svg": "/illustraties/toerisme-vleugel-terras-fr.svg",
+   "png": "/illustraties/toerisme-vleugel-terras-fr.png"
+  },
+  {
+   "id": "toerisme-openluchtpodium-heuvel-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "concert",
+   "naam": "Openluchtpodium op een heuvel met publiek",
+   "beschrijving": "Openluchtpodium bovenop een heuvel met publiek op het gras.",
+   "binding": "fr",
+   "trefwoorden": [
+    "openluchtpodium",
+    "heuvel",
+    "publiek",
+    "openluchtconcert",
+    "festival",
+    "gras",
+    "zomer",
+    "muziek",
+    "concert"
+   ],
+   "svg": "/illustraties/toerisme-openluchtpodium-heuvel-fr.svg",
+   "png": "/illustraties/toerisme-openluchtpodium-heuvel-fr.png"
+  },
+  {
+   "id": "toerisme-vuurwerk-rivier-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Vuurwerk boven de rivier",
+   "beschrijving": "Vuurwerk dat boven een rivier en een stenen brug openbarst, zoals bij 14 juillet",
+   "binding": "fr",
+   "trefwoorden": [
+    "vuurwerk",
+    "feu d'artifice",
+    "rivier",
+    "brug",
+    "14 juillet",
+    "vuurwerkshow",
+    "fête nationale"
+   ],
+   "svg": "/illustraties/toerisme-vuurwerk-rivier-fr.svg",
+   "png": "/illustraties/toerisme-vuurwerk-rivier-fr.png"
+  },
+  {
+   "id": "toerisme-guinguette-water-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Guinguette aan het water",
+   "beschrijving": "Guinguette aan het water met lichtsnoeren en tafeltjes op het terras",
+   "binding": "fr",
+   "trefwoorden": [
+    "guinguette",
+    "terras",
+    "rivieroever",
+    "lichtsnoeren",
+    "tafeltjes",
+    "buitenfeest",
+    "fête",
+    "waterkant"
+   ],
+   "svg": "/illustraties/toerisme-guinguette-water-fr.svg",
+   "png": "/illustraties/toerisme-guinguette-water-fr.png"
+  },
+  {
+   "id": "toerisme-bal-musette-plein-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Bal musette op een plein",
+   "beschrijving": "Bal musette met accordeonist en dansende paren onder lampionnen op een dorpsplein",
+   "binding": "fr",
+   "trefwoorden": [
+    "bal musette",
+    "accordeon",
+    "dansavond",
+    "dorpsplein",
+    "lampionnen",
+    "bal populaire",
+    "fête"
+   ],
+   "svg": "/illustraties/toerisme-bal-musette-plein-fr.svg",
+   "png": "/illustraties/toerisme-bal-musette-plein-fr.png"
+  },
+  {
+   "id": "toerisme-carnaval-praalwagen-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Praalwagen van een carnaval",
+   "beschrijving": "Praalwagen met een groot masker, ballonnen en slingers tijdens een carnavalsoptocht",
+   "binding": "fr",
+   "trefwoorden": [
+    "carnaval",
+    "praalwagen",
+    "optocht",
+    "masker",
+    "carnavalsoptocht",
+    "confetti",
+    "défilé",
+    "fête"
+   ],
+   "svg": "/illustraties/toerisme-carnaval-praalwagen-fr.svg",
+   "png": "/illustraties/toerisme-carnaval-praalwagen-fr.png"
+  },
+  {
+   "id": "toerisme-vreugdevuur-saint-jean-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Vreugdevuur van de Saint-Jean",
+   "beschrijving": "Vreugdevuur bij de zomerzonnewende met dorpelingen eromheen, de feu de la Saint-Jean",
+   "binding": "fr",
+   "trefwoorden": [
+    "vreugdevuur",
+    "feu de la Saint-Jean",
+    "Saint-Jean",
+    "zonnewende",
+    "kampvuur",
+    "midzomer",
+    "feu de joie",
+    "fête"
+   ],
+   "svg": "/illustraties/toerisme-vreugdevuur-saint-jean-fr.svg",
+   "png": "/illustraties/toerisme-vreugdevuur-saint-jean-fr.png"
+  },
+  {
+   "id": "toerisme-fete-des-vendanges-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Fête des vendanges",
+   "beschrijving": "Kar vol druiven tussen de wijnranken bij het feest van de druivenoogst",
+   "binding": "fr",
+   "trefwoorden": [
+    "fête des vendanges",
+    "vendanges",
+    "druivenoogst",
+    "wijnoogst",
+    "druiven",
+    "wijngaard",
+    "wijnfeest",
+    "oogstfeest"
+   ],
+   "svg": "/illustraties/toerisme-fete-des-vendanges-fr.svg",
+   "png": "/illustraties/toerisme-fete-des-vendanges-fr.png"
+  },
+  {
+   "id": "toerisme-fete-du-pain-broodoven-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Fête du pain",
+   "beschrijving": "Gemetselde broodoven met brood, baguettes en een bakker bij het broodfeest",
+   "binding": "fr",
+   "trefwoorden": [
+    "fête du pain",
+    "broodoven",
+    "brood bakken",
+    "bakker",
+    "baguette",
+    "four à pain",
+    "broodfeest",
+    "dorpsoven"
+   ],
+   "svg": "/illustraties/toerisme-fete-du-pain-broodoven-fr.svg",
+   "png": "/illustraties/toerisme-fete-du-pain-broodoven-fr.png"
+  },
+  {
+   "id": "toerisme-dorpsmaaltijd-lange-tafels-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Dorpsmaaltijd aan lange tafels",
+   "beschrijving": "Dorpsmaaltijd aan lange tafels onder platanen met wimpels en lichtsnoeren",
+   "binding": "fr",
+   "trefwoorden": [
+    "dorpsmaaltijd",
+    "lange tafels",
+    "repas de village",
+    "buitenmaaltijd",
+    "platanen",
+    "wimpels",
+    "banquet",
+    "fête"
+   ],
+   "svg": "/illustraties/toerisme-dorpsmaaltijd-lange-tafels-fr.svg",
+   "png": "/illustraties/toerisme-dorpsmaaltijd-lange-tafels-fr.png"
+  },
+  {
+   "id": "toerisme-draaimolen-kermis-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Draaimolen op de kermis",
+   "beschrijving": "Klassieke draaimolen met paardjes en lichtjes op de kermis",
+   "binding": "fr",
+   "trefwoorden": [
+    "draaimolen",
+    "kermis",
+    "manège",
+    "foire",
+    "fête foraine",
+    "paardjes",
+    "kermisattractie"
+   ],
+   "svg": "/illustraties/toerisme-draaimolen-kermis-fr.svg",
+   "png": "/illustraties/toerisme-draaimolen-kermis-fr.png"
+  },
+  {
+   "id": "toerisme-kerststal-santons-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Kerststal",
+   "beschrijving": "Houten kerststal met stro, lege kribbe, os en ezel, een ster en drie koningen",
+   "binding": "fr",
+   "trefwoorden": [
+    "santons",
+    "crèche de Noël"
+   ],
+   "svg": "/illustraties/toerisme-kerststal-santons-fr.svg",
+   "png": "/illustraties/toerisme-kerststal-santons-fr.png"
+  },
+  {
+   "id": "toerisme-processie-straat-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Processie door de straat",
+   "beschrijving": "Optocht door een smalle straat tussen oude gevels met lantaarns en vaandels",
+   "binding": "fr",
+   "trefwoorden": [
+    "processie",
+    "optocht",
+    "défilé"
+   ],
+   "svg": "/illustraties/toerisme-processie-straat-fr.svg",
+   "png": "/illustraties/toerisme-processie-straat-fr.png"
   }
  ]
 }
