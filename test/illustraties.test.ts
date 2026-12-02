@@ -180,8 +180,8 @@ test("echte koppen kiezen de passende illustratie", () => {
 test("alle illustraties in de index hebben een bestaand svg- en png-bestand", async () => {
   const { existsSync } = await import("node:fs");
   const { join } = await import("node:path");
-  assert.equal(ILLUSTRATIES.beelden.length, 312);
-  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 312);
+  assert.equal(ILLUSTRATIES.beelden.length, 313);
+  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 313);
   for (const i of ILLUSTRATIES.beelden) {
     assert.ok(existsSync(join(process.cwd(), "public", i.svg)), i.svg);
     assert.ok(existsSync(join(process.cwd(), "public", i.png)), i.png);
@@ -276,4 +276,14 @@ test("verenigingsreeks 2: algemene nieuwskoppen kiezen nooit een verenigingsbeel
     ["Rit naar de rechter: Franse spoorstaking", "reizen en verkeer"], ["Frankrijk in recessie", "economie en ondernemen"],
   ];
   for (const [kop, cat] of echte) assert.ok(!nieuw.has(k(kop, cat)!), `${kop} -> ${k(kop, cat)}`);
+});
+
+test("kerkconcert (02-12-2026): kerkelijke concertkoppen kiezen dit beeld, gewone koppen niet", () => {
+  const cat = "toerisme en evenementen";
+  for (const kop of ["Orgelconcert in de kathedraal", "Kerkconcert met gospel in Bergerac"]) {
+    assert.equal(kiesIllustratie(b(kop, "", cat), [], ILLUSTRATIES)?.id, "toerisme-kerkconcert-fr", kop);
+  }
+  for (const kop of ["Staking bij de SNCF", "Nieuwe regels voor de belasting op tweede woningen", "Gospel van de dag in de Assemblée"]) {
+    assert.notEqual(kiesIllustratie(b(kop, "", "algemeen"), [], ILLUSTRATIES)?.id, "toerisme-kerkconcert-fr", kop);
+  }
 });

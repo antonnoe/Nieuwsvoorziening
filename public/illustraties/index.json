@@ -5982,6 +5982,26 @@
    ],
    "svg": "/illustraties/toerisme-straattheater-fr.svg",
    "png": "/illustraties/toerisme-straattheater-fr.png"
+  },
+  {
+   "id": "toerisme-kerkconcert-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "concert",
+   "naam": "Concert in een kerk",
+   "beschrijving": "Het schip van een kerk met stenen zuilen en spitsbogen, een orgel en een klein ensemble met vleugel en strijkers voor een publiek op rijen stoelen",
+   "binding": "fr",
+   "trefwoorden": [
+    "concert in een kerk",
+    "kerkconcert",
+    "concert d'orgue",
+    "orgelconcert",
+    "concert à l'église",
+    "requiem",
+    "gospel",
+    "chœur"
+   ],
+   "svg": "/illustraties/toerisme-kerkconcert-fr.svg",
+   "png": "/illustraties/toerisme-kerkconcert-fr.png"
   }
  ]
 }

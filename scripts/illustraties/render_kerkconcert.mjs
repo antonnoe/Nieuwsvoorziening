@@ -1,0 +1,11 @@
+import {createRequire} from "module"; import fs from "fs";
+const {chromium}=createRequire("/opt/node-tools/node_modules/")("playwright");
+const base="/home/claude/agenda-beelden/", dir=base+"kerkconcert/", id="toerisme-kerkconcert-fr";
+const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1200,height:675}});
+fs.writeFileSync(dir+"_p.html",`<body style="margin:0"><img src="${id}.svg" style="width:1200px;height:675px;display:block">`);
+await pg.goto("file://"+dir+"_p.html"); await pg.waitForTimeout(100);
+await pg.screenshot({path:dir+id+".png",clip:{x:0,y:0,width:1200,height:675}});
+fs.writeFileSync(base+"_blad.html",`<body style="margin:0;background:#fff;font:600 16px sans-serif"><img src="kerkconcert/${id}.png" width="1200" height="675" style="display:block"><div style="padding:6px 10px">Concert in een kerk</div>`);
+const p2=await b.newPage({viewport:{width:1200,height:720}}); await p2.goto("file://"+base+"_blad.html"); await p2.waitForTimeout(300);
+await p2.screenshot({path:base+"kerkconcert-overzicht.png",fullPage:true});
+await b.close(); fs.unlinkSync(dir+"_p.html");
