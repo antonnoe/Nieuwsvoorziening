@@ -5228,6 +5228,286 @@
    ],
    "svg": "/illustraties/toerisme-processie-straat-fr.svg",
    "png": "/illustraties/toerisme-processie-straat-fr.png"
+  },
+  {
+   "id": "toerisme-fete-des-voisins-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Fête des voisins",
+   "beschrijving": "Buren aan een lange gedekte tafel in een straat, met schalen, flessen en een lichtsnoer",
+   "binding": "fr",
+   "trefwoorden": [
+    "buren",
+    "buurtfeest",
+    "fête des voisins",
+    "lange tafel",
+    "straatfeest",
+    "buurtmaaltijd",
+    "lichtsnoer",
+    "schalen"
+   ],
+   "svg": "/illustraties/toerisme-fete-des-voisins-fr.svg",
+   "png": "/illustraties/toerisme-fete-des-voisins-fr.png"
+  },
+  {
+   "id": "toerisme-vin-d-honneur-mairie-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Vin d'honneur bij de mairie",
+   "beschrijving": "Gemeentehuis met Franse driekleur en een tafel met glazen op het plein",
+   "binding": "fr",
+   "trefwoorden": [
+    "vin d'honneur",
+    "gemeentehuis",
+    "mairie",
+    "receptie",
+    "driekleur",
+    "glaasje",
+    "plein",
+    "burgemeester"
+   ],
+   "svg": "/illustraties/toerisme-vin-d-honneur-mairie-fr.svg",
+   "png": "/illustraties/toerisme-vin-d-honneur-mairie-fr.png"
+  },
+  {
+   "id": "toerisme-bal-des-pompiers-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Bal des pompiers",
+   "beschrijving": "Brandweerkazerne met open deuren, rode brandweerauto, lampionnen en dansvloer",
+   "binding": "fr",
+   "trefwoorden": [
+    "brandweer",
+    "pompiers",
+    "bal des pompiers",
+    "kazerne",
+    "brandweerauto",
+    "dansvloer",
+    "lampionnen",
+    "14 juillet"
+   ],
+   "svg": "/illustraties/toerisme-bal-des-pompiers-fr.svg",
+   "png": "/illustraties/toerisme-bal-des-pompiers-fr.png"
+  },
+  {
+   "id": "toerisme-fete-de-la-musique-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Fête de la musique",
+   "beschrijving": "Muzikanten op een straathoek met versterker en publiek",
+   "binding": "fr",
+   "trefwoorden": [
+    "muziekfeest",
+    "fête de la musique",
+    "straatmuziek",
+    "muzikanten",
+    "versterker",
+    "gitaar",
+    "publiek",
+    "21 juin"
+   ],
+   "svg": "/illustraties/toerisme-fete-de-la-musique-fr.svg",
+   "png": "/illustraties/toerisme-fete-de-la-musique-fr.png"
+  },
+  {
+   "id": "toerisme-repas-des-aines-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Repas des aînés",
+   "beschrijving": "Feestzaal met gedekte ronde tafels en bloemstukjes voor het ouderenmaal",
+   "binding": "fr",
+   "trefwoorden": [
+    "ouderenmaal",
+    "repas des aînés",
+    "salle des fêtes",
+    "feestzaal",
+    "gedekte tafels",
+    "bloemstukjes",
+    "senioren",
+    "gemeente"
+   ],
+   "svg": "/illustraties/toerisme-repas-des-aines-fr.svg",
+   "png": "/illustraties/toerisme-repas-des-aines-fr.png"
+  },
+  {
+   "id": "toerisme-fete-medievale-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Middeleeuws feest",
+   "beschrijving": "Kasteelmuur met banieren, kramen en een ridderhelm op een standaard",
+   "binding": "fr",
+   "trefwoorden": [
+    "middeleeuws",
+    "fête médiévale",
+    "kasteel",
+    "ridderhelm",
+    "banieren",
+    "kramen",
+    "middeleeuwse markt",
+    "ridders"
+   ],
+   "svg": "/illustraties/toerisme-fete-medievale-fr.svg",
+   "png": "/illustraties/toerisme-fete-medievale-fr.png"
+  },
+  {
+   "id": "toerisme-transhumance-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Transhumance",
+   "beschrijving": "Kudde schapen met bellen trekt door een dorpsstraat",
+   "binding": "fr",
+   "trefwoorden": [
+    "transhumance",
+    "schapen",
+    "kudde",
+    "schaapsherder",
+    "bellen",
+    "dorpsstraat",
+    "veetocht",
+    "herder"
+   ],
+   "svg": "/illustraties/toerisme-transhumance-fr.svg",
+   "png": "/illustraties/toerisme-transhumance-fr.png"
+  },
+  {
+   "id": "toerisme-corso-fleuri-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Corso fleuri",
+   "beschrijving": "Praalwagen vol bloemen tijdens een bloemencorso",
+   "binding": "fr",
+   "trefwoorden": [
+    "bloemencorso",
+    "corso fleuri",
+    "praalwagen",
+    "bloemen",
+    "optocht",
+    "bloemenwagen",
+    "fête des fleurs",
+    "stoet"
+   ],
+   "svg": "/illustraties/toerisme-corso-fleuri-fr.svg",
+   "png": "/illustraties/toerisme-corso-fleuri-fr.png"
+  },
+  {
+   "id": "toerisme-petanque-toernooi-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Pétanque-toernooi",
+   "beschrijving": "Boulesbaan op het dorpsplein onder platanen met spelers en ballen",
+   "binding": "fr",
+   "trefwoorden": [
+    "pétanque",
+    "jeu de boules",
+    "toernooi",
+    "boulesbaan",
+    "platanen",
+    "dorpsplein",
+    "cochonnet",
+    "ballen"
+   ],
+   "svg": "/illustraties/toerisme-petanque-toernooi-fr.svg",
+   "png": "/illustraties/toerisme-petanque-toernooi-fr.png"
+  },
+  {
+   "id": "toerisme-fete-du-hareng-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Fête du hareng",
+   "beschrijving": "Haringkraam aan de haven met vissersboten en rook van de grill",
+   "binding": "fr",
+   "trefwoorden": [
+    "haring",
+    "fête du hareng",
+    "haven",
+    "vissersboten",
+    "grill",
+    "visserij",
+    "kraam",
+    "harengs"
+   ],
+   "svg": "/illustraties/toerisme-fete-du-hareng-fr.svg",
+   "png": "/illustraties/toerisme-fete-du-hareng-fr.png"
+  },
+  {
+   "id": "toerisme-fete-du-miel-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Fête du miel en des abeilles",
+   "beschrijving": "Bijenkasten, kraam met honingpotten en bijen in een bloemenweide",
+   "binding": "fr",
+   "trefwoorden": [
+    "honing",
+    "fête du miel",
+    "bijen",
+    "abeilles",
+    "bijenkasten",
+    "imker",
+    "honingpotten",
+    "apiculteur"
+   ],
+   "svg": "/illustraties/toerisme-fete-du-miel-fr.svg",
+   "png": "/illustraties/toerisme-fete-du-miel-fr.png"
+  },
+  {
+   "id": "toerisme-fete-du-cidre-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Fête du cidre en de appel",
+   "beschrijving": "Appelpers, tonnen, manden appels en boomgaard",
+   "binding": "fr",
+   "trefwoorden": [
+    "cider",
+    "fête du cidre",
+    "appels",
+    "appelpers",
+    "boomgaard",
+    "tonnen",
+    "pommes",
+    "pressoir"
+   ],
+   "svg": "/illustraties/toerisme-fete-du-cidre-fr.svg",
+   "png": "/illustraties/toerisme-fete-du-cidre-fr.png"
+  },
+  {
+   "id": "toerisme-fete-de-la-fraise-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Fête de la fraise",
+   "beschrijving": "Kraam met aardbeien in bakjes voor de aardbeienvelden",
+   "binding": "fr",
+   "trefwoorden": [
+    "aardbeien",
+    "fête de la fraise",
+    "fraises",
+    "aardbeienveld",
+    "bakjes",
+    "kraam",
+    "oogst",
+    "kweker"
+   ],
+   "svg": "/illustraties/toerisme-fete-de-la-fraise-fr.svg",
+   "png": "/illustraties/toerisme-fete-de-la-fraise-fr.png"
+  },
+  {
+   "id": "toerisme-fete-vin-nouveau-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Feest van de nieuwe wijn",
+   "beschrijving": "Vaten op een plein met glazen en een lichtsnoer voor de nieuwe wijn",
+   "binding": "fr",
+   "trefwoorden": [
+    "nieuwe wijn",
+    "vin nouveau",
+    "beaujolais nouveau",
+    "vaten",
+    "wijnfeest",
+    "glazen",
+    "lichtsnoer",
+    "dégustation"
+   ],
+   "svg": "/illustraties/toerisme-fete-vin-nouveau-fr.svg",
+   "png": "/illustraties/toerisme-fete-vin-nouveau-fr.png"
   }
  ]
 }
