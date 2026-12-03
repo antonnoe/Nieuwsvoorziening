@@ -199,7 +199,7 @@ test("Maak bericht zonder overheidsbron: een geplakte link wordt gelezen met art
   const opslag = await opzet({ tip: { primaireBron: null, status: "handmatige broncheck vereist" }, items: [] });
   const client = klein([synthese()]);
   const f = (async (u: string) => (String(u).includes("service-public.fr/") ? new Response(PAGINA("DPE: nieuwe regels - Service-Public.fr", LANG), { headers: { "content-type": "text/html" } }) : new Response("x", { status: 404 }))) as unknown as typeof fetch;
-  const zonderLink = await maakBerichtUitTip({ opslag, client, fetchFn: f, nu, peil: [], generator: null }, ID1);
+  const zonderLink = await maakBerichtUitTip({ opslag, client: klein(['{"zoektermen": []}']), fetchFn: f, nu, peil: [], generator: null }, ID1);
   assert.deepEqual(zonderLink, { ok: false, melding: MELDING_GEEN_BRON });
   const u = await maakBerichtUitTip({ opslag, client, fetchFn: f, nu, peil: [], generator: null }, ID1, "service-public.fr/particuliers/vosdroits/F123#kop");
   assert.ok(u.ok, u.ok ? "" : u.melding);

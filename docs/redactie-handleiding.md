@@ -14,7 +14,7 @@ Tik op de link die u van Anton kreeg. Daarna blijft u ingelogd, ook als u de tel
 1. Open de lijst Nieuws. Klopt de kop? Past het plaatje bij het onderwerp?
 2. Past het plaatje niet? Tik het bericht aan en kies "Ander beeld uit de beeldbank", of "Nieuw beeld laten tekenen". Bij een tekening ziet u eerst een voorbeeld: tik op "Gebruiken" of op "Opnieuw".
 3. Staat er iets in dat niet klopt of niet voor Nederlanders in Frankrijk is? Tik op "Weg, nergens tonen". Een vergissing maakt u goed met "Terugzetten" (onderaan de lijst bij "Weggehaald").
-4. Kijk bij Tips. Is een tip bruikbaar, tik dan op "Maak bericht". De computer schrijft dan een bericht uit de overheidsbron en dat duurt ongeveer een minuut. Hoort er nog geen overheidsbron bij, plak dan de link van een overheidspagina. Is de tip niet bruikbaar, tik op "Negeer".
+4. Kijk bij Tips. Is een tip bruikbaar, tik dan op "Maak bericht". De computer schrijft dan een bericht uit de overheidsbron en dat duurt ongeveer een minuut. Zoekt de computer zelf naar nieuwsberichten van minstens twee verschillende bronnen als er geen overheidsbron bij hoort. Vindt hij die niet, plak dan de link van een overheidspagina. Is de tip niet bruikbaar, tik op "Negeer".
 
 ## Als er iets misgaat
 

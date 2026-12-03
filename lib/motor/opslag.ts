@@ -178,7 +178,7 @@ export interface Opslag {
   /** Slaat signalen op, ontdubbeld op signaal_url; geeft het aantal nieuw bewaarde rijen. */
   radarOpslaan(rijen: RadarNieuw[]): Promise<number>;
   /** Persitems (regime pers) sinds een moment, nieuwste eerst: terugval voor tips zonder overheidsbron. */
-  radarPersItems(sindsIso: string): Promise<BronItem[]>;
+  radarPersItems(sindsIso: string, totIso?: string): Promise<BronItem[]>;
   /** Open tips (geen besluit) met status "handmatige broncheck vereist" die vóór `voorIso` zijn beoordeeld: de eenmalige herkoppeling. */
   radarHerkoppelTe(voorIso: string, limiet: number): Promise<RadarRij[]>;
   /** Zet status, bronnen (overheid of pers) en beoordeeld_op van een open tip; verandert niets aan het besluit. */
@@ -255,8 +255,8 @@ export class GeheugenOpslag implements Opslag {
   async radarOverheidItems(sinds: string) {
     return [...this.items.values()].filter((i) => i.regime === "overheid" && i.gepubliceerdOp >= sinds).sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp));
   }
-  async radarPersItems(sinds: string) {
-    return [...this.items.values()].filter((i) => i.regime === "pers" && i.gepubliceerdOp >= sinds).sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp));
+  async radarPersItems(sinds: string, tot?: string) {
+    return [...this.items.values()].filter((i) => i.regime === "pers" && i.gepubliceerdOp >= sinds && (!tot || i.gepubliceerdOp < tot)).sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp));
   }
   async radarHerkoppelTe(voor: string, limiet: number) {
     this.radarCheck();
@@ -734,8 +734,8 @@ export class SupabaseOpslag implements Opslag {
     const rijen = await this.lees(`nv_bron_items?regime=eq.overheid&gepubliceerd_op=gte.${encodeURIComponent(sinds)}&order=gepubliceerd_op.desc&limit=2000`);
     return rijen.map(naarItem);
   }
-  async radarPersItems(sinds: string) {
-    const rijen = await this.lees(`nv_bron_items?regime=eq.pers&gepubliceerd_op=gte.${encodeURIComponent(sinds)}&order=gepubliceerd_op.desc&limit=2000`);
+  async radarPersItems(sinds: string, tot?: string) {
+    const rijen = await this.lees(`nv_bron_items?regime=eq.pers&gepubliceerd_op=gte.${encodeURIComponent(sinds)}${tot ? `&gepubliceerd_op=lt.${encodeURIComponent(tot)}` : ""}&order=gepubliceerd_op.desc&limit=2000`);
     return rijen.map(naarItem);
   }
   async radarHerkoppelTe(voor: string, limiet: number) {

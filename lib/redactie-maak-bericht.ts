@@ -16,7 +16,7 @@ import { REGELVERSIE, isVerbodenBron, laadConfig, type MotorConfig } from "@/lib
 import { poortMetHerkansing } from "@/lib/motor/motor";
 import type { Opslag } from "@/lib/motor/opslag";
 import { laadPeil, peilKoppeling } from "@/lib/motor/peil";
-import { isOverheidsUrl, persKandidaten } from "@/lib/motor/radar";
+import { isOverheidsUrl, koppelBronnen, laadKoppelGegevens, persKandidaten, persVensterSinds, type KoppelContext } from "@/lib/motor/radar";
 import { berekenScore, clusterRegime } from "@/lib/motor/score";
 import { synthetiseer } from "@/lib/motor/synthese";
 import { hashId, overlap } from "@/lib/motor/tekst";
@@ -24,7 +24,7 @@ import { leesSignaal, type Bericht, type BronItem, type Cluster, type PeilKoppel
 
 export const MELDING_GEEN_OVERHEIDSLINK = "Dit is geen overheidspagina. Gebruik een link van een .gouv.fr-site, service-public.fr, overheid.nl, rijksoverheid.nl of een andere publieke instelling.";
 export const MELDING_LINK_ONLEESBAAR = "Deze pagina kon niet worden gelezen. Controleer de link, of probeer een andere pagina van de overheid.";
-export const MELDING_GEEN_BRON = "Bij deze tip hoort nog geen overheidsbron. Plak de link van een overheidspagina.";
+export const MELDING_GEEN_BRON = "Er zijn geen twee onafhankelijke nieuwsbronnen over dit onderwerp gevonden. Plak een link van een overheidspagina, of wijs de tip af.";
 export const MELDING_PERSBRONNEN_WEG = "De nieuwsberichten bij deze tip zijn niet meer beschikbaar. Plak de link van een overheidspagina.";
 export const MELDING_AL_AFGEHANDELD = "Deze tip is al afgehandeld.";
 export const MELDING_GEEN_BERICHT = "Er is geen bericht van te maken: de bronnen bevatten te weinig nieuws. De tip blijft staan.";
@@ -152,7 +152,25 @@ export async function maakBerichtUitTip(o: MaakOpties, tipId: string, link?: str
     if (new Set(pers.map((i) => i.bronId)).size < 2) return { ok: false, melding: MELDING_PERSBRONNEN_WEG };
     primair = pers.map((i) => ({ ...i }));
   } else if (!bekend.length) {
-    return { ok: false, melding: MELDING_GEEN_BRON };
+    // 03-12-2026: geen overheidsbron, geen persbronnen, geen link: eerst live zoeken met het persvenster rond de signaaldatum van de tip.
+    // Het model is hiervoor nodig (Franse zoektermen, keuze); zonder model dezelfde melding als overal.
+    if (!o.client) {
+      logReden("maak bericht", "geen ANTHROPIC_API_KEY");
+      return { ok: false, melding: TIJDELIJK_MELDING };
+    }
+    const sinds = persVensterSinds(tip.signaalDatum, nu);
+    const gegevens = await laadKoppelGegevens(opslag, nu, sinds).catch(() => null);
+    if (!gegevens) return { ok: false, melding: MELDING_GEEN_BRON };
+    const ctx: KoppelContext = { client: o.client, ...gegevens, klaar: () => false, budget: { bevestig: 3, bronkeuze: 1, perskeuze: 3 }, gebruikt: { bevestig: 0, bronkeuze: 0, perskeuze: 0 } };
+    const k = await koppelBronnen({ werktitel: tip.werktitel, zoektermen: [], persSinds: sinds }, ctx).catch(() => ({ overheid: [] as BronItem[], pers: [] as BronItem[] }));
+    const gevonden = k.overheid.length ? k.overheid : k.pers;
+    // Minstens twee verschillende bronnen voor pers; een overheidsbron mag er één zijn.
+    if (!gevonden.length || (!k.overheid.length && new Set(gevonden.map((i) => i.bronId)).size < 2)) return { ok: false, melding: MELDING_GEEN_BRON };
+    const bron = gevonden.map((i) => ({ naam: i.bronNaam, url: i.url, datum: i.gepubliceerdOp }));
+    await opslag.radarBijwerkBron(tipId, {
+      status: "klaar voor redactie", primaireBron: k.overheid.length ? bron : null, persBronnen: k.overheid.length ? null : bron, beoordeeldOp: new Date(nu).toISOString(),
+    }).catch((e) => logReden("tip bronnen bewaren", e));
+    primair = gevonden.map((i) => ({ ...i }));
   }
   if (!primair.length) return { ok: false, melding: MELDING_LINK_ONLEESBAAR };
   // Eerst de link, dan pas het model: een foute link krijgt altijd zijn eigen melding, ook als het model even niet beschikbaar is.

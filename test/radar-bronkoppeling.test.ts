@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { GeheugenOpslag } from "../lib/motor/opslag";
 import {
   zoekOverheidsItems, termTreffers, koppelBronnen, herkoppelOpenTips, SYSTEEM_RADAR_ZOEKTERMEN, persKandidaten, zoekPersItems, isRampTip, LEGIFRANCE_ZOEKLINK, radarVorm,
-  leesBronKeuze, leesPersKeuze, overheidKandidaten, SYSTEEM_RADAR_BRONKEUZE, SYSTEEM_RADAR_PERSKEUZE, RADAR_HERKOPPEL_VOOR, type KoppelContext,
+  leesBronKeuze, leesPersKeuze, overheidKandidaten, SYSTEEM_RADAR_BRONKEUZE, SYSTEEM_RADAR_PERSKEUZE, RADAR_HERKOPPEL_VOOR, RADAR_HERKOPPEL_MAX, type KoppelContext,
 } from "../lib/motor/radar";
 import { maakBerichtUitTip, MELDING_PERSBRONNEN_WEG } from "../lib/redactie-maak-bericht";
 import { item } from "./helpers";
@@ -172,11 +172,11 @@ test("herkoppelOpenTips: een open tip zonder bron krijgt de overheidsbron, één
   assert.deepEqual(await herkoppelOpenTips({ opslag, client: c, nu: nu + 1000 }), { bekeken: 0, overheid: 0, pers: 0, geen: 0 });
 });
 
-test("herkoppelOpenTips: zonder match blijft de tip handmatig maar komt niet elke run terug; hooguit 20 per run", async () => {
+test("herkoppelOpenTips: zonder match blijft de tip handmatig maar komt niet elke run terug; hooguit RADAR_HERKOPPEL_MAX per run", async () => {
   const opslag = new GeheugenOpslag();
-  for (let n = 0; n < 25; n += 1) opslag.radarRijen.push(tipRij({ id: `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`, signaalUrl: `https://x.test/${n}` }));
+  for (let n = 0; n < RADAR_HERKOPPEL_MAX + 5; n += 1) opslag.radarRijen.push(tipRij({ id: `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`, signaalUrl: `https://x.test/${n}` }));
   const c = model(() => '{"id": null}');
-  assert.equal((await herkoppelOpenTips({ opslag, client: c, nu })).bekeken, 20);
+  assert.equal((await herkoppelOpenTips({ opslag, client: c, nu })).bekeken, RADAR_HERKOPPEL_MAX);
   assert.equal((await herkoppelOpenTips({ opslag, client: c, nu })).bekeken, 5);
   assert.equal((await herkoppelOpenTips({ opslag, client: c, nu })).bekeken, 0);
   assert.ok(opslag.radarRijen.every((t) => t.status === "handmatige broncheck vereist"));

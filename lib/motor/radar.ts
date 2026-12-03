@@ -32,6 +32,9 @@ export const RADAR_MAX_BRONKEUZE_AANROEPEN = 10;
 export const RADAR_BRONKEUZE_ITEMS = 60;
 /** Terugval persbronnen: items van de laatste 3 dagen, hooguit 30 kandidaten per tip, hooguit 10 modelaanroepen per run. */
 export const RADAR_PERS_DAGEN = 3;
+/** Persvenster per tip (03-12-2026): van `signaal_datum` min 5 dagen tot nu, hooguit 14 dagen terug (niet meer "de laatste 3 dagen vanaf nu"). */
+export const RADAR_PERS_VOOR_SIGNAAL_DAGEN = 5;
+export const RADAR_PERS_MAX_DAGEN = 14;
 export const RADAR_PERS_KANDIDATEN = 30;
 /** Franse vulwoorden die als los zoekwoord niets zeggen (losse woorden uit de zoektermen, sinds 01-12-2026). */
 const FR_STOP = new Set(["les", "des", "une", "est", "pour", "par", "sur", "dans", "avec", "aux", "du", "de", "la", "le", "et", "en", "au", "qui", "que", "ses", "son", "nouveau", "nouvelle", "nouvelles", "nouveaux", "france", "francais", "francaise"]);
@@ -40,8 +43,9 @@ export const SYSTEEM_RADAR_ZOEKTERMEN = `Je krijgt een kort Nederlands onderwerp
 export const RADAR_MAX_PERSKEUZE_AANROEPEN = 10;
 /** Eenmalige herkoppeling van open tips met status "handmatige broncheck vereist": alleen tips beoordeeld vóór dit moment, hooguit 20 per run. */
 // 01-12-2026: opnieuw gezet zodat de open tips zonder bron één keer de verbeterde persbronnenzoektocht (Franse zoektermen, losse kernwoorden) krijgen.
-export const RADAR_HERKOPPEL_VOOR = "2026-12-01T03:10:00.000Z";
-export const RADAR_HERKOPPEL_MAX = 20;
+// 03-12-2026: opnieuw gezet (moment van deploy) zodat alle open tips zonder bron één keer opnieuw zoeken met het persvenster rond de signaaldatum; maximum 100.
+export const RADAR_HERKOPPEL_VOOR = "2026-12-03T05:36:00.000Z";
+export const RADAR_HERKOPPEL_MAX = 100;
 /** Tijdbudget voor de hele radarstap; daarna stopt ze netjes (de rest komt in de volgende run). */
 export const RADAR_BUDGET_MS = 90_000;
 export const GEEN_BRON_TEKST = "Primaire bron niet beschikbaar — handmatige controle vereist";
@@ -452,7 +456,7 @@ export interface KoppelUitkomst {
 }
 
 /** De vaste volgorde: (1) trefwoord + bevestiging, (2) alleen als dat niets vond het model over de laatste 60 overheidsitems, (3) alleen zonder overheidsbron de persbronnen. */
-export async function koppelBronnen(g: { werktitel: string; zoektermen: string[] }, c: KoppelContext): Promise<KoppelUitkomst> {
+export async function koppelBronnen(g: { werktitel: string; zoektermen: string[]; persSinds?: string }, c: KoppelContext): Promise<KoppelUitkomst> {
   let overheid: BronItem[] = [];
   // Stap 1a: de bestaande trefwoordmatch, goedkoop, met bevestiging door het model.
   const voorstel = zoekOverheidsItems(g.zoektermen, c.overheid, 5);
@@ -493,7 +497,9 @@ export async function koppelBronnen(g: { werktitel: string; zoektermen: string[]
   // Stap 2: terugval op persbronnen (een overheidsbron heeft altijd voorrang).
   let pers: BronItem[] = [];
   let termen = g.zoektermen;
-  let kand = zoekPersItems(g.werktitel, termen, c.pers);
+  // Persvenster per tip: alleen items vanaf het begin van het venster van déze tip (de lijst kan voor meer tips ruimer geladen zijn).
+  const persPool = g.persSinds ? c.pers.filter((i) => i.gepubliceerdOp >= g.persSinds!) : c.pers;
+  let kand = zoekPersItems(g.werktitel, termen, persPool);
   if (kand.length < 2 && !termen.length && c.budget.perskeuze > 0 && !c.klaar()) {
     // Geen Franse zoektermen (herkoppelen): eerst laten maken, dan opnieuw zoeken in het hele venster.
     try {
@@ -503,7 +509,7 @@ export async function koppelBronnen(g: { werktitel: string; zoektermen: string[]
     } catch {
       termen = [];
     }
-    if (termen.length) kand = zoekPersItems(g.werktitel, termen, c.pers);
+    if (termen.length) kand = zoekPersItems(g.werktitel, termen, persPool);
   }
   g = { ...g, zoektermen: termen };
   if (kand.length >= 2 && c.budget.perskeuze > 0 && !c.klaar()) {
@@ -527,13 +533,32 @@ export async function koppelBronnen(g: { werktitel: string; zoektermen: string[]
 
 const naarBron = (b: BronItem): RadarBron => ({ naam: b.bronNaam, url: b.url, datum: b.gepubliceerdOp });
 
-/** Laadt de gegevens die de koppeling nodig heeft (overheid, pers, Nederlandse titels); elke fout geeft een lege lijst. */
-export async function laadKoppelGegevens(opslag: Opslag, nu: number): Promise<{ overheid: BronItem[]; pers: BronItem[]; nlTitels: Map<string, string> }> {
+/** Begin van het persvenster voor een tip: signaaldatum min 5 dagen, maar nooit verder dan 14 dagen terug; zonder geldige datum de laatste 3 dagen. */
+export function persVensterSinds(signaalDatum: string | null | undefined, nu: number): string {
+  const s = Date.parse(String(signaalDatum ?? ""));
+  const grens = nu - RADAR_PERS_MAX_DAGEN * 86400_000;
+  if (!Number.isFinite(s)) return new Date(nu - RADAR_PERS_DAGEN * 86400_000).toISOString();
+  return new Date(Math.max(s - RADAR_PERS_VOOR_SIGNAAL_DAGEN * 86400_000, grens)).toISOString();
+}
+
+/** Persitems vanaf `sinds` tot nu, in plakken van 2 dagen (de opslag geeft hooguit 2000 per aanvraag en levert nieuwste eerst: een brede aanvraag zou juist de oude items missen). */
+async function laadPersVenster(opslag: Opslag, sindsIso: string, nu: number): Promise<BronItem[]> {
+  const PLAK = 2 * 86400_000;
+  const uit = new Map<string, BronItem>();
+  for (let van = Date.parse(sindsIso); van <= nu; van += PLAK) {
+    const rijen = await opslag.radarPersItems(new Date(van).toISOString(), new Date(Math.min(van + PLAK, nu + 60_000)).toISOString()).catch(() => [] as BronItem[]);
+    for (const i of rijen) uit.set(i.url, i);
+  }
+  return [...uit.values()];
+}
+
+/** Laadt de gegevens die de koppeling nodig heeft (overheid, pers, Nederlandse titels); elke fout geeft een lege lijst. `persSinds`: begin van het persvenster (standaard de laatste 3 dagen). */
+export async function laadKoppelGegevens(opslag: Opslag, nu: number, persSinds?: string): Promise<{ overheid: BronItem[]; pers: BronItem[]; nlTitels: Map<string, string> }> {
   const sindsBronnen = new Date(nu - RADAR_BRONNEN_DAGEN * 86400_000).toISOString();
-  const sindsPers = new Date(nu - RADAR_PERS_DAGEN * 86400_000).toISOString();
+  const sindsPers = persSinds ?? new Date(nu - RADAR_PERS_DAGEN * 86400_000).toISOString();
   const [items, persItems, korten] = await Promise.all([
     opslag.radarOverheidItems(sindsBronnen).catch(() => [] as BronItem[]),
-    opslag.radarPersItems(sindsPers).catch(() => [] as BronItem[]),
+    laadPersVenster(opslag, sindsPers, nu),
     opslag.overheidKortLijst({ limiet: 500, sindsIso: sindsBronnen, metWeg: true }).catch(() => []),
   ]);
   return {
@@ -564,12 +589,13 @@ export async function herkoppelOpenTips(o: { opslag: Opslag; client: ModelClient
     return uit; // tabel ontbreekt of storing: niets doen
   }
   if (!tips.length) return uit;
-  const g = await laadKoppelGegevens(o.opslag, nu);
+  const persSinds = new Map(tips.map((t) => [t.id, persVensterSinds(t.signaalDatum, nu)]));
+  const g = await laadKoppelGegevens(o.opslag, nu, [...persSinds.values()].sort()[0]);
   const ctx: KoppelContext = { client: o.client, ...g, budget: { bevestig: 0, bronkeuze: RADAR_HERKOPPEL_MAX, perskeuze: RADAR_HERKOPPEL_MAX }, klaar: o.klaar ?? (() => false), gebruikt: { bevestig: 0, bronkeuze: 0, perskeuze: 0 } };
   for (const t of tips) {
     if (ctx.klaar()) break;
     uit.bekeken += 1;
-    const k = await koppelBronnen({ werktitel: t.werktitel, zoektermen: [] }, ctx);
+    const k = await koppelBronnen({ werktitel: t.werktitel, zoektermen: [], persSinds: persSinds.get(t.id) }, ctx);
     try {
       if (k.overheid.length) {
         await o.opslag.radarBijwerkBron(t.id, { status: "klaar voor redactie", primaireBron: k.overheid.map(naarBron), persBronnen: null, beoordeeldOp: new Date(nu).toISOString() });
@@ -707,7 +733,7 @@ export async function draaiRadar(o: RadarOpties): Promise<RadarUitslag> {
     // Eigen opslag lezen: overheidsitems, persitems, Nederlandse titels en recente berichten.
     const sindsBronnen = new Date(nu - RADAR_BRONNEN_DAGEN * 86400_000).toISOString();
     const [gegevens, berichten] = await Promise.all([
-      laadKoppelGegevens(o.opslag, nu),
+      laadKoppelGegevens(o.opslag, nu, gekozen.map((g) => persVensterSinds(g.item.datum, nu)).sort()[0]),
       o.opslag.berichtenVoorRedactie(sindsBronnen, 500).catch(() => [] as OpgeslagenBericht[]),
     ]);
     const ctx: KoppelContext = {
@@ -726,7 +752,7 @@ export async function draaiRadar(o: RadarOpties): Promise<RadarUitslag> {
         alGepubliceerd += 1;
         continue;
       }
-      const k = await koppelBronnen({ werktitel: g.werktitel, zoektermen: g.zoektermen }, ctx);
+      const k = await koppelBronnen({ werktitel: g.werktitel, zoektermen: g.zoektermen, persSinds: persVensterSinds(g.item.datum, nu) }, ctx);
       const viaBron = zoekGepubliceerdVoorTip({ werktitel: "", bronUrls: [...k.overheid, ...k.pers].map((b) => b.url) }, berichten);
       if (viaBron) {
         rijen.push({ ...basis, status: "al gepubliceerd", primaireBron: null, berichtId: viaBron });
