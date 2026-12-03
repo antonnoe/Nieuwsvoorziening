@@ -148,7 +148,8 @@ export async function maakBerichtUitTip(o: MaakOpties, tipId: string, link?: str
     // Terugval persbronnen (een overheidsbron of geplakte link heeft altijd voorrang): de nieuwsitems van de tip uit onze eigen opslag,
     // minstens twee van verschillende bronnen. Van de tipgever zelf komt niets mee.
     const urls = new Set(tip.persBronnen.map((b) => b.url));
-    const pers = persKandidaten(await opslag.radarPersItems(new Date(nu - OVERHEID_ITEMS_DAGEN * 86400_000).toISOString()).catch(() => [] as BronItem[])).filter((i) => urls.has(i.url));
+    // Per url opgehaald, niet uit een venster met limiet: een tip van vorige week valt anders buiten de nieuwste 1000 rijen.
+    const pers = persKandidaten(await opslag.radarItemsPerUrl([...urls]).catch(() => [] as BronItem[])).filter((i) => urls.has(i.url));
     if (new Set(pers.map((i) => i.bronId)).size < 2) return { ok: false, melding: MELDING_PERSBRONNEN_WEG };
     primair = pers.map((i) => ({ ...i }));
   } else if (!bekend.length) {

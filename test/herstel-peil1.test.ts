@@ -170,7 +170,7 @@ test("hertoets: leeggemaakte berichten met een oud raakt_niet-signaal worden een
   const client: ModelClient = {
     async tekst(a) {
       if (a.user.includes("PARAMETER")) prompts.push(a.user);
-      return JSON.stringify({ raakt: true, soort: "wijziging", nieuweWaarde: "12,51 euro bruto per uur", ingangsdatum: "2026-12-01", definitief: true, citaat: "Minimumloon in Frankrijk stijgt op 1 december naar ruim 1.500 euro netto", titel: "Minimumloon stijgt" });
+      return JSON.stringify({ raakt: true, soort: "wijziging", nieuweWaarde: "12,51 euro bruto per uur", ingangsdatum: new Date(Date.now() + 5 * 86400_000).toISOString().slice(0, 10), definitief: true, citaat: "Minimumloon in Frankrijk stijgt op 1 december naar ruim 1.500 euro netto", titel: "Minimumloon stijgt" });
     },
   };
   const run = () => draaiOogst({ opslag: o, client, config: laadConfig(), bronnen: [], fetchFn: geenWeb, peil: [P_SMIC], generator: null });

@@ -44,7 +44,7 @@ export const RADAR_MAX_PERSKEUZE_AANROEPEN = 10;
 /** Eenmalige herkoppeling van open tips met status "handmatige broncheck vereist": alleen tips beoordeeld vóór dit moment, hooguit 20 per run. */
 // 01-12-2026: opnieuw gezet zodat de open tips zonder bron één keer de verbeterde persbronnenzoektocht (Franse zoektermen, losse kernwoorden) krijgen.
 // 03-12-2026: opnieuw gezet (moment van deploy) zodat alle open tips zonder bron één keer opnieuw zoeken met het persvenster rond de signaaldatum; maximum 100.
-export const RADAR_HERKOPPEL_VOOR = "2026-12-03T05:36:00.000Z";
+export const RADAR_HERKOPPEL_VOOR = "2026-12-03T13:15:00.000Z";
 export const RADAR_HERKOPPEL_MAX = 100;
 /** Tijdbudget voor de hele radarstap; daarna stopt ze netjes (de rest komt in de volgende run). */
 export const RADAR_BUDGET_MS = 90_000;
@@ -541,15 +541,9 @@ export function persVensterSinds(signaalDatum: string | null | undefined, nu: nu
   return new Date(Math.max(s - RADAR_PERS_VOOR_SIGNAAL_DAGEN * 86400_000, grens)).toISOString();
 }
 
-/** Persitems vanaf `sinds` tot nu, in plakken van 2 dagen (de opslag geeft hooguit 2000 per aanvraag en levert nieuwste eerst: een brede aanvraag zou juist de oude items missen). */
+/** Persitems vanaf `sinds` tot nu: de opslag pagineert zelf, dus het hele venster komt binnen (geen plakken of afkapping meer). */
 async function laadPersVenster(opslag: Opslag, sindsIso: string, nu: number): Promise<BronItem[]> {
-  const PLAK = 2 * 86400_000;
-  const uit = new Map<string, BronItem>();
-  for (let van = Date.parse(sindsIso); van <= nu; van += PLAK) {
-    const rijen = await opslag.radarPersItems(new Date(van).toISOString(), new Date(Math.min(van + PLAK, nu + 60_000)).toISOString()).catch(() => [] as BronItem[]);
-    for (const i of rijen) uit.set(i.url, i);
-  }
-  return [...uit.values()];
+  return opslag.radarPersItems(sindsIso, new Date(nu + 60_000).toISOString()).catch(() => [] as BronItem[]);
 }
 
 /** Laadt de gegevens die de koppeling nodig heeft (overheid, pers, Nederlandse titels); elke fout geeft een lege lijst. `persSinds`: begin van het persvenster (standaard de laatste 3 dagen). */

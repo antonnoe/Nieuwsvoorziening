@@ -12,7 +12,7 @@ import { item } from "./helpers";
 import type { ModelClient } from "../lib/motor/ai";
 import type { BronItem, RadarRij } from "../lib/motor/types";
 
-const nu = Date.now();
+const nu = Math.max(Date.now(), Date.parse(RADAR_HERKOPPEL_VOOR) + 3600_000); // altijd na de eenmalige herkoppeldatum
 const iso = (ms: number) => new Date(ms).toISOString();
 const WERKTITEL = "kerstpremie voor RSA-ontvangers vanaf 15 december beschikbaar";
 // Zoals de selectie ze geeft: Frans, maar in andere woorden dan de overheidskop.

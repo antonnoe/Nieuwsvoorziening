@@ -179,6 +179,8 @@ export interface Opslag {
   radarOpslaan(rijen: RadarNieuw[]): Promise<number>;
   /** Persitems (regime pers) sinds een moment, nieuwste eerst: terugval voor tips zonder overheidsbron. */
   radarPersItems(sindsIso: string, totIso?: string): Promise<BronItem[]>;
+  /** De items met precies deze url's (elk regime), zonder venster of limiet: voor een tip waarvan de bronnen al bekend zijn. */
+  radarItemsPerUrl(urls: string[]): Promise<BronItem[]>;
   /** Open tips (geen besluit) met status "handmatige broncheck vereist" die vóór `voorIso` zijn beoordeeld: de eenmalige herkoppeling. */
   radarHerkoppelTe(voorIso: string, limiet: number): Promise<RadarRij[]>;
   /** Zet status, bronnen (overheid of pers) en beoordeeld_op van een open tip; verandert niets aan het besluit. */
@@ -257,6 +259,9 @@ export class GeheugenOpslag implements Opslag {
   }
   async radarPersItems(sinds: string, tot?: string) {
     return [...this.items.values()].filter((i) => i.regime === "pers" && i.gepubliceerdOp >= sinds && (!tot || i.gepubliceerdOp < tot)).sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp));
+  }
+  async radarItemsPerUrl(urls: string[]) {
+    return urls.map((u) => this.items.get(u)).filter((i): i is BronItem => !!i);
   }
   async radarHerkoppelTe(voor: string, limiet: number) {
     this.radarCheck();
@@ -697,7 +702,28 @@ export class SupabaseOpslag implements Opslag {
     }
   }
   private async lees(pad: string): Promise<Rij[]> {
+    // PostgREST kapt een aanvraag stil af op 1000 rijen: een `limit` erboven wordt daarom in pagina's gelezen (en nooit stil afgekapt).
+    const m = pad.match(/([?&])limit=(\d+)/);
+    if (m && Number(m[2]) > 1000) {
+      const zonder = pad.replace(/([?&])limit=\d+&?/, "$1").replace(/[?&]$/, "");
+      return (await this.leesAlles(zonder, Number(m[2]))).slice(0, Number(m[2]));
+    }
     return (await (await this.vraag(pad)).json()) as Rij[];
+  }
+  /**
+   * Leest alle rijen van een aanvraag zonder `limit`: PostgREST geeft hooguit 1000 rijen per aanvraag, dus pagineren we met offset in stappen van 1000
+   * (03-12-2026: een `limit=2000` werd stil op 1000 afgekapt). Het pad moet een vaste volgorde hebben (`order=`). Bij de bovengrens een logregel.
+   */
+  private async leesAlles(pad: string, max = 20000): Promise<Rij[]> {
+    const STAP = 1000;
+    const uit: Rij[] = [];
+    for (let offset = 0; offset < max; offset += STAP) {
+      const rijen = await this.lees(`${pad}${pad.includes("?") ? "&" : "?"}limit=${STAP}&offset=${offset}`);
+      uit.push(...rijen);
+      if (rijen.length < STAP) return uit;
+    }
+    console.warn(`[opslag] leesAlles: bovengrens van ${max} rijen bereikt voor ${pad.split("?")[0]}; de rest is niet gelezen`);
+    return uit;
   }
   private async tel(pad: string): Promise<number> {
     const r = await this.vraag(pad, { method: "HEAD", prefer: "count=exact" });
@@ -728,15 +754,25 @@ export class SupabaseOpslag implements Opslag {
     };
   }
   async radarBekend(sinds: string) {
-    return this.radarVraag(async () => (await this.lees(`nv_radar?beoordeeld_op=gte.${encodeURIComponent(sinds)}&select=signaal_url&limit=5000`)).map((r) => String(r.signaal_url)));
+    return this.radarVraag(async () => (await this.leesAlles(`nv_radar?beoordeeld_op=gte.${encodeURIComponent(sinds)}&select=signaal_url&order=signaal_url.asc`)).map((r) => String(r.signaal_url)));
   }
   async radarOverheidItems(sinds: string) {
-    const rijen = await this.lees(`nv_bron_items?regime=eq.overheid&gepubliceerd_op=gte.${encodeURIComponent(sinds)}&order=gepubliceerd_op.desc&limit=2000`);
+    const rijen = await this.leesAlles(`nv_bron_items?regime=eq.overheid&gepubliceerd_op=gte.${encodeURIComponent(sinds)}&order=gepubliceerd_op.desc,url.asc`);
     return rijen.map(naarItem);
   }
   async radarPersItems(sinds: string, tot?: string) {
-    const rijen = await this.lees(`nv_bron_items?regime=eq.pers&gepubliceerd_op=gte.${encodeURIComponent(sinds)}${tot ? `&gepubliceerd_op=lt.${encodeURIComponent(tot)}` : ""}&order=gepubliceerd_op.desc&limit=2000`);
+    const rijen = await this.leesAlles(`nv_bron_items?regime=eq.pers&gepubliceerd_op=gte.${encodeURIComponent(sinds)}${tot ? `&gepubliceerd_op=lt.${encodeURIComponent(tot)}` : ""}&order=gepubliceerd_op.desc,url.asc`);
     return rijen.map(naarItem);
+  }
+  async radarItemsPerUrl(urls: string[]) {
+    const uit: BronItem[] = [];
+    const uniek = [...new Set(urls.filter(Boolean))];
+    for (let i = 0; i < uniek.length; i += 40) {
+      const lijst = uniek.slice(i, i + 40).map((u) => `"${u.replace(/"/g, '\\"')}"`).join(",");
+      const rijen = await this.lees(`nv_bron_items?url=in.(${encodeURIComponent(lijst)})&limit=1000`);
+      uit.push(...rijen.map(naarItem));
+    }
+    return uit;
   }
   async radarHerkoppelTe(voor: string, limiet: number) {
     return this.radarVraag(async () =>
@@ -910,8 +946,8 @@ export class SupabaseOpslag implements Opslag {
   }
   async overheidKortTeMaken(sinds: string, limiet: number, bronIds: string[]) {
     const bekend = await this.metTabel("nv_overheid_kort", async () =>
-      new Set((await this.lees(`nv_overheid_kort?datum=gte.${encodeURIComponent(sinds)}&select=item_url&limit=5000`)).map((r) => String(r.item_url))));
-    const rijen = await this.lees(`nv_bron_items?regime=eq.overheid&gepubliceerd_op=gte.${encodeURIComponent(sinds)}&order=gepubliceerd_op.desc&limit=2000`);
+      new Set((await this.leesAlles(`nv_overheid_kort?datum=gte.${encodeURIComponent(sinds)}&select=item_url&order=item_url.asc`)).map((r) => String(r.item_url))));
+    const rijen = await this.leesAlles(`nv_bron_items?regime=eq.overheid&gepubliceerd_op=gte.${encodeURIComponent(sinds)}&order=gepubliceerd_op.desc,url.asc`);
     return rijen.map(naarItem).filter((i) => bronIds.includes(i.bronId) && !bekend.has(i.url) && !isVerbodenBron(i.url)).slice(0, limiet);
   }
   async overheidKortOpslaan(rijen: OverheidKortNieuw[]) {
@@ -991,7 +1027,7 @@ export class SupabaseOpslag implements Opslag {
     return nieuw;
   }
   async openItems(sinds: string) {
-    const rijen = await this.lees(`nv_bron_items?verwerkt_op=is.null&gepubliceerd_op=gte.${encodeURIComponent(sinds)}&order=gepubliceerd_op.desc&limit=1000`);
+    const rijen = await this.leesAlles(`nv_bron_items?verwerkt_op=is.null&gepubliceerd_op=gte.${encodeURIComponent(sinds)}&order=gepubliceerd_op.desc,url.asc`);
     return rijen.map(naarItem);
   }
   async markeerVerwerkt(urls: string[], berichtId: string | null, verwerking: string) {
@@ -1004,10 +1040,10 @@ export class SupabaseOpslag implements Opslag {
     }
   }
   async recenteBronKoppen(sinds: string) {
-    return (await this.lees(`nv_bronnen_per_bericht?datum=gte.${encodeURIComponent(sinds)}&select=originele_kop&limit=2000`)).map((r) => String(r.originele_kop));
+    return (await this.leesAlles(`nv_bronnen_per_bericht?datum=gte.${encodeURIComponent(sinds)}&select=originele_kop&order=id.asc`)).map((r) => String(r.originele_kop));
   }
   async recenteBronKoppenMetDatum(sinds: string) {
-    return (await this.lees(`nv_bronnen_per_bericht?datum=gte.${encodeURIComponent(sinds)}&select=originele_kop,datum&limit=2000`)).map((r) => ({ kop: String(r.originele_kop), datum: String(r.datum ?? "") }));
+    return (await this.leesAlles(`nv_bronnen_per_bericht?datum=gte.${encodeURIComponent(sinds)}&select=originele_kop,datum&order=id.asc`)).map((r) => ({ kop: String(r.originele_kop), datum: String(r.datum ?? "") }));
   }
   async slaBerichtOp(b: Bericht) {
     // Handmatige correctie gaat voor: bestaat het bericht al met handmatig_op of redactie, dan niet schrijven.
@@ -1284,7 +1320,7 @@ export class SupabaseOpslag implements Opslag {
     }
   }
   async lezerszinnen() {
-    const rijen = await this.lees("nv_peil_lezerszin?select=parameter_id,bron_hash,zin,titel&limit=2000");
+    const rijen = await this.leesAlles("nv_peil_lezerszin?select=parameter_id,bron_hash,zin,titel&order=parameter_id.asc");
     return new Map(rijen.map((r) => [String(r.parameter_id), { hash: String(r.bron_hash), zin: String(r.zin), titel: r.titel ? String(r.titel) : undefined }]));
   }
   async zetLezerszin(id: string, hash: string, zin: string, titel?: string) {
@@ -1366,7 +1402,7 @@ export class SupabaseOpslag implements Opslag {
     return { ...naarBericht(rijen[0]), signalen: sig };
   }
   async tellingenSinds(sinds: string) {
-    const zoek = (extra: string) => this.lees(`nv_berichten?status=eq.gepubliceerd${extra}&gepubliceerd_op=gte.${encodeURIComponent(sinds)}&select=categorie&limit=2000`);
+    const zoek = (extra: string) => this.leesAlles(`nv_berichten?status=eq.gepubliceerd${extra}&gepubliceerd_op=gte.${encodeURIComponent(sinds)}&select=categorie&order=id.asc`);
     const rijen = await this.metKolommen(() => zoek("&redactie=is.null"), () => zoek(""));
     const t: Record<string, number> = {};
     for (const r of rijen) t[String(r.categorie)] = (t[String(r.categorie)] || 0) + 1;
