@@ -1,5 +1,6 @@
 import type { Keuze, Vorm } from "@/lib/peil-keuzes";
 import { PEIL_URL } from "@/lib/site";
+import GxSluit from "./GxSluit";
 
 export interface PeilBlokRegel { id: string; titel: string; datum: string | null; inDiscussie: boolean; zin: string; keuzes: Keuze[] }
 
@@ -31,6 +32,7 @@ export default function PeilBlok({ regels, vorm = "u" }: { regels: PeilBlokRegel
           ))}
         </details>
       ))}
+      <GxSluit />
       <p className="gx-alles"><a href={PEIL_URL} target="_blank" rel="noopener">Alle wijzigingen →</a></p>
     </section>
   );
