@@ -232,6 +232,9 @@ De rubrieken "Laatste updates op Infofrankrijk" en "Nederlandse verenigingen" zi
 - `GET /api/netwerk`: `{bijgewerkt, tegels, artikelen}` in de vorm van nlfr-menu `/api/actueel` (tegels met `artikelen` [id, url, soort, titel, summary, bronMeta]) plus de teksten van `/api/actueel-tekst` (object `artikelen`, sleutel `<tegel>/<artikel-id>`, met `tekst` en `bronnen`); CORS als `/api/nieuws`, cache 300 s, 502 als alles faalt. Gebruikt door Infopoche (Nieuws-tab) en `/inbed?tab=nlfr` (rechtstreeks via `laadNlfr`).
 - Gemeten bij oplevering: exact dezelfde berichten als nlfr-menu (2 en 13). Tests: `test/netwerk.test.ts` met echte momentopnamen in `test/fixtures/netwerk/`.
 
+## Korte koppen (04-12-2026)
+Besluit opdrachtgever: koppen kort zoals in een krant. Synthese-opdracht regel 5: hoogstens 55 tekens en 8 woorden, details in de samenvatting (was 90 tekens). Geen poortregel: een te lange kop blokkeert niet. De zijbalk (`.zb .ib-tekst b`) blijft 13px, regelhoogte 1,3, hooguit 4 regels; groter maken vergroot het probleem op 173 px.
+
 ## Harde grenzen
 nlfr-menu, france-newsdesk, verenigingen-kalender en Café Claude worden nooit gewijzigd, alleen gelezen. Geen sleutels kopiëren, geen waarden van omgevingsvariabelen in code. Migraties worden niet door de bouwer toegepast; dat doet de regisseur.
 
