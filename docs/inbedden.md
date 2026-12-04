@@ -64,3 +64,10 @@ window.addEventListener("message", function (e) {
 ```
 
 Dezelfde frame-ancestors als `/inbed`.
+
+
+## Blok "Belangrijk voor u?" (04-12-2026)
+
+Onder het nieuws in de zijbalk staat het blok in sterrenhemelstijl: per wijziging een tegel (titel, daaronder datum of "In discussie") die openklapt met de leesbare zin en de keuzes: "Reken het uit in <tool>" (als er een tool is), "Uw scenario via Café Claude" (alleen als de parameter aan Café Claude gekoppeld is, `data/cafeclaude-peil.json`), "Lees meer in Infofrankrijk" (zoekpagina met de titel) en "Verificatie in PEIL". Alle keuzes openen in een nieuw tabblad. Openklappen werkt zonder JavaScript (`<details>`).
+
+Los blok voor Infopoche: `https://nieuws.infofrankrijk.com/inbed/peil?vorm=je` (`vorm=je` spreekt de lezer met je aan, `aantal=` 1 tot 8, standaard 4). De pagina stuurt `{type:"nv-hoogte", hoogte}` naar de ouder bij laden en bij elke hoogtewijziging (ook bij openklappen); frame-ancestors staat infopoche.fr en www.infopoche.fr toe.

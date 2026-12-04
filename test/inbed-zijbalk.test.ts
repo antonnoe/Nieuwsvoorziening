@@ -71,7 +71,7 @@ test("PEIL-chip alleen bij een groene koppeling met lezerstitel; oranje of zonde
 
 const aank = (n: number): Aankondiging => ({ id: `a${n}`, naam: `Titel ${n}`, peilNaam: "x", datum: n === 2 ? null : `2027-0${n}-01`, omschrijving: `Zin ${n}.`, voorlopig: false, tools: n === 1 ? [{ naam: "Financieel Kompas", url: "https://www.infofrankrijk.com/kompas" }] : [], nieuws: [], inDiscussie: n === 2 });
 
-test("PEIL-blok Belangrijk voor u?: standaard 4 kaarten met datum of In discussie, korte zin, knop Reken het uit (tool) of Lees in PEIL, en Alle wijzigingen; bij storing (leeg of null) geen blok maar wel de rest", async () => {
+test("PEIL-blok Belangrijk voor u?: standaard 4 tegels die openklappen, titel boven de status, zin en keuzes (tool eerst, Infofrankrijk, PEIL), en Alle wijzigingen; bij storing (leeg of null) geen blok maar wel de rest", async () => {
   assert.equal(ZIJBALK_PEIL, 4);
   const regels = peilRegels([1, 2, 3, 4, 5, 6].map(aank));
   assert.equal(regels.length, 4);
@@ -82,8 +82,11 @@ test("PEIL-blok Belangrijk voor u?: standaard 4 kaarten met datum of In discussi
   assert.match(html, /Nieuws over Frankrijk/);
   assert.match(html, /Belangrijk voor u\?/);
   assert.match(html, /In discussie/);
-  assert.match(html, /<a class="zb-knop" href="https:\/\/www\.infofrankrijk\.com\/kompas"[^>]*>Reken het uit →<\/a>/);
-  assert.match(html, /Lees in PEIL →/, "zonder tool een knop naar PEIL");
+  assert.match(html, /<details class="gx-tegel"><summary><b>Titel 1<\/b><span class="gx-status">/, "titel boven de status, tegel klapt open");
+  assert.match(html, /<a class="gx-keuze gx-eerst" href="https:\/\/www\.infofrankrijk\.com\/kompas"[^>]*>Reken het uit in Financieel Kompas<\/a>/);
+  assert.match(html, /Lees meer in Infofrankrijk/);
+  assert.match(html, /Verificatie in PEIL/);
+  assert.ok(!/Café Claude/.test(html), "a1 is niet aan Café Claude gekoppeld, dus geen Café Claude");
   assert.match(html, /Zin 1\./, "de leesbare zin staat op de kaart");
   assert.match(html, /Alle wijzigingen →/);
   assert.match(html, /class="zb-schuif"/, "nieuws in een eigen schuifvak");
@@ -101,7 +104,7 @@ test("geen perslink in de HTML: alleen eigen sites en PEIL; lege staat en onderl
   const items = (await laadZijbalkItems(o, "zijbalk", naam))!;
   const html = renderToStaticMarkup(React.createElement(Zijbalk, { items, peil: peilRegels([aank(1)]), bijgewerkt: null }));
   const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => new URL(m[1]).hostname);
-  const toegestaan = ["nieuws.infofrankrijk.com", "communitiesabroad.com", "www.infofrankrijk.com"];
+  const toegestaan = ["nieuws.infofrankrijk.com", "communitiesabroad.com", "www.infofrankrijk.com", "infofrankrijk.com"];
   assert.ok(hrefs.length > 3);
   for (const h of hrefs) assert.ok(toegestaan.includes(h), `onverwacht domein ${h}`);
   const bronnen = JSON.parse(readFileSync("data/bronnen.json", "utf8")).bronnen as { domein: string }[];
@@ -154,4 +157,36 @@ test("tool met eigen pagina op Infofrankrijk: link naar die pagina, niet naar he
   assert.equal(toolPagina("https://energieportaal-pbuv.vercel.app/"), "https://infofrankrijk.com/energieportaal-bereken-de-energieprestatie-van-uw-franse-woning/");
   assert.equal(toolPagina("https://gitekompas-fr.vercel.app/"), "https://gitekompas-fr.vercel.app/");
   assert.equal(toolPagina("geen url"), "geen url");
+});
+
+test("Café Claude alleen bij een parameter die Café Claude kent, met het juiste domein; je-vorm voor Infopoche", async () => {
+  const { keuzesVoor, cafeDomein, peilVorm } = await import("../lib/peil-keuzes");
+  assert.equal(cafeDomein("p.fr.ir.schijven"), "geld");
+  assert.equal(cafeDomein("p.fr.secu.franchise_medicale"), "verzekeren");
+  assert.equal(cafeDomein("p.fr.tva.regime_drempels"), "ondernemen");
+  assert.equal(cafeDomein("p.fr.dpe.primaire_energiefactor_elektriciteit"), null, "energie zit niet in Café Claude");
+  assert.equal(cafeDomein("p.nl.ib.grens_schijf_2"), null);
+  const k = keuzesVoor({ id: "p.fr.ir.schijven", titel: "Belastingschijven 2027", tool: { naam: "Financieel Kompas", url: "https://infofrankrijk.com/financieel-kompas/" } });
+  assert.deepEqual(k.map((x) => x.soort), ["tool", "cafe", "infofrankrijk", "peil"]);
+  assert.equal(k[1].url, "https://cafeclaude.fr/app?domain=geld");
+  assert.equal(k[1].tekst, "Uw scenario via Café Claude");
+  assert.equal(k[2].url, "https://infofrankrijk.com/?s=Belastingschijven%202027");
+  const zonder = keuzesVoor({ id: "p.fr.dpe.x", titel: "X", tool: null });
+  assert.deepEqual(zonder.map((x) => x.soort), ["infofrankrijk", "peil"]);
+  assert.equal(keuzesVoor({ id: "p.fr.ir.schijven", titel: "X", tool: null }, "je")[0].tekst, "Jouw scenario via Café Claude");
+  assert.equal(peilVorm("je"), "je");
+  assert.equal(peilVorm("x"), "u");
+  const { default: PeilBlok } = await import("../app/inbed/PeilBlok");
+  const html = renderToStaticMarkup(React.createElement(PeilBlok, { regels: peilRegels([aank(1)], 4, "je"), vorm: "je" }));
+  assert.match(html, /Belangrijk voor jou\?/);
+  assert.ok(!/\b(u|uw)\b/i.test(html.replace(/<[^>]+>/g, " ")), "geen u-vorm in de je-versie");
+});
+
+test("headers /inbed/peil: frame-ancestors met Infopoche (ook www), noindex", async () => {
+  const h = await nextConfig.headers!();
+  const csp = h.find((x) => x.source === "/inbed/peil")!.headers.find((x) => x.key === "Content-Security-Policy")!.value;
+  assert.match(csp, /https:\/\/infopoche\.fr/);
+  assert.match(csp, /https:\/\/www\.infopoche\.fr/);
+  assert.match(csp, /https:\/\/\*\.ning\.com/);
+  assert.match(readFileSync("app/inbed/peil/page.tsx", "utf8"), /<Hoogte \/>/);
 });

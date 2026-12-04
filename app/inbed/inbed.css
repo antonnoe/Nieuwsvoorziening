@@ -47,20 +47,36 @@ html:has(.zb)::-webkit-scrollbar, body:has(.zb)::-webkit-scrollbar { display: no
 .zb .ib-meta { font-size: 11px; line-height: 1.3; }
 .zb-chip { align-self: flex-start; margin-top: 2px; font-size: 11px; font-weight: 700; line-height: 1.3; color: var(--maroon); }
 .zb-meer { margin: 0; border-bottom: 1px solid var(--lijn); }
-.zb-meer a, .zb-peilalles a { display: flex; align-items: center; min-height: 44px; color: var(--maroon); font-weight: 700; font-size: 13px; }
+.zb-meer a { display: flex; align-items: center; min-height: 44px; color: var(--maroon); font-weight: 700; font-size: 13px; }
 .zb-schuif { max-height: 640px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--lijn) transparent; border-bottom: 1px solid var(--lijn); }
 .zb-schuif::-webkit-scrollbar { width: 4px; }
 .zb-schuif::-webkit-scrollbar-thumb { background: var(--lijn); }
 .zb-schuif .zb-lijst li:last-child { border-bottom: 0; }
-.zb-peil { margin: 12px 0 0; padding: 0; }
-.zb-peil h2 { margin: 0 0 8px; padding: 8px; font-size: 15px; line-height: 1.2; color: #fff; background: var(--maroon); }
-.zb-peil ol { list-style: none; margin: 0; padding: 0; }
-.zb-peil li { display: flex; flex-direction: column; gap: 3px; padding: 8px; margin-bottom: 8px; background: var(--wit); font-size: 13px; line-height: 1.3; }
-.zb-peil li b { font-size: 13px; line-height: 1.3; }
-.zb-datum { align-self: flex-start; font-size: 11px; font-weight: 700; line-height: 1.3; padding: 1px 6px; color: var(--maroon); border: 1px solid var(--maroon); background: var(--kaart); }
-.zb-datum.zb-discussie { color: #7a5c00; border-color: #7a5c00; }
-.zb-zin { font-size: 11px; line-height: 1.35; color: var(--grijs); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.zb-knop { display: flex; align-items: center; justify-content: center; min-height: 32px; margin-top: 4px; font-size: 12px; font-weight: 700; color: #fff; background: var(--maroon); border: 1px solid var(--maroon); text-align: center; }
-.zb-knop-licht { color: var(--maroon); background: var(--kaart); }
-.zb-peilalles { margin: 0; }
 .zb .ib-leeg { padding: 12px 0; font-size: 13px; }
+
+/* Blok "Belangrijk voor u?" (04-12-2026): sterrenhemel, alles wat richting PEIL gaat. Zelfde blok in de zijbalk en op /inbed/peil (Infopoche). */
+.gx { margin: 12px 0 0; padding: 0 0 4px; background-color: #120d2b; color: #f3eefc;
+  background-image: radial-gradient(1px 1px at 12% 8%, #fff 99%, transparent), radial-gradient(1px 1px at 82% 4%, #fff 99%, transparent), radial-gradient(2px 2px at 92% 22%, #e8c46a 99%, transparent), radial-gradient(1px 1px at 6% 38%, #fff 99%, transparent), radial-gradient(1px 1px at 70% 46%, #cfc4ff 99%, transparent), radial-gradient(2px 2px at 30% 63%, #fff 99%, transparent), radial-gradient(1px 1px at 88% 74%, #fff 99%, transparent), radial-gradient(1px 1px at 18% 90%, #e8c46a 99%, transparent), radial-gradient(1px 1px at 55% 97%, #fff 99%, transparent);
+  background-size: 100% 520px; }
+.gx-kop { padding: 10px 8px 8px; }
+.gx-kop h2 { margin: 0; font-size: 15px; line-height: 1.2; color: #fff; }
+.gx-kop span { display: block; margin-top: 2px; font-size: 11px; line-height: 1.3; color: #b9addf; }
+.gx-tegel { margin: 0 8px 8px; border: 1px solid #3b2f6e; background: rgba(27, 21, 64, .92); }
+.gx-tegel[open] { border-color: #e8c46a; }
+.gx-tegel summary { list-style: none; cursor: pointer; padding: 8px; min-height: 44px; box-sizing: border-box; }
+.gx-tegel summary::-webkit-details-marker { display: none; }
+.gx-tegel summary:focus-visible { outline: 2px solid #e8c46a; outline-offset: 2px; }
+.gx-tegel summary b { display: block; font-size: 13px; line-height: 1.3; color: #fff; }
+.gx-status { display: inline-block; margin-top: 5px; padding: 1px 6px; font-size: 11px; font-weight: 700; line-height: 1.3; color: #b9addf; border: 1px solid #b9addf; }
+.gx-status.gx-discussie { color: #e8c46a; border-color: #e8c46a; }
+.gx-zin { margin: 0 8px 6px; font-size: 11.5px; line-height: 1.4; color: #cfc6ee; }
+.gx-keuze { display: flex; align-items: center; min-height: 40px; margin: 0 8px 6px; padding: 6px 8px; box-sizing: border-box; font-size: 12px; font-weight: 700; line-height: 1.3; color: #f3eefc; background: #120d2b; border: 1px solid #3b2f6e; }
+.gx-keuze:last-child { margin-bottom: 8px; }
+.gx-keuze.gx-eerst { color: #2a1d00; background: #e8c46a; border-color: #e8c46a; }
+.gx-keuze:hover, .gx-keuze:focus-visible { border-color: #e8c46a; }
+.gx-alles { margin: 0; padding: 0 8px; }
+.gx-alles a { display: flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 700; color: #e8c46a; }
+/* Losse pagina /inbed/peil (Infopoche): blok over de volle breedte. */
+.gx-los { max-width: none; padding: 0; }
+.gx-los .gx { margin: 0; }
+html:has(.gx-los), body:has(.gx-los) { overflow: hidden; background: #120d2b; }

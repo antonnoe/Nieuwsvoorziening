@@ -4,6 +4,7 @@ import type { Opslag, OpgeslagenBericht } from "@/lib/motor/opslag";
 import type { Aankondiging } from "@/lib/peilvak";
 import { groenePeil, leesKanalen, type Kanaal } from "@/lib/motor/types";
 import { BASIS_URL, PEIL_URL, veiligeUrl } from "@/lib/site";
+import { keuzesVoor, type Keuze, type Vorm } from "@/lib/peil-keuzes";
 
 export const ZIJBALK_BERICHTEN = 10;
 export const ZIJBALK_BERICHTEN_MAX = 20;
@@ -29,7 +30,7 @@ export const zijbalkKanaal = (k?: string | null): Kanaal => (k === "infofrankrij
 
 export interface ZijbalkChip { soort: "peil" | "portemonnee"; tekst: string; url: string | null }
 export interface ZijbalkItem { id: string; titel: string; url: string; datum: string; label: string; beeld: string | null; chips: ZijbalkChip[] }
-export interface ZijbalkPeilRegel { id: string; titel: string; datum: string | null; inDiscussie: boolean; zin: string; tool: { naam: string; url: string | null } | null }
+export interface ZijbalkPeilRegel { id: string; titel: string; datum: string | null; inDiscussie: boolean; zin: string; tool: { naam: string; url: string | null } | null; keuzes: Keuze[] }
 
 /** Chips van één bericht: PEIL alleen bij een groene koppeling met een lezerstitel (nooit de PEIL-naam), anders eventueel "€ raakt uw portemonnee". */
 export function chipsVan(b: OpgeslagenBericht, titels: Map<string, { titel?: string }>): ZijbalkChip[] {
@@ -64,8 +65,9 @@ export async function laadZijbalkItems(opslag: Opslag | null, kanaal: Kanaal, ca
 }
 
 /** De eerstvolgende aankondigingen uit het PEIL-vak (al met geldige lezerszin en titel), met hooguit één tool per regel. */
-export function peilRegels(lijst: Aankondiging[] | null | undefined, aantal: number = ZIJBALK_PEIL): ZijbalkPeilRegel[] {
-  return (lijst || []).slice(0, aantal).map((a) => ({
-    id: a.id, titel: a.naam, datum: a.datum, inDiscussie: a.inDiscussie || a.datum === null, zin: a.omschrijving, tool: a.tools[0] ? { naam: a.tools[0].naam, url: a.tools[0].url } : null,
-  }));
+export function peilRegels(lijst: Aankondiging[] | null | undefined, aantal: number = ZIJBALK_PEIL, vorm: Vorm = "u"): ZijbalkPeilRegel[] {
+  return (lijst || []).slice(0, aantal).map((a) => {
+    const tool = a.tools[0] ? { naam: a.tools[0].naam, url: a.tools[0].url } : null;
+    return { id: a.id, titel: a.naam, datum: a.datum, inDiscussie: a.inDiscussie || a.datum === null, zin: a.omschrijving, tool, keuzes: keuzesVoor({ id: a.id, titel: a.naam, tool }, vorm) };
+  });
 }
