@@ -3,13 +3,14 @@
 import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { kiesUitleg, laadUitleg, laadRegister, uitlegLink, valideerRegister, termKomtVoor, normaliseer, wisRegisterGeheugen, FP_VERS_MS, FP_VERLOOP_MS, type BerichtVoorUitleg } from "../lib/uitleg";
+import { STAND_MAX, uitlegTekst, kiesUitleg, laadUitleg, laadRegister, uitlegLink, valideerRegister, termKomtVoor, normaliseer, wisRegisterGeheugen, FP_VERS_MS, FP_VERLOOP_MS, type BerichtVoorUitleg } from "../lib/uitleg";
 
 const REG = JSON.parse(readFileSync(new URL("./fixtures/fp-context-2026-12-04.json", import.meta.url), "utf8"));
 const B = JSON.parse(readFileSync(new URL("./fixtures/echte-berichten-politiek-2026-12.json", import.meta.url), "utf8")) as Record<string, BerichtVoorUitleg & { kop: string }>;
 const WONEN_ID = "55fdeaca-d7e7-4973-bb23-e4086fbbd107";
 const KERN_ID = "fc58e379-be9d-4ffa-a187-54a20395df5d";
-const wonen = B[WONEN_ID], kern = B[KERN_ID];
+const SENAAT_ID = "aa465b99-a397-4a9f-99d4-2ed51fb09154";
+const wonen = B[WONEN_ID], kern = B[KERN_ID], senaat = B[SENAAT_ID];
 const items = () => valideerRegister(REG)!;
 const antwoord = (body: unknown, status = 200) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
 beforeEach(() => wisRegisterGeheugen());
@@ -32,11 +33,23 @@ test("kernreactoren (fc58e379) matcht niet op een dossier", () => {
 test("geen blok bij niet-politiek, ook al staat er een herkenningsterm in", () => {
   assert.equal(kiesUitleg({ ...wonen, categorie: "economie en ondernemen" }, items()), null);
 });
-test("dossier gaat voor instituut, instituut voor begrip; hooguit één treffer", () => {
+test("rangorde dossier, begrip, instelling: overleg 'in de Senaat' (aa465b99) krijgt het begrip verkiezingen, niet de Senaat", () => {
+  assert.ok(senaat, "fixture aa465b99 ontbreekt");
+  assert.ok(/Senaat/.test(senaat.samenvatting));
+  const t = kiesUitleg(senaat, items());
+  assert.equal(t?.item.id, "verkiezingen");
+  assert.notEqual(t?.item.type, "instituut");
+});
+test("een bericht met alleen een instelling krijgt die instelling nog wel", () => {
+  const b = { id: "x3", categorie: "politiek", kop: "De Senaat stemt over de tekst", samenvatting: "", bronnen: [] };
+  assert.equal(kiesUitleg(b, items())?.item.id, "senat");
+});
+test("dossier gaat voor begrip, begrip voor instelling; hooguit één treffer", () => {
   const b = { id: "x1", categorie: "politiek", kop: "Assemblée nationale stemt over motion de censure en loi logement", samenvatting: "", bronnen: [] };
   assert.equal(kiesUitleg(b, items())?.item.type, "dossier");
   const c = { ...b, kop: "Assemblée nationale stemt over motion de censure" };
-  assert.equal(kiesUitleg(c, items())?.item.id, "assemblee");
+  assert.equal(kiesUitleg(c, items())?.item.id, "motie");
+  assert.equal(kiesUitleg({ ...c, kop: "Assemblée nationale stemt vandaag" }, items())?.item.id, "assemblee");
   assert.equal(kiesUitleg({ ...c, kop: "Een motie van wantrouwen dient zich aan" }, items())?.item.id, "motie");
 });
 test("woordgrenzen, hoofdletters en accenten", () => {
@@ -90,4 +103,28 @@ test("laatste goede stand blijft bij uitval bruikbaar, tot 24 uur", async () => 
 test("hoofdschakelaar: zonder aan geen blok, ook bij een treffer", async () => {
   wisRegisterGeheugen();
   assert.equal(await laadUitleg(wonen, { haal: antwoord(REG), aan: false }), null);
+});
+
+test("stand: korte string van het register komt in het blok, anders de ondertitel", async () => {
+  const mk = (stand: unknown) => { const r = JSON.parse(JSON.stringify(REG)); r.items.find((i: { id: string }) => i.id === "DLR5L17N54608").stand = stand; return r; };
+  const metStand = await laadUitleg(wonen, { haal: antwoord(mk("Nog geen wet: nieuwe lezing in de Nationale Assemblee")), aan: true });
+  assert.equal(metStand?.stand, "Nog geen wet: nieuwe lezing in de Nationale Assemblee");
+  for (const slecht of [undefined, 42, "", "   ", "x".repeat(STAND_MAX + 1), ["a"]]) {
+    wisRegisterGeheugen();
+    const u = await laadUitleg(wonen, { haal: antwoord(mk(slecht)), aan: true });
+    assert.equal(u?.stand, undefined);
+    assert.match(u!.sub, /Waar het dossier/);
+  }
+  assert.equal(uitlegTekst(items().find((i) => i.type === "begrip")!).stand, undefined);
+});
+
+test("registerwijziging wordt binnen 10 minuten opgepikt: geen langere versheid, geen Next data cache", async () => {
+  assert.ok(FP_VERS_MS <= 5 * 60 * 1000);
+  const nu = 2_000_000_000_000;
+  const oud = JSON.parse(JSON.stringify(REG)); oud.items.find((i: { id: string }) => i.id === "DLR5L17N54608").actief = false;
+  let opties: RequestInit | undefined;
+  const haalOud = (async (_u: unknown, o: RequestInit) => { opties = o; return new Response(JSON.stringify(oud)); }) as unknown as typeof fetch;
+  assert.equal((await laadUitleg(wonen, { nu, haal: haalOud, aan: true }))?.href.includes("/dossier/"), false);
+  assert.equal(opties?.cache, "no-store");
+  assert.equal((await laadUitleg(wonen, { nu: nu + 10 * 60 * 1000, haal: antwoord(REG), aan: true }))?.href.includes("/dossier/DLR5L17N54608"), true);
 });

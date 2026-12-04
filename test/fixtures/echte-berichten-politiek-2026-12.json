@@ -1,44 +1,64 @@
 {
- "55fdeaca-d7e7-4973-bb23-e4086fbbd107": {
-  "id": "55fdeaca-d7e7-4973-bb23-e4086fbbd107",
-  "kop": "Nationale Assemblee schrapt verhuurverbod voor energieslurpende woningen uit woonwet",
-  "samenvatting": "De Nationale Assemblee nam het wetsontwerp ter stimulering van de woningbouw aan, inclusief schrapping van het stapsgewijze verhuurverbod voor slecht geïsoleerde woningen.",
-  "tekst": "De Nationale Assemblee, het Franse lagerhuis, heeft op dinsdag 24 november in eerste lezing het wetsontwerp ter stimulering van de woningmarkt aangenomen, met 362 stemmen voor en 118 tegen. Het ontwerp was al door de Senaat goedgekeurd en mikt op de bouw van 400.000 woningen per jaar. Ook wordt een belastingvoordeel uitgebreid voor particulieren die een woning kopen om die te verhuren.\n\nOpvallend is dat de afgevaardigden een amendement aannamen dat het stapsgewijze verhuurverbod voor energieslurpende woningen volledig schrapt. Indiener Frédéric Falcon van de partij Rassemblement National wil terug naar de situatie van 2021 en schrijft de krimp van het huuraanbod toe aan deze verboden. De regering wilde de regels slechts versoepelen, bijvoorbeeld wanneer de eigenaar belooft te renoveren.\n\nDe fractie van het presidentiële kamp steunt het ontwerp, maar noemt dit onderdeel een knelpunt. De ecologisten stemden tegen, omdat volgens hen de slechtst geïsoleerde woningen verhuurd kunnen blijven. De socialisten onthielden zich en willen dat de meest problematische bepalingen verdwijnen. Tegenstanders van de maatregel en de entourage van minister van Wonen Vincent Jeanbrun rekenen nu op de paritaire commissie (commission mixte paritaire), een overleg van afgevaardigden en senatoren, om de schrapping ongedaan te maken. Komen zij tot een gezamenlijke tekst, dan stemt de Assemblee op 15 december definitief.\n\nWat betekent dit voor u: op het Franse vasteland geldt sinds 2025 een verhuurverbod voor woningen met energielabel G, de slechtste score van het energieprestatiecertificaat (DPE). Dat verbod zou in 2028 gelden voor label F en in 2034 voor label E. Of die geleidelijke aanscherping blijft bestaan, hangt af van de paritaire commissie en de definitieve stemming.",
-  "categorie": "politiek",
-  "bronnen": [
-   {
-    "naam": "Sud Ouest",
-    "origineleKop": "Crise du logement : l’Assemblée nationale adopte en première lecture le projet de loi de relance",
-    "datum": "2026-11-24T17:41:52+00:00",
-    "url": "https://www.sudouest.fr/societe/logement/crise-du-logement-l-assemblee-nationale-adopte-en-premiere-lecture-le-projet-de-loi-de-relance-31656872.php"
-   },
-   {
-    "naam": "Midi Libre",
-    "origineleKop": "Loi logement : les députés adoptent en première lecture le nouveau texte avec une suppression de l’interdiction de louer des logements énergivores",
-    "datum": "2026-11-24T17:45:03+00:00",
-    "url": "https://www.midilibre.fr/2026/11/24/loi-logement-les-deputes-adoptent-en-premiere-lecture-le-nouveau-texte-avec-une-suppression-de-linterdiction-de-louer-des-logements-energivores-13669357.php"
-   }
-  ]
- },
- "fc58e379-be9d-4ffa-a187-54a20395df5d": {
-  "id": "fc58e379-be9d-4ffa-a187-54a20395df5d",
-  "kop": "Macron kondigt binnen enkele dagen acht extra kernreactoren aan",
-  "samenvatting": "De president wil kernenergie inzetten voor de stroombehoefte van kunstmatige intelligentie en kondigt acht grote reactoren aan, bovenop de zes die al gepland staan.",
-  "tekst": "Sud Ouest en Franceinfo melden dat president Emmanuel Macron binnen enkele dagen de bouw van acht nieuwe, grote kernreactoren wil aankondigen, van het type EPR. Hij zei dat dinsdag in een interview met een internationaal politiek nieuwsmedium over kunstmatige intelligentie. Over de planning, de kosten en de locaties gaf hij geen details.\n\nIn 2022 kondigde Macron al zes reactoren van de nieuwe generatie EPR2 aan. De kosten daarvan worden geschat op meer dan 70 miljard euro, en de eerste twee moeten in 2038 in gebruik komen. Destijds werden ook studies naar acht extra reactoren gestart. Volgende week komt een nucleaire beleidsraad (Conseil de politique nucléaire) bijeen om te beslissen over die acht extra reactoren en hun mogelijke locaties.\n\nVolgens Macron is energie een van de knelpunten in de wedloop om kunstmatige intelligentie, omdat gigantische datacenters enorm veel elektriciteit verbruiken. Frankrijk staat er in zijn ogen goed voor, met goedkope en koolstofarme stroom dankzij kernenergie. Die leverde in 2025 volgens netbeheerder RTE 68 procent van de Franse elektriciteitsproductie.\n\nTegelijk wil de president regels voor de ontwikkeling van kunstmatige intelligentie. Hij pleit voor onafhankelijke controles op de krachtigste modellen, een meldplicht voor ernstige incidenten en een internationaal orgaan dat lijkt op het Internationaal Atoomenergieagentschap. Ook zei hij erop te rekenen dat er een wet komt die sociale media verbiedt voor kinderen onder de 13, met bepaalde beperkingen tussen 13 en 15 jaar. Eerder werd een wet voor kinderen onder de 15 door de grondwettelijke raad (Conseil constitutionnel) afgewezen.",
-  "categorie": "politiek",
-  "bronnen": [
-   {
-    "naam": "Franceinfo — Titres",
-    "origineleKop": "Emmanuel Macron va annoncer \"dans quelques jours\" la construction de huit nouveaux réacteurs nucléaires en France",
-    "datum": "2026-12-02T05:25:34+00:00",
-    "url": "https://www.franceinfo.fr/environnement/energie/nucleaire/emmanuel-macron-va-annoncer-dans-quelques-jours-la-construction-de-huit-nouveaux-reacteurs-nucleaires-en-france_8310525.html"
-   },
-   {
-    "naam": "Sud Ouest",
-    "origineleKop": "Nucléaire : Emmanuel Macron va annoncer dans « quelques jours » huit nouveaux réacteurs EPR, en plus des six EPR2 déjà prévus",
-    "datum": "2026-12-02T06:12:08+00:00",
-    "url": "https://www.sudouest.fr/environnement/nucleaire/nucleaire-emmanuel-macron-va-annoncer-dans-quelques-jours-huit-nouveaux-reacteurs-epr-en-plus-des-six-epr2-deja-prevus-31749875.php"
-   }
-  ]
- }
+  "55fdeaca-d7e7-4973-bb23-e4086fbbd107": {
+    "id": "55fdeaca-d7e7-4973-bb23-e4086fbbd107",
+    "kop": "Nationale Assemblee schrapt verhuurverbod voor energieslurpende woningen uit woonwet",
+    "samenvatting": "De Nationale Assemblee nam het wetsontwerp ter stimulering van de woningbouw aan, inclusief schrapping van het stapsgewijze verhuurverbod voor slecht geïsoleerde woningen.",
+    "tekst": "De Nationale Assemblee, het Franse lagerhuis, heeft op dinsdag 24 november in eerste lezing het wetsontwerp ter stimulering van de woningmarkt aangenomen, met 362 stemmen voor en 118 tegen. Het ontwerp was al door de Senaat goedgekeurd en mikt op de bouw van 400.000 woningen per jaar. Ook wordt een belastingvoordeel uitgebreid voor particulieren die een woning kopen om die te verhuren.\n\nOpvallend is dat de afgevaardigden een amendement aannamen dat het stapsgewijze verhuurverbod voor energieslurpende woningen volledig schrapt. Indiener Frédéric Falcon van de partij Rassemblement National wil terug naar de situatie van 2021 en schrijft de krimp van het huuraanbod toe aan deze verboden. De regering wilde de regels slechts versoepelen, bijvoorbeeld wanneer de eigenaar belooft te renoveren.\n\nDe fractie van het presidentiële kamp steunt het ontwerp, maar noemt dit onderdeel een knelpunt. De ecologisten stemden tegen, omdat volgens hen de slechtst geïsoleerde woningen verhuurd kunnen blijven. De socialisten onthielden zich en willen dat de meest problematische bepalingen verdwijnen. Tegenstanders van de maatregel en de entourage van minister van Wonen Vincent Jeanbrun rekenen nu op de paritaire commissie (commission mixte paritaire), een overleg van afgevaardigden en senatoren, om de schrapping ongedaan te maken. Komen zij tot een gezamenlijke tekst, dan stemt de Assemblee op 15 december definitief.\n\nWat betekent dit voor u: op het Franse vasteland geldt sinds 2025 een verhuurverbod voor woningen met energielabel G, de slechtste score van het energieprestatiecertificaat (DPE). Dat verbod zou in 2028 gelden voor label F en in 2034 voor label E. Of die geleidelijke aanscherping blijft bestaan, hangt af van de paritaire commissie en de definitieve stemming.",
+    "categorie": "politiek",
+    "bronnen": [
+      {
+        "naam": "Sud Ouest",
+        "origineleKop": "Crise du logement : l’Assemblée nationale adopte en première lecture le projet de loi de relance",
+        "datum": "2026-11-24T17:41:52+00:00",
+        "url": "https://www.sudouest.fr/societe/logement/crise-du-logement-l-assemblee-nationale-adopte-en-premiere-lecture-le-projet-de-loi-de-relance-31656872.php"
+      },
+      {
+        "naam": "Midi Libre",
+        "origineleKop": "Loi logement : les députés adoptent en première lecture le nouveau texte avec une suppression de l’interdiction de louer des logements énergivores",
+        "datum": "2026-11-24T17:45:03+00:00",
+        "url": "https://www.midilibre.fr/2026/11/24/loi-logement-les-deputes-adoptent-en-premiere-lecture-le-nouveau-texte-avec-une-suppression-de-linterdiction-de-louer-des-logements-energivores-13669357.php"
+      }
+    ]
+  },
+  "fc58e379-be9d-4ffa-a187-54a20395df5d": {
+    "id": "fc58e379-be9d-4ffa-a187-54a20395df5d",
+    "kop": "Macron kondigt binnen enkele dagen acht extra kernreactoren aan",
+    "samenvatting": "De president wil kernenergie inzetten voor de stroombehoefte van kunstmatige intelligentie en kondigt acht grote reactoren aan, bovenop de zes die al gepland staan.",
+    "tekst": "Sud Ouest en Franceinfo melden dat president Emmanuel Macron binnen enkele dagen de bouw van acht nieuwe, grote kernreactoren wil aankondigen, van het type EPR. Hij zei dat dinsdag in een interview met een internationaal politiek nieuwsmedium over kunstmatige intelligentie. Over de planning, de kosten en de locaties gaf hij geen details.\n\nIn 2022 kondigde Macron al zes reactoren van de nieuwe generatie EPR2 aan. De kosten daarvan worden geschat op meer dan 70 miljard euro, en de eerste twee moeten in 2038 in gebruik komen. Destijds werden ook studies naar acht extra reactoren gestart. Volgende week komt een nucleaire beleidsraad (Conseil de politique nucléaire) bijeen om te beslissen over die acht extra reactoren en hun mogelijke locaties.\n\nVolgens Macron is energie een van de knelpunten in de wedloop om kunstmatige intelligentie, omdat gigantische datacenters enorm veel elektriciteit verbruiken. Frankrijk staat er in zijn ogen goed voor, met goedkope en koolstofarme stroom dankzij kernenergie. Die leverde in 2025 volgens netbeheerder RTE 68 procent van de Franse elektriciteitsproductie.\n\nTegelijk wil de president regels voor de ontwikkeling van kunstmatige intelligentie. Hij pleit voor onafhankelijke controles op de krachtigste modellen, een meldplicht voor ernstige incidenten en een internationaal orgaan dat lijkt op het Internationaal Atoomenergieagentschap. Ook zei hij erop te rekenen dat er een wet komt die sociale media verbiedt voor kinderen onder de 13, met bepaalde beperkingen tussen 13 en 15 jaar. Eerder werd een wet voor kinderen onder de 15 door de grondwettelijke raad (Conseil constitutionnel) afgewezen.",
+    "categorie": "politiek",
+    "bronnen": [
+      {
+        "naam": "Franceinfo — Titres",
+        "origineleKop": "Emmanuel Macron va annoncer \"dans quelques jours\" la construction de huit nouveaux réacteurs nucléaires en France",
+        "datum": "2026-12-02T05:25:34+00:00",
+        "url": "https://www.franceinfo.fr/environnement/energie/nucleaire/emmanuel-macron-va-annoncer-dans-quelques-jours-la-construction-de-huit-nouveaux-reacteurs-nucleaires-en-france_8310525.html"
+      },
+      {
+        "naam": "Sud Ouest",
+        "origineleKop": "Nucléaire : Emmanuel Macron va annoncer dans « quelques jours » huit nouveaux réacteurs EPR, en plus des six EPR2 déjà prévus",
+        "datum": "2026-12-02T06:12:08+00:00",
+        "url": "https://www.sudouest.fr/environnement/nucleaire/nucleaire-emmanuel-macron-va-annoncer-dans-quelques-jours-huit-nouveaux-reacteurs-epr-en-plus-des-six-epr2-deja-prevus-31749875.php"
+      }
+    ]
+  },
+  "aa465b99-a397-4a9f-99d4-2ed51fb09154": {
+    "id": "aa465b99-a397-4a9f-99d4-2ed51fb09154",
+    "kop": "Rechts en centrum komen er niet uit over één kandidaat voor 2027",
+    "samenvatting": "Een overleg in de Senaat tussen vier kandidaten van rechts en het centrum eindigde zonder akkoord, terwijl Édouard Philippe in de peilingen sterk terugvalt.",
+    "categorie": "politiek",
+    "bronnen": [
+      {
+        "naam": "HuffPost France",
+        "origineleKop": "Primaire ou non ? Comment David Lisnard a pris Édouard Philippe à son propre piège",
+        "datum": "2026-12-01T18:00:39+00:00",
+        "url": "https://www.huffingtonpost.fr/politique/article/primaire-ou-non-comment-david-lisnard-a-pris-edouard-philippe-a-son-propre-piege_367895.html"
+      },
+      {
+        "naam": "Le Figaro — Actualités",
+        "origineleKop": "Présidentielle 2027 : retraités, macronistes, ruraux… Comment Édouard Philippe a perdu en deux ans plus de la moitié de ses intentions de vote",
+        "datum": "2026-12-01T19:12:29+00:00",
+        "url": "https://www.lefigaro.fr/elections/presidentielles/presidentielle-2027-retraites-macronistes-ruraux-comment-edouard-philippe-a-perdu-en-deux-ans-plus-de-la-moitie-de-ses-intentions-de-vote-20261201"
+      }
+    ]
+  }
 }

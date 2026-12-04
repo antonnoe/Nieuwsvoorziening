@@ -71,6 +71,8 @@ export default async function Voorpagina({ searchParams }: { searchParams: SP })
           <a className="pil geld" href={peil ? "/" : href({ peil: true })} aria-pressed={peil}>€ Raakt uw portemonnee</a>
         </nav>
 
+        {categorie === "politiek" && <p className="achtergrond"><a href="https://nieuws.infofrankrijk.com/politiek">Achtergrond: hoe de Franse politiek werkt</a></p>}
+
         <PeilVak lijst={aankondigingen.lijst} totaal={aankondigingen.totaal} />
 
         {leeg ? (

@@ -150,3 +150,10 @@ a:focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; border-
   .art .tekst .uitleg .ukop { font-size: 20px; }
   .art .tekst .uitleg a.knop { display: block; text-align: center; padding: 13px 18px; font-size: 16px; }
 }
+
+/* categoriepagina politiek: één rustige regel onder de filters (05-12-2026) */
+.achtergrond { margin: 2px 0 18px; font-size: 14.5px; line-height: 1.4; color: var(--grijs); }
+.achtergrond a { color: var(--maroon); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* mobiel: de kolom `1fr` heeft min-content als ondergrens; het onderschrift (nowrap) duwde het artikel 3 px breder dan het scherm (05-12-2026) */
+.art > * { min-width: 0; }

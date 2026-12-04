@@ -10,8 +10,8 @@ export const FP_BASIS_URL = (process.env.FP_BASIS_URL || "https://nieuws.infofra
 export const FP_REGISTER_URL = process.env.FP_REGISTER_URL || "https://france-politique.vercel.app/api/v1/context";
 export const FP_PAD = "/politiek";
 export const FP_TIMEOUT_MS = 3000;
-/** Vers: een uur. Bij uitval mag de laatste goede stand nog zo lang gebruikt worden, daarna geen blok meer. */
-export const FP_VERS_MS = 60 * 60 * 1000;
+/** Vers: 5 minuten, zodat een registerwijziging binnen hooguit 10 minuten zichtbaar is. Bij uitval mag de laatste goede stand nog zo lang gebruikt worden, daarna geen blok meer. */
+export const FP_VERS_MS = 5 * 60 * 1000;
 export const FP_VERLOOP_MS = 24 * 60 * 60 * 1000;
 /** Na een mislukte poging een tijd niet opnieuw proberen, zodat een storing de pagina niet met 3 seconden per bezoek vertraagt. */
 export const FP_RUST_NA_FOUT_MS = 60 * 1000;
@@ -20,7 +20,8 @@ export const SCHEMA_VERSIE = 1;
 export const UITLEG_AAN = process.env.FP_UITLEG_AAN !== "0";
 
 export type UitlegType = "dossier" | "instituut" | "begrip";
-const RANG: Record<UitlegType, number> = { dossier: 0, instituut: 1, begrip: 2 };
+// Rangorde (05-12-2026): dossier, dan begrip, dan instelling. Een instelling wordt in een bericht vaak alleen als plaats van handeling genoemd ("overleg in de Senaat").
+const RANG: Record<UitlegType, number> = { dossier: 0, begrip: 1, instituut: 2 };
 
 export interface UitlegItem {
   id: string;
@@ -29,7 +30,10 @@ export interface UitlegItem {
   fr: string[];
   nl: string[];
   bestemming: string;
+  /** Optioneel: korte Nederlandse zin over de stand van het dossier (alleen bij type dossier, hooguit 120 tekens). */
+  stand?: string;
 }
+export const STAND_MAX = 120;
 
 // ---- Validatie ------------------------------------------------------------------------------------------
 const TOEGESTANE_BESTEMMING = /^\/[A-Za-z0-9_\-./%]*(#[A-Za-z0-9_\-./%]*)?$/;
@@ -63,7 +67,8 @@ export function valideerRegister(json: unknown): UitlegItem[] | null {
     if (!geldigeBestemming(i.bestemming)) continue;
     if (gezien.has(i.id)) continue;
     gezien.add(i.id);
-    uit.push({ id: i.id, titel: i.titel.trim(), type: i.type, fr, nl, bestemming: i.bestemming });
+    const stand = i.type === "dossier" && typeof i.stand === "string" && i.stand.trim() && i.stand.trim().length <= STAND_MAX ? i.stand.trim() : undefined;
+    uit.push({ id: i.id, titel: i.titel.trim(), type: i.type, fr, nl, bestemming: i.bestemming, ...(stand ? { stand } : {}) });
   }
   return uit;
 }
@@ -87,8 +92,9 @@ export async function laadRegister(opt: { nu?: number; haal?: typeof fetch } = {
     const res = await haal(FP_REGISTER_URL, {
       signal: AbortSignal.timeout(FP_TIMEOUT_MS),
       headers: { accept: "application/json" },
-      // Gedeelde cache van Next (over instanties heen); de geheugenstand hierboven vangt uitval op.
-      ...(opt.haal ? {} : ({ next: { revalidate: 3600 } } as object)),
+      // Bewust GEEN Next data cache: die overleeft deploys (revalidate 3600 hield een oud register tot een uur vast, ook na een nieuwe deploy).
+      // De geheugenstand hierboven (5 min vers, 24 uur als vangnet) is de enige cache.
+      cache: "no-store",
     });
     if (!res.ok) throw new Error(`status ${res.status}`);
     const items = valideerRegister(await res.json());
@@ -129,7 +135,7 @@ export interface BerichtVoorUitleg {
 }
 export interface Treffer { item: UitlegItem; term: string }
 
-/** De beste treffer, of null. Alleen categorie politiek. Dossier gaat voor instituut, instituut voor begrip; daarbinnen de langste term,
+/** De beste treffer, of null. Alleen categorie politiek. Dossier gaat voor begrip, begrip voor instituut; daarbinnen de langste term,
  *  dan de volgorde van het register. Gezocht wordt in kop, samenvatting en de (Franse) bronkoppen, niet in de lopende tekst. */
 export function kiesUitleg(b: BerichtVoorUitleg, items: UitlegItem[] | null | undefined): Treffer | null {
   if (b.categorie !== "politiek" || !items || items.length === 0) return null;
@@ -155,10 +161,10 @@ export function uitlegLink(bestemming: string, berichtId: string, basis = FP_BAS
   return `${basis}${FP_PAD}${pad === "/" ? "" : pad}?bericht=${encodeURIComponent(berichtId)}${anker !== undefined ? `#${anker}` : ""}`;
 }
 
-export interface UitlegWeergave { href: string; kop: string; sub: string }
+export interface UitlegWeergave { href: string; kop: string; sub: string; stand?: string }
 /** Teksten per soort bestemming; de titel komt uit het register, de rest is vast. */
-export function uitlegTekst(item: UitlegItem): { kop: string; sub: string } {
-  if (item.type === "dossier") return { kop: "Hoe het parlement over dit wetsdossier beslist, en wie wat stemde", sub: `Waar het dossier "${item.titel}" nu staat, de stemming per fractie en wat de fracties er zelf over zeiden.` };
+export function uitlegTekst(item: UitlegItem): { kop: string; sub: string; stand?: string } {
+  if (item.type === "dossier") return { kop: "Hoe het parlement over dit wetsdossier beslist, en wie wat stemde", sub: `Waar het dossier "${item.titel}" nu staat, de stemming per fractie en wat de fracties er zelf over zeiden.`, ...(item.stand ? { stand: item.stand } : {}) };
   if (item.type === "instituut") return { kop: `${item.titel}: wat het is en hoe het werkt`, sub: "Achtergrond bij de instelling die in dit bericht wordt genoemd." };
   return { kop: `${item.titel}: wat het betekent`, sub: "Uitleg van een begrip dat in dit bericht voorkomt." };
 }

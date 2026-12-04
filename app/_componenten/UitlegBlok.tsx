@@ -6,7 +6,7 @@ export function UitlegBlok({ u }: { u: UitlegWeergave }) {
     <aside className="uitleg" id="uitleg" aria-labelledby="uitleg-kop">
       <b>Uitleg</b>
       <p className="ukop" id="uitleg-kop">{u.kop}</p>
-      <p className="usub">{u.sub}</p>
+      {u.stand ? <p className="usub ustand">{u.stand}</p> : <p className="usub">{u.sub}</p>}
       <a className="knop" href={u.href}>{UITLEG_KNOP}</a>
       <p className="uvoet">{UITLEG_VOET}</p>
     </aside>
