@@ -187,5 +187,8 @@ test("headers /inbed/peil: frame-ancestors met Infopoche (ook www), noindex", as
   assert.match(csp, /https:\/\/infopoche\.fr/);
   assert.match(csp, /https:\/\/www\.infopoche\.fr/);
   assert.match(csp, /https:\/\/\*\.ning\.com/);
+  assert.match(csp, /https:\/\/if-mobiel\.vercel\.app(\s|$)/);
+  assert.ok(!csp.includes("*.vercel.app"));
+  assert.ok(!h.some((x) => x.source !== "/inbed/peil" && x.headers.some((k) => k.value.includes("if-mobiel"))), "if-mobiel alleen bij /inbed/peil");
   assert.match(readFileSync("app/inbed/peil/page.tsx", "utf8"), /<Hoogte \/>/);
 });
