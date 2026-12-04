@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./huisstijl.css";
 import "./site.css";
-import Netwerkbalk from "./_componenten/Netwerkbalk";
+import Script from "next/script";
 import { BASIS_URL } from "@/lib/site";
 
 // Precies de URL uit de kop van huisstijl.css.
@@ -26,7 +26,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <a className="sla-over" href="#inhoud">Direct naar de inhoud</a>
-        <Netwerkbalk hier="nieuws" />
+        <div id="canet-slot" style={{ minHeight: 66 }} />
+        <Script src="https://nlfr-menu.vercel.app/canet.js" strategy="afterInteractive" />
         {children}
         <footer>
           <div className="wrap">
