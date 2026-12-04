@@ -1,5 +1,13 @@
 /** @type {import("next").NextConfig} */
+// France Politique draait als eigen app en wordt onder /politiek getoond (rewrite, geen redirect). Alleen deze twee paden.
+const FP_ORIGIN = (process.env.FP_ORIGIN || "https://france-politique.vercel.app").replace(/\/+$/, "");
 const nextConfig = {
+  async rewrites() {
+    return [
+      { source: "/politiek", destination: `${FP_ORIGIN}/politiek` },
+      { source: "/politiek/:pad*", destination: `${FP_ORIGIN}/politiek/:pad*` },
+    ];
+  },
   async headers() {
     // Het beheeroverzicht is nooit voor zoekmachines of tussenopslag.
     return [{ source: "/beheer/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }] },

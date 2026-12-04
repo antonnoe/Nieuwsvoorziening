@@ -1,0 +1,301 @@
+{
+ "version": 1,
+ "registerVersie": "1.2.0",
+ "gegenereerdOp": "2026-12-04T17:09:01.462Z",
+ "items": [
+  {
+   "id": "president",
+   "titel": "President",
+   "type": "instituut",
+   "herkenningstermen": {
+    "fr": [
+     "Président de la République"
+    ],
+    "nl": [
+     "Franse president",
+     "president van de republiek"
+    ]
+   },
+   "bestemming": "/#instituties/president",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": true
+  },
+  {
+   "id": "premier",
+   "titel": "Premier en regering",
+   "type": "instituut",
+   "herkenningstermen": {
+    "fr": [
+     "Premier ministre"
+    ],
+    "nl": [
+     "Franse premier",
+     "Franse regering"
+    ]
+   },
+   "bestemming": "/#instituties/premier",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": true
+  },
+  {
+   "id": "assemblee",
+   "titel": "Nationale vergadering",
+   "type": "instituut",
+   "herkenningstermen": {
+    "fr": [
+     "Assemblée nationale"
+    ],
+    "nl": [
+     "Nationale vergadering",
+     "Assemblée nationale",
+     "Nationale Assemblee"
+    ]
+   },
+   "bestemming": "/#instituties/assemblee",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": true
+  },
+  {
+   "id": "senat",
+   "titel": "Senaat",
+   "type": "instituut",
+   "herkenningstermen": {
+    "fr": [
+     "Sénat"
+    ],
+    "nl": [
+     "Senaat"
+    ]
+   },
+   "bestemming": "/#instituties/senat",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": true
+  },
+  {
+   "id": "conseil",
+   "titel": "Grondwettelijke raad",
+   "type": "instituut",
+   "herkenningstermen": {
+    "fr": [
+     "Conseil constitutionnel"
+    ],
+    "nl": [
+     "Grondwettelijke raad",
+     "Conseil constitutionnel"
+    ]
+   },
+   "bestemming": "/#instituties/conseil",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": true
+  },
+  {
+   "id": "artikel-49-3",
+   "titel": "Artikel 49.3",
+   "type": "begrip",
+   "herkenningstermen": {
+    "fr": [
+     "article 49.3",
+     "49.3",
+     "49-3",
+     "engagement de responsabilité"
+    ],
+    "nl": [
+     "artikel 49.3",
+     "49.3",
+     "verantwoordelijkheid van de regering"
+    ]
+   },
+   "bestemming": "/#abc/artikel-49-3",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": true
+  },
+  {
+   "id": "motie",
+   "titel": "Motie van wantrouwen",
+   "type": "begrip",
+   "herkenningstermen": {
+    "fr": [
+     "motion de censure"
+    ],
+    "nl": [
+     "motie van wantrouwen",
+     "wantrouwensmotie"
+    ]
+   },
+   "bestemming": "/#abc/motie",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": true
+  },
+  {
+   "id": "ontbinding",
+   "titel": "Ontbinding van het parlement",
+   "type": "begrip",
+   "herkenningstermen": {
+    "fr": [
+     "dissolution de l'Assemblée",
+     "dissoudre l'Assemblée nationale"
+    ],
+    "nl": [
+     "ontbinding van het parlement",
+     "ontbinding van de Assemblée nationale",
+     "ontbinding van de Nationale Assemblee"
+    ]
+   },
+   "bestemming": "/#abc/ontbinding",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": true
+  },
+  {
+   "id": "verkiezingen",
+   "titel": "Presidentsverkiezingen",
+   "type": "begrip",
+   "herkenningstermen": {
+    "fr": [
+     "élection présidentielle",
+     "présidentielle"
+    ],
+    "nl": [
+     "presidentsverkiezingen",
+     "presidentsverkiezing"
+    ]
+   },
+   "bestemming": "/#abc/verkiezingen",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": true
+  },
+  {
+   "id": "fractie",
+   "titel": "Parlementaire fractie",
+   "type": "begrip",
+   "herkenningstermen": {
+    "fr": [
+     "groupe politique",
+     "groupe parlementaire"
+    ],
+    "nl": [
+     "parlementaire fractie"
+    ]
+   },
+   "bestemming": "/#abc/fractie",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": true
+  },
+  {
+   "id": "cohabitation",
+   "titel": "Cohabitation",
+   "type": "begrip",
+   "herkenningstermen": {
+    "fr": [
+     "cohabitation"
+    ],
+    "nl": [
+     "cohabitation"
+    ]
+   },
+   "bestemming": "/#abc/cohabitation",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": true
+  },
+  {
+   "id": "DLR5L17N52428",
+   "titel": "Begrotingswet (projet de loi de finances) voor 2026",
+   "type": "dossier",
+   "herkenningstermen": {
+    "fr": [
+     "projet de loi de finances pour 2026",
+     "loi de finances pour 2026",
+     "loi de finances 2026",
+     "PLF 2026"
+    ],
+    "nl": [
+     "Franse begroting voor 2026",
+     "Franse begrotingswet 2026",
+     "begrotingswet voor 2026",
+     "begroting 2026 van Frankrijk"
+    ]
+   },
+   "bestemming": "/dossier/DLR5L17N52428",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": false
+  },
+  {
+   "id": "DLR5L17N50453",
+   "titel": "Wetsvoorstel over de pensioenleeftijd en het aantal bijdragejaren (annulering van de laatste hervormingen)",
+   "type": "dossier",
+   "herkenningstermen": {
+    "fr": [
+     "Restaurer un système de retraite plus juste",
+     "annulant les dernières réformes portant sur l'âge de départ",
+     "proposition de loi visant à restaurer un système de retraite plus juste"
+    ],
+    "nl": [
+     "wetsvoorstel Restaurer un système de retraite plus juste"
+    ]
+   },
+   "bestemming": "/dossier/DLR5L17N50453",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": false
+  },
+  {
+   "id": "DLR5L17N55122",
+   "titel": "Wetsontwerp met diverse bepalingen over de kernenergiesector",
+   "type": "dossier",
+   "herkenningstermen": {
+    "fr": [
+     "projet de loi portant diverses dispositions relatives au secteur nucléaire",
+     "dispositions relatives au secteur nucléaire",
+     "projet de loi sur le secteur nucléaire"
+    ],
+    "nl": [
+     "wetsontwerp over de nucleaire sector",
+     "wetsontwerp over de kernenergiesector"
+    ]
+   },
+   "bestemming": "/dossier/DLR5L17N55122",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": false
+  },
+  {
+   "id": "DLR5L17N51039",
+   "titel": "Wetsvoorstel over de toegang tot de Franse nationaliteit op Mayotte",
+   "type": "dossier",
+   "herkenningstermen": {
+    "fr": [
+     "conditions d'accès à la nationalité française à Mayotte",
+     "nationalité française à Mayotte",
+     "visant à renforcer les conditions d'accès à la nationalité française à Mayotte"
+    ],
+    "nl": [
+     "Franse nationaliteit op Mayotte",
+     "nationaliteit op Mayotte"
+    ]
+   },
+   "bestemming": "/dossier/DLR5L17N51039",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": false
+  },
+  {
+   "id": "DLR5L17N54608",
+   "titel": "Wetsontwerp over de relance en decentralisatie van het wonen",
+   "type": "dossier",
+   "herkenningstermen": {
+    "fr": [
+     "relance et la décentralisation du logement",
+     "décentralisation du logement",
+     "projet de loi de relance du logement",
+     "projet de loi relance du logement",
+     "loi logement"
+    ],
+    "nl": [
+     "decentralisatie van het wonen",
+     "relance en decentralisatie van het wonen",
+     "wetsontwerp woningbouw",
+     "Franse woningwet"
+    ]
+   },
+   "bestemming": "/dossier/DLR5L17N54608",
+   "gecontroleerdOp": "2026-12-03",
+   "actief": true
+  }
+ ]
+}

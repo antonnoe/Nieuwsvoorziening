@@ -1,0 +1,88 @@
+// France Politique (T4): blok "Uitleg" onder politieke berichten. Echte berichtteksten (live 04-12-2026) en een momentopname van
+// https://france-politique.vercel.app/api/v1/context waarin het woondossier actief is gezet (zoals het wordt zodra T3 het activeert).
+import test, { beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { kiesUitleg, laadUitleg, laadRegister, uitlegLink, valideerRegister, termKomtVoor, normaliseer, wisRegisterGeheugen, FP_VERS_MS, FP_VERLOOP_MS, type BerichtVoorUitleg } from "../lib/uitleg";
+
+const REG = JSON.parse(readFileSync(new URL("./fixtures/fp-context-2026-12-04.json", import.meta.url), "utf8"));
+const B = JSON.parse(readFileSync(new URL("./fixtures/echte-berichten-politiek-2026-12.json", import.meta.url), "utf8")) as Record<string, BerichtVoorUitleg & { kop: string }>;
+const WONEN_ID = "55fdeaca-d7e7-4973-bb23-e4086fbbd107";
+const KERN_ID = "fc58e379-be9d-4ffa-a187-54a20395df5d";
+const wonen = B[WONEN_ID], kern = B[KERN_ID];
+const items = () => valideerRegister(REG)!;
+const antwoord = (body: unknown, status = 200) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
+beforeEach(() => wisRegisterGeheugen());
+
+test("verhuurverbod (55fdeaca) matcht op het woondossier zodra dat actief is, via de Franse bronkop", () => {
+  const t = kiesUitleg(wonen, items());
+  assert.equal(t?.item.id, "DLR5L17N54608");
+  assert.equal(t?.item.type, "dossier");
+});
+test("zolang het woondossier inactief is: geen dossier (alleen actieve items tellen)", () => {
+  const live = JSON.parse(JSON.stringify(REG)); live.items.forEach((i: { id: string; actief: boolean }) => { if (i.id === "DLR5L17N54608") i.actief = false; });
+  assert.equal(items().length, 12);
+  assert.equal(valideerRegister(live)!.length, 11);
+  assert.notEqual(kiesUitleg(wonen, valideerRegister(live))?.item.type, "dossier");
+});
+test("kernreactoren (fc58e379) matcht niet op een dossier", () => {
+  const t = kiesUitleg(kern, items());
+  assert.ok(!t || t.item.type !== "dossier");
+});
+test("geen blok bij niet-politiek, ook al staat er een herkenningsterm in", () => {
+  assert.equal(kiesUitleg({ ...wonen, categorie: "economie en ondernemen" }, items()), null);
+});
+test("dossier gaat voor instituut, instituut voor begrip; hooguit één treffer", () => {
+  const b = { id: "x1", categorie: "politiek", kop: "Assemblée nationale stemt over motion de censure en loi logement", samenvatting: "", bronnen: [] };
+  assert.equal(kiesUitleg(b, items())?.item.type, "dossier");
+  const c = { ...b, kop: "Assemblée nationale stemt over motion de censure" };
+  assert.equal(kiesUitleg(c, items())?.item.id, "assemblee");
+  assert.equal(kiesUitleg({ ...c, kop: "Een motie van wantrouwen dient zich aan" }, items())?.item.id, "motie");
+});
+test("woordgrenzen, hoofdletters en accenten", () => {
+  assert.ok(termKomtVoor(normaliseer("Le SENAT vote"), "Sénat"));
+  assert.ok(termKomtVoor(normaliseer("assemblée nationale"), "Assemblee nationale"));
+  assert.ok(!termKomtVoor(normaliseer("Senaten en senaatsleden"), "Senaat"));
+  assert.ok(!termKomtVoor(normaliseer("bedrag 149.35 euro"), "49.3"));
+  assert.ok(termKomtVoor(normaliseer("via artikel 49.3, dus"), "49.3"));
+  assert.ok(termKomtVoor(normaliseer("l’Assemblée nationale"), "l'assemblée nationale"));
+});
+test("geen treffer is geen blok", () => {
+  assert.equal(kiesUitleg({ id: "x2", categorie: "politiek", kop: "Staking bij de spoorwegen", samenvatting: "Treinen rijden niet.", bronnen: [] }, items()), null);
+});
+
+test("link: relatieve bestemmingen, anker na de query, ongeldig id of bestemming geeft niets", () => {
+  assert.equal(uitlegLink("/dossier/DLR5L17N54608", WONEN_ID), `https://nieuws.infofrankrijk.com/politiek/dossier/DLR5L17N54608?bericht=${WONEN_ID}`);
+  assert.equal(uitlegLink("/#instituties/conseil", "abc-1"), "https://nieuws.infofrankrijk.com/politiek?bericht=abc-1#instituties/conseil");
+  assert.equal(uitlegLink("https://kwaad.example/x", "abc"), null);
+  assert.equal(uitlegLink("//kwaad.example", "abc"), null);
+  assert.equal(uitlegLink("/dossier/x", "a b&c"), null);
+});
+
+test("schema: onbekende versie of vorm geeft null, ongeldige en inactieve items vallen af", () => {
+  assert.equal(valideerRegister({ version: 2, items: [] }), null);
+  assert.equal(valideerRegister({ version: 1 }), null);
+  assert.equal(valideerRegister("x"), null);
+  const r = valideerRegister({ version: 1, items: [{ id: "a", titel: "A", type: "begrip", herkenningstermen: { fr: ["x"], nl: [] }, bestemming: "/a", actief: true }, { id: "b", titel: "B", type: "begrip", herkenningstermen: "kapot", bestemming: "/b", actief: true }, { id: "c", titel: "C", type: "begrip", herkenningstermen: { fr: ["c"], nl: [] }, bestemming: "http://x.nl", actief: true }, { id: "d", titel: "D", type: "begrip", herkenningstermen: { fr: ["d"], nl: [] }, bestemming: "/d", actief: false }] });
+  assert.deepEqual(r?.map((i) => i.id), ["a"]);
+});
+
+test("registerstoring: geen blok, geen uitzondering (timeout, 500, kapot schema, onzin)", async () => {
+  const fouten: typeof fetch[] = [
+    (async () => { throw new Error("timeout"); }) as unknown as typeof fetch,
+    antwoord({}, 500), antwoord({ version: 2, items: [] }), (async () => new Response("<html>", { status: 200 })) as unknown as typeof fetch,
+  ];
+  for (const haal of fouten) { wisRegisterGeheugen(); assert.equal(await laadUitleg(wonen, { haal }), null); }
+});
+test("register werkt: blok met link voor het woonbericht", async () => {
+  const u = await laadUitleg(wonen, { haal: antwoord(REG) });
+  assert.equal(u?.href, `https://nieuws.infofrankrijk.com/politiek/dossier/DLR5L17N54608?bericht=${WONEN_ID}`);
+  assert.match(u!.kop, /parlement/);
+});
+test("laatste goede stand blijft bij uitval bruikbaar, tot 24 uur", async () => {
+  const nu = 1_000_000_000_000;
+  assert.ok(await laadRegister({ nu, haal: antwoord(REG) }));
+  const kapot = antwoord({}, 503);
+  assert.ok(await laadRegister({ nu: nu + FP_VERS_MS + 1, haal: kapot }));
+  assert.equal(await laadRegister({ nu: nu + FP_VERLOOP_MS + 1, haal: kapot }), null);
+});

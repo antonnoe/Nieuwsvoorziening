@@ -1,0 +1,179 @@
+// Koppeling met France Politique (versie 1, T4): het blok "Uitleg" onder een politiek bericht.
+// ÉÉN plek voor de hele koppeling: register ophalen en valideren, matchen, link bouwen.
+// Regels: precisie boven bereik; geen model en geen AI tijdens het renderen; geen geldige bestemming = geen blok;
+// valt France Politique uit of verandert het schema, dan is er geen blok en werkt al het andere gewoon door.
+import type { Categorie } from "./motor/types";
+
+/** Basis van de nieuwssite voor de link (zelfde tabblad, France Politique staat onder /politiek via een rewrite). */
+export const FP_BASIS_URL = (process.env.FP_BASIS_URL || "https://nieuws.infofrankrijk.com").replace(/\/+$/, "");
+/** Het contextregister van France Politique (alleen lezen). */
+export const FP_REGISTER_URL = process.env.FP_REGISTER_URL || "https://france-politique.vercel.app/api/v1/context";
+export const FP_PAD = "/politiek";
+export const FP_TIMEOUT_MS = 3000;
+/** Vers: een uur. Bij uitval mag de laatste goede stand nog zo lang gebruikt worden, daarna geen blok meer. */
+export const FP_VERS_MS = 60 * 60 * 1000;
+export const FP_VERLOOP_MS = 24 * 60 * 60 * 1000;
+/** Na een mislukte poging een tijd niet opnieuw proberen, zodat een storing de pagina niet met 3 seconden per bezoek vertraagt. */
+export const FP_RUST_NA_FOUT_MS = 60 * 1000;
+export const SCHEMA_VERSIE = 1;
+
+export type UitlegType = "dossier" | "instituut" | "begrip";
+const RANG: Record<UitlegType, number> = { dossier: 0, instituut: 1, begrip: 2 };
+
+export interface UitlegItem {
+  id: string;
+  titel: string;
+  type: UitlegType;
+  fr: string[];
+  nl: string[];
+  bestemming: string;
+}
+
+// ---- Validatie ------------------------------------------------------------------------------------------
+const TOEGESTANE_BESTEMMING = /^\/[A-Za-z0-9_\-./%]*(#[A-Za-z0-9_\-./%]*)?$/;
+const lijstTermen = (x: unknown): string[] | null =>
+  Array.isArray(x) && x.every((t) => typeof t === "string") ? (x as string[]).map((t) => t.trim()).filter(Boolean) : null;
+
+/** Een bestemming is alleen geldig als het een relatief pad is (geen schema, geen host, geen "//", geen "..", geen query). */
+export function geldigeBestemming(b: unknown): b is string {
+  return typeof b === "string" && b.length <= 200 && TOEGESTANE_BESTEMMING.test(b) && !b.startsWith("//") && !b.includes("..");
+}
+
+/** Valideert het register. Onbekend of gewijzigd schema (versie, ontbrekende items) geeft null; een ongeldig item wordt overgeslagen,
+ *  een inactief item telt niet mee. Nooit een uitzondering. */
+export function valideerRegister(json: unknown): UitlegItem[] | null {
+  if (!json || typeof json !== "object") return null;
+  const r = json as Record<string, unknown>;
+  if (r.version !== SCHEMA_VERSIE || !Array.isArray(r.items)) return null;
+  const uit: UitlegItem[] = [];
+  const gezien = new Set<string>();
+  for (const x of r.items) {
+    if (!x || typeof x !== "object") continue;
+    const i = x as Record<string, unknown>;
+    if (i.actief !== true) continue;
+    if (typeof i.id !== "string" || !i.id || typeof i.titel !== "string" || !i.titel.trim()) continue;
+    if (i.type !== "dossier" && i.type !== "instituut" && i.type !== "begrip") continue;
+    const h = i.herkenningstermen as Record<string, unknown> | null;
+    if (!h || typeof h !== "object") continue;
+    const fr = lijstTermen(h.fr);
+    const nl = lijstTermen(h.nl);
+    if (!fr || !nl || fr.length + nl.length === 0) continue;
+    if (!geldigeBestemming(i.bestemming)) continue;
+    if (gezien.has(i.id)) continue;
+    gezien.add(i.id);
+    uit.push({ id: i.id, titel: i.titel.trim(), type: i.type, fr, nl, bestemming: i.bestemming });
+  }
+  return uit;
+}
+
+// ---- Register ophalen met timeout, cache en laatste goede stand --------------------------------------------
+interface Stand { items: UitlegItem[]; opgehaaldOp: number }
+let laatsteGoede: Stand | null = null;
+let rustTot = 0;
+
+/** Alleen voor tests. */
+export function wisRegisterGeheugen() { laatsteGoede = null; rustTot = 0; }
+
+/** Geeft de actieve items, of null (geen blok). Faalt nooit. `haal` is voor tests. */
+export async function laadRegister(opt: { nu?: number; haal?: typeof fetch } = {}): Promise<UitlegItem[] | null> {
+  const nu = opt.nu ?? Date.now();
+  const bruikbaar = (): UitlegItem[] | null => (laatsteGoede && nu - laatsteGoede.opgehaaldOp < FP_VERLOOP_MS ? laatsteGoede.items : null);
+  if (laatsteGoede && nu - laatsteGoede.opgehaaldOp < FP_VERS_MS) return laatsteGoede.items;
+  if (nu < rustTot) return bruikbaar();
+  try {
+    const haal = opt.haal ?? fetch;
+    const res = await haal(FP_REGISTER_URL, {
+      signal: AbortSignal.timeout(FP_TIMEOUT_MS),
+      headers: { accept: "application/json" },
+      // Gedeelde cache van Next (over instanties heen); de geheugenstand hierboven vangt uitval op.
+      ...(opt.haal ? {} : ({ next: { revalidate: 3600 } } as object)),
+    });
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    const items = valideerRegister(await res.json());
+    if (!items) throw new Error("schema niet herkend");
+    laatsteGoede = { items, opgehaaldOp: nu };
+    rustTot = 0;
+    return items;
+  } catch {
+    rustTot = nu + FP_RUST_NA_FOUT_MS;
+    return bruikbaar();
+  }
+}
+
+// ---- Matching ---------------------------------------------------------------------------------------------
+/** Hoofdletter-, accent- en apostrofongevoelig; spaties samengevoegd. */
+export function normaliseer(s: string): string {
+  return s
+    .normalize("NFD").replace(/\p{M}+/gu, "")
+    .replace(/[’‘`´]/g, "'")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Term op woordgrenzen: ervoor en erna geen letter of cijfer ("49.3" matcht dus niet in "149.35"). */
+export function termKomtVoor(tekstGenormaliseerd: string, term: string): boolean {
+  const t = normaliseer(term);
+  if (!t) return false;
+  return new RegExp(`(?<![\\p{L}\\p{N}])${esc(t)}(?![\\p{L}\\p{N}])`, "u").test(tekstGenormaliseerd);
+}
+
+export interface BerichtVoorUitleg {
+  id: string;
+  categorie: Categorie | string;
+  kop: string;
+  samenvatting: string;
+  bronnen: { origineleKop?: string }[];
+}
+export interface Treffer { item: UitlegItem; term: string }
+
+/** De beste treffer, of null. Alleen categorie politiek. Dossier gaat voor instituut, instituut voor begrip; daarbinnen de langste term,
+ *  dan de volgorde van het register. Gezocht wordt in kop, samenvatting en de (Franse) bronkoppen, niet in de lopende tekst. */
+export function kiesUitleg(b: BerichtVoorUitleg, items: UitlegItem[] | null | undefined): Treffer | null {
+  if (b.categorie !== "politiek" || !items || items.length === 0) return null;
+  const hooi = normaliseer([b.kop, b.samenvatting, ...b.bronnen.map((x) => x.origineleKop || "")].join(" \n "));
+  let beste: { t: Treffer; rang: number; lengte: number; volgorde: number } | null = null;
+  items.forEach((item, volgorde) => {
+    let langste = "";
+    for (const term of [...item.fr, ...item.nl]) if (term.length > langste.length && termKomtVoor(hooi, term)) langste = term;
+    if (!langste) return;
+    const kandidaat = { t: { item, term: langste }, rang: RANG[item.type], lengte: normaliseer(langste).length, volgorde };
+    if (!beste || kandidaat.rang < beste.rang || (kandidaat.rang === beste.rang && (kandidaat.lengte > beste.lengte || (kandidaat.lengte === beste.lengte && kandidaat.volgorde < beste.volgorde)))) beste = kandidaat;
+  });
+  return beste ? (beste as { t: Treffer }).t : null;
+}
+
+// ---- Link en teksten ---------------------------------------------------------------------------------------
+const BERICHT_ID = /^[A-Za-z0-9-]{1,64}$/;
+/** https://nieuws.infofrankrijk.com/politiek<pad>?bericht=<id>[#anker]. Het register geeft ook bestemmingen als "/#instituties/president":
+ *  de query komt dan vóór het anker, anders valt hij weg. Een ongeldig bericht-id of bestemming geeft null (geen blok). */
+export function uitlegLink(bestemming: string, berichtId: string, basis = FP_BASIS_URL): string | null {
+  if (!geldigeBestemming(bestemming) || !BERICHT_ID.test(berichtId)) return null;
+  const [pad, anker] = bestemming.split("#");
+  return `${basis}${FP_PAD}${pad === "/" ? "" : pad}?bericht=${encodeURIComponent(berichtId)}${anker !== undefined ? `#${anker}` : ""}`;
+}
+
+export interface UitlegWeergave { href: string; kop: string; sub: string }
+/** Teksten per soort bestemming; de titel komt uit het register, de rest is vast. */
+export function uitlegTekst(item: UitlegItem): { kop: string; sub: string } {
+  if (item.type === "dossier") return { kop: "Hoe het parlement over dit wetsdossier beslist, en wie wat stemde", sub: `Waar het dossier "${item.titel}" nu staat, de stemming per fractie en wat de fracties er zelf over zeiden.` };
+  if (item.type === "instituut") return { kop: `${item.titel}: wat het is en hoe het werkt`, sub: "Achtergrond bij de instelling die in dit bericht wordt genoemd." };
+  return { kop: `${item.titel}: wat het betekent`, sub: "Uitleg van een begrip dat in dit bericht voorkomt." };
+}
+export const UITLEG_KNOP = "Lees de uitleg";
+export const UITLEG_VOET = "Door France Politique. Een staatsrechtelijke duiding, nooit een politieke mening.";
+
+/** Alles wat de pagina nodig heeft, of null (dan geen blok). Faalt nooit. */
+export async function laadUitleg(b: BerichtVoorUitleg, opt: { haal?: typeof fetch; nu?: number } = {}): Promise<UitlegWeergave | null> {
+  try {
+    if (b.categorie !== "politiek") return null;
+    const items = await laadRegister(opt);
+    const t = kiesUitleg(b, items);
+    if (!t) return null;
+    const href = uitlegLink(t.item.bestemming, b.id);
+    if (!href) return null;
+    return { href, ...uitlegTekst(t.item) };
+  } catch {
+    return null;
+  }
+}

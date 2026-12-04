@@ -132,3 +132,21 @@ a:focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; border-
 .beelddetail .nlbe { font-size: 12px; font-weight: 700; color: var(--groen); background: var(--groenzacht); border-radius: 999px; padding: 2px 9px; margin-left: 8px; white-space: nowrap; vertical-align: middle; }
 .beelddetail .meta { color: var(--grijs); margin: 0 0 12px; }
 .beelddetail .downloads { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+
+/* blok "Uitleg" (France Politique, T4): rode lijn, geen groen (groen is PEIL); #uitleg is de terugweg en licht even op */
+.art .tekst .uitleg { border-left: 3px solid var(--maroon); background: var(--kaart); border-radius: 0 18px 18px 0; padding: 18px 22px 16px; margin: 6px 0 28px; scroll-margin-top: 24px; }
+.art .tekst .uitleg > b { display: block; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--maroon); margin-bottom: 6px; }
+.art .tekst .uitleg .ukop { font-family: "Source Serif 4", Georgia, serif; font-size: 22px; line-height: 1.3; font-weight: 600; margin: 0 0 6px; color: var(--inkt); }
+.art .tekst .uitleg .usub { font-size: 15.5px; line-height: 1.55; color: var(--inkt); margin: 0 0 14px; }
+.art .tekst .uitleg .uvoet { font-size: 13px; line-height: 1.45; color: var(--grijs); margin: 12px 0 0; }
+.art .tekst .uitleg a.knop { display: inline-block; color: var(--kaart); text-decoration: none; }
+.art .tekst .uitleg:target { animation: uitleg-oplicht 3.2s ease-out 1; }
+@keyframes uitleg-oplicht { from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--maroon) 20%, transparent); } to { box-shadow: 0 0 0 3px transparent; } }
+@media (prefers-reduced-motion: reduce) { .art .tekst .uitleg:target { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--maroon) 20%, transparent); } }
+.zijuitleg { border-left: 3px solid var(--maroon); }
+@media (max-width: 720px) {
+  .zijuitleg { display: none; }
+  .art .tekst .uitleg { padding: 16px 18px 14px; }
+  .art .tekst .uitleg .ukop { font-size: 20px; }
+  .art .tekst .uitleg a.knop { display: block; text-align: center; padding: 13px 18px; font-size: 16px; }
+}

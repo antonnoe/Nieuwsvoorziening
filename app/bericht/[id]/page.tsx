@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import PeilRegel from "../../_componenten/PeilRegel";
 import Kaart, { Beeld } from "../../_componenten/Kaart";
 import Kop from "../../_componenten/Kop";
+import { UitlegBlok, UitlegZij } from "../../_componenten/UitlegBlok";
+import { laadUitleg } from "@/lib/uitleg";
 import { NIEUWSBRIEF_URL } from "@/lib/netwerkbalk";
 import { BASIS_URL, CATEGORIE_VOL, EIGEN_WOORDEN, HERFORMULERING, geplaatstTekst, totStandTekst, aantalBronnen, categorieSlug, datumLang, laadBericht, laadVerwant, leestijd, peilWeergave, veiligeUrl } from "@/lib/site";
 
@@ -30,6 +32,7 @@ export default async function BerichtPagina({ params }: { params: P }) {
   const b = await laadBericht(id);
   if (!b) notFound();
   const alinea = b.tekst.split(/\n{2,}|\n/).map((x) => x.trim()).filter(Boolean);
+  const uitleg = await laadUitleg({ id: b.id, categorie: b.categorie, kop: b.kop, samenvatting: b.samenvatting, bronnen: b.bronnen });
   const verwant = await laadVerwant({ id: b.id, categorie: b.categorie, peil: b.peil });
   const melding = `mailto:info@nederlanders.fr?subject=${encodeURIComponent(`Fout in bericht: ${b.kop}`)}`;
   const delen = `mailto:?subject=${encodeURIComponent(b.kop)}&body=${encodeURIComponent(`${BASIS_URL}/bericht/${b.id}`)}`;
@@ -49,6 +52,7 @@ export default async function BerichtPagina({ params }: { params: P }) {
             <div className="tekst">
               {alinea.map((a, i) => <p key={i}>{a}</p>)}
               <PeilRegel peil={peilWeergave(b)} metLinks />
+              {uitleg && <UitlegBlok u={uitleg} />}
               <p className="herformulering">{HERFORMULERING}</p>
             </div>
             <div className="deel">
@@ -58,6 +62,7 @@ export default async function BerichtPagina({ params }: { params: P }) {
             </div>
           </article>
           <aside className="zij">
+            {uitleg && <UitlegZij u={uitleg} />}
             <div className="paneel">
               <h4>Over dit bericht</h4>
               <p className="totstand">{geplaatstTekst(b.gepubliceerdOp)}</p>
