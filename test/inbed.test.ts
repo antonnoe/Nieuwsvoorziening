@@ -84,8 +84,9 @@ test("headers: frame-ancestors alleen de eigen sites, geen X-Frame-Options, noin
   const inbed = h.filter((x: { source: string }) => x.source === "/inbed");
   assert.equal(inbed.length, 1);
   const kop = Object.fromEntries(inbed[0].headers.map((x: { key: string; value: string }) => [x.key.toLowerCase(), x.value]));
-  assert.equal(kop["content-security-policy"], "frame-ancestors 'self' https://www.nederlanders.fr https://nederlanders.fr https://*.ning.com https://infofrankrijk.com https://*.infofrankrijk.com https://infopoche.fr");
+  assert.equal(kop["content-security-policy"], "frame-ancestors 'self' https://www.nederlanders.fr https://nederlanders.fr https://*.ning.com https://infofrankrijk.com https://*.infofrankrijk.com https://infopoche.fr https://www.infopoche.fr");
   assert.match(kop["x-robots-tag"], /noindex/);
+  assert.ok(!kop["content-security-policy"].includes("*.vercel.app"));
   assert.ok(!("x-frame-options" in kop));
   assert.ok(!h.some((x: { headers: { key: string }[] }) => x.headers.some((y) => y.key.toLowerCase() === "x-frame-options")), "nergens X-Frame-Options");
 });
