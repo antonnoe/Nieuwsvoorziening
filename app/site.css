@@ -144,8 +144,15 @@ a:focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; border-
 @keyframes uitleg-oplicht { from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--maroon) 20%, transparent); } to { box-shadow: 0 0 0 3px transparent; } }
 @media (prefers-reduced-motion: reduce) { .art .tekst .uitleg:target { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--maroon) 20%, transparent); } }
 .zijuitleg { border-left: 3px solid var(--maroon); }
+.zijuitleg .ustand { font-size: 14px; line-height: 1.5; color: var(--inkt); margin: 0 0 8px; }
+.uingehaald { font-size: 13.5px; line-height: 1.4; color: var(--grijs); font-weight: 600; margin: 0 0 6px; }
+/* rustige regel onder de lead: geen alarmkleur */
+.letop { font-size: 14px; line-height: 1.45; color: var(--grijs); margin: -4px 0 16px; }
+.letop a { color: var(--grijs); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 720px) {
   .zijuitleg { display: none; }
+  /* filterbalk scrolt zijwaarts: zachte vervaging aan de rechterrand laat dat zien (huisstijl.css ongewijzigd) */
+  .rubrieken { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
   .art .tekst .uitleg { padding: 16px 18px 14px; }
   .art .tekst .uitleg .ukop { font-size: 20px; }
   .art .tekst .uitleg a.knop { display: block; text-align: center; padding: 13px 18px; font-size: 16px; }

@@ -32,6 +32,8 @@ export interface UitlegItem {
   bestemming: string;
   /** Optioneel: korte Nederlandse zin over de stand van het dossier (alleen bij type dossier, hooguit 120 tekens). */
   stand?: string;
+  /** Optioneel (France Politique, 04-12-2026): ISO-datum (JJJJ-MM-DD) van de laatste stap in het dossier. Zonder of ongeldig veld: niets. */
+  laatsteStapDatum?: string;
 }
 export const STAND_MAX = 120;
 
@@ -68,7 +70,8 @@ export function valideerRegister(json: unknown): UitlegItem[] | null {
     if (gezien.has(i.id)) continue;
     gezien.add(i.id);
     const stand = i.type === "dossier" && typeof i.stand === "string" && i.stand.trim() && i.stand.trim().length <= STAND_MAX ? i.stand.trim() : undefined;
-    uit.push({ id: i.id, titel: i.titel.trim(), type: i.type, fr, nl, bestemming: i.bestemming, ...(stand ? { stand } : {}) });
+    const stap = i.type === "dossier" && typeof i.laatsteStapDatum === "string" && /^\d{4}-\d{2}-\d{2}/.test(i.laatsteStapDatum.trim()) && !Number.isNaN(Date.parse(i.laatsteStapDatum.trim())) ? i.laatsteStapDatum.trim() : undefined;
+    uit.push({ id: i.id, titel: i.titel.trim(), type: i.type, fr, nl, bestemming: i.bestemming, ...(stand ? { stand } : {}), ...(stap ? { laatsteStapDatum: stap } : {}) });
   }
   return uit;
 }
@@ -132,6 +135,8 @@ export interface BerichtVoorUitleg {
   kop: string;
   samenvatting: string;
   bronnen: { origineleKop?: string }[];
+  /** ISO-datum van plaatsing; nodig voor "sinds dit bericht is de stand veranderd". */
+  gepubliceerdOp?: string;
 }
 export interface Treffer { item: UitlegItem; term: string }
 
@@ -161,7 +166,19 @@ export function uitlegLink(bestemming: string, berichtId: string, basis = FP_BAS
   return `${basis}${FP_PAD}${pad === "/" ? "" : pad}?bericht=${encodeURIComponent(berichtId)}${anker !== undefined ? `#${anker}` : ""}`;
 }
 
-export interface UitlegWeergave { href: string; kop: string; sub: string; stand?: string }
+export interface UitlegWeergave { href: string; kop: string; sub: string; stand?: string; /** true als het dossier later een nieuwe stap kreeg dan de publicatiedatum van het bericht */ ingehaald?: boolean }
+export const INGEHAALD_UITLEG = "Sinds dit bericht is de stand veranderd.";
+export const INGEHAALD_LET_OP = "Let op: sinds dit bericht is de stand veranderd. Zie de uitleg onderaan.";
+
+/** Het dossier kreeg een stap na de publicatie van het bericht (vergelijking op kalenderdag, Europe/Amsterdam; dezelfde dag telt niet). Zonder datum of veld: false. */
+export function standIngehaald(item: UitlegItem, gepubliceerdOp: string | undefined): boolean {
+  if (item.type !== "dossier" || !item.laatsteStapDatum || !gepubliceerdOp) return false;
+  const stap = Date.parse(item.laatsteStapDatum.length === 10 ? `${item.laatsteStapDatum}T12:00:00Z` : item.laatsteStapDatum);
+  const pub = Date.parse(gepubliceerdOp);
+  if (Number.isNaN(stap) || Number.isNaN(pub)) return false;
+  const dag = (t: number) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Amsterdam" }).format(new Date(t));
+  return dag(stap) > dag(pub);
+}
 /** Teksten per soort bestemming; de titel komt uit het register, de rest is vast. */
 export function uitlegTekst(item: UitlegItem): { kop: string; sub: string; stand?: string } {
   if (item.type === "dossier") return { kop: "Hoe het parlement over dit wetsdossier beslist, en wie wat stemde", sub: `Waar het dossier "${item.titel}" nu staat, de stemming per fractie en wat de fracties er zelf over zeiden.`, ...(item.stand ? { stand: item.stand } : {}) };
@@ -181,7 +198,7 @@ export async function laadUitleg(b: BerichtVoorUitleg, opt: { haal?: typeof fetc
     if (!t) return null;
     const href = uitlegLink(t.item.bestemming, b.id);
     if (!href) return null;
-    return { href, ...uitlegTekst(t.item) };
+    return { href, ...uitlegTekst(t.item), ...(standIngehaald(t.item, b.gepubliceerdOp) ? { ingehaald: true } : {}) };
   } catch {
     return null;
   }

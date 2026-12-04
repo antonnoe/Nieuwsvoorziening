@@ -128,3 +128,24 @@ test("registerwijziging wordt binnen 10 minuten opgepikt: geen langere versheid,
   assert.equal(opties?.cache, "no-store");
   assert.equal((await laadUitleg(wonen, { nu: nu + 10 * 60 * 1000, haal: antwoord(REG), aan: true }))?.href.includes("/dossier/DLR5L17N54608"), true);
 });
+
+// ---- laatsteStapDatum: "sinds dit bericht is de stand veranderd" (04-12-2026) ----
+const metStap = (datum: unknown) => { const r = JSON.parse(JSON.stringify(REG)); r.items.find((i: { id: string }) => i.id === "DLR5L17N54608").laatsteStapDatum = datum; return r; };
+const PUB = "2026-11-24T08:00:00Z";
+test("laatsteStapDatum later dan plaatsing: ingehaald (woondossier, bericht 55fdeaca van 24 november)", async () => {
+  const u = await laadUitleg({ ...wonen, gepubliceerdOp: PUB }, { haal: antwoord(metStap("2026-12-04")), aan: true });
+  assert.equal(u?.ingehaald, true);
+});
+test("zonder veld, ongeldig veld, eerdere of dezelfde dag: niet ingehaald", async () => {
+  for (const d of [undefined, "ooit", "2026-11-20", "2026-11-24"]) {
+    wisRegisterGeheugen();
+    const u = await laadUitleg({ ...wonen, gepubliceerdOp: PUB }, { haal: antwoord(metStap(d)), aan: true });
+    assert.ok(u, "blok blijft");
+    assert.equal(u!.ingehaald, undefined);
+  }
+});
+test("zonder publicatiedatum of niet-dossier nooit ingehaald; niet-politiek geeft geen blok", async () => {
+  assert.equal((await laadUitleg(wonen, { haal: antwoord(metStap("2026-12-04")), aan: true }))?.ingehaald, undefined);
+  wisRegisterGeheugen();
+  assert.equal(await laadUitleg({ ...wonen, categorie: "economie en ondernemen", gepubliceerdOp: PUB }, { haal: antwoord(metStap("2026-12-04")), aan: true }), null);
+});

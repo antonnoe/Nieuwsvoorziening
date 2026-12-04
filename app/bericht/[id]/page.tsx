@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import PeilRegel from "../../_componenten/PeilRegel";
 import Kaart, { Beeld } from "../../_componenten/Kaart";
 import Kop from "../../_componenten/Kop";
-import { UitlegBlok, UitlegZij } from "../../_componenten/UitlegBlok";
+import { UitlegBlok, UitlegLetOp, UitlegZij } from "../../_componenten/UitlegBlok";
 import { laadUitleg } from "@/lib/uitleg";
 import { NIEUWSBRIEF_URL } from "@/lib/netwerkbalk";
 import { BASIS_URL, CATEGORIE_VOL, EIGEN_WOORDEN, HERFORMULERING, geplaatstTekst, totStandTekst, aantalBronnen, categorieSlug, datumLang, laadBericht, laadVerwant, leestijd, peilWeergave, veiligeUrl } from "@/lib/site";
@@ -32,7 +32,7 @@ export default async function BerichtPagina({ params }: { params: P }) {
   const b = await laadBericht(id);
   if (!b) notFound();
   const alinea = b.tekst.split(/\n{2,}|\n/).map((x) => x.trim()).filter(Boolean);
-  const uitleg = await laadUitleg({ id: b.id, categorie: b.categorie, kop: b.kop, samenvatting: b.samenvatting, bronnen: b.bronnen });
+  const uitleg = await laadUitleg({ id: b.id, categorie: b.categorie, kop: b.kop, samenvatting: b.samenvatting, bronnen: b.bronnen, gepubliceerdOp: b.gepubliceerdOp });
   const verwant = await laadVerwant({ id: b.id, categorie: b.categorie, peil: b.peil });
   const melding = `mailto:info@nederlanders.fr?subject=${encodeURIComponent(`Fout in bericht: ${b.kop}`)}`;
   const delen = `mailto:?subject=${encodeURIComponent(b.kop)}&body=${encodeURIComponent(`${BASIS_URL}/bericht/${b.id}`)}`;
@@ -48,6 +48,7 @@ export default async function BerichtPagina({ params }: { params: P }) {
               <time dateTime={b.gepubliceerdOp}>{datumLang(b.gepubliceerdOp)}</time> · {leestijd(b)} min leestijd · {aantalBronnen(b.bronnen.length)}
             </span>
             <p className="intro">{b.samenvatting}</p>
+            {uitleg && <UitlegLetOp u={uitleg} />}
             <Beeld b={b} klasse="groot" />
             <div className="tekst">
               {alinea.map((a, i) => <p key={i}>{a}</p>)}
