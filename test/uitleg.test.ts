@@ -75,7 +75,7 @@ test("registerstoring: geen blok, geen uitzondering (timeout, 500, kapot schema,
   for (const haal of fouten) { wisRegisterGeheugen(); assert.equal(await laadUitleg(wonen, { haal }), null); }
 });
 test("register werkt: blok met link voor het woonbericht", async () => {
-  const u = await laadUitleg(wonen, { haal: antwoord(REG) });
+  const u = await laadUitleg(wonen, { haal: antwoord(REG), aan: true });
   assert.equal(u?.href, `https://nieuws.infofrankrijk.com/politiek/dossier/DLR5L17N54608?bericht=${WONEN_ID}`);
   assert.match(u!.kop, /parlement/);
 });
@@ -85,4 +85,9 @@ test("laatste goede stand blijft bij uitval bruikbaar, tot 24 uur", async () => 
   const kapot = antwoord({}, 503);
   assert.ok(await laadRegister({ nu: nu + FP_VERS_MS + 1, haal: kapot }));
   assert.equal(await laadRegister({ nu: nu + FP_VERLOOP_MS + 1, haal: kapot }), null);
+});
+
+test("hoofdschakelaar: zonder aan geen blok, ook bij een treffer", async () => {
+  wisRegisterGeheugen();
+  assert.equal(await laadUitleg(wonen, { haal: antwoord(REG), aan: false }), null);
 });

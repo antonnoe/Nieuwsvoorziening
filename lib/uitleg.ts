@@ -16,6 +16,8 @@ export const FP_VERLOOP_MS = 24 * 60 * 60 * 1000;
 /** Na een mislukte poging een tijd niet opnieuw proberen, zodat een storing de pagina niet met 3 seconden per bezoek vertraagt. */
 export const FP_RUST_NA_FOUT_MS = 60 * 1000;
 export const SCHEMA_VERSIE = 1;
+/** Hoofdschakelaar (regie 04-12-2026): het blok staat uit tot France Politique onder /politiek live en gekeurd is (taak T6). Aanzetten met FP_UITLEG_AAN=1 of door deze standaard op true te zetten. */
+export const UITLEG_AAN = process.env.FP_UITLEG_AAN === "1";
 
 export type UitlegType = "dossier" | "instituut" | "begrip";
 const RANG: Record<UitlegType, number> = { dossier: 0, instituut: 1, begrip: 2 };
@@ -164,7 +166,8 @@ export const UITLEG_KNOP = "Lees de uitleg";
 export const UITLEG_VOET = "Door France Politique. Een staatsrechtelijke duiding, nooit een politieke mening.";
 
 /** Alles wat de pagina nodig heeft, of null (dan geen blok). Faalt nooit. */
-export async function laadUitleg(b: BerichtVoorUitleg, opt: { haal?: typeof fetch; nu?: number } = {}): Promise<UitlegWeergave | null> {
+export async function laadUitleg(b: BerichtVoorUitleg, opt: { haal?: typeof fetch; nu?: number; aan?: boolean } = {}): Promise<UitlegWeergave | null> {
+  if (!(opt.aan ?? UITLEG_AAN)) return null;
   try {
     if (b.categorie !== "politiek") return null;
     const items = await laadRegister(opt);
