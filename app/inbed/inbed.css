@@ -48,12 +48,19 @@ html:has(.zb)::-webkit-scrollbar, body:has(.zb)::-webkit-scrollbar { display: no
 .zb-chip { align-self: flex-start; margin-top: 2px; font-size: 11px; font-weight: 700; line-height: 1.3; color: var(--maroon); }
 .zb-meer { margin: 0; border-bottom: 1px solid var(--lijn); }
 .zb-meer a, .zb-peilalles a { display: flex; align-items: center; min-height: 44px; color: var(--maroon); font-weight: 700; font-size: 13px; }
-.zb-peil { margin: 10px 0 0; padding: 0; }
-.zb-peil h2 { margin: 0 0 4px; font-size: 14px; line-height: 1.25; color: var(--maroon); }
+.zb-schuif { max-height: 640px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--lijn) transparent; border-bottom: 1px solid var(--lijn); }
+.zb-schuif::-webkit-scrollbar { width: 4px; }
+.zb-schuif::-webkit-scrollbar-thumb { background: var(--lijn); }
+.zb-schuif .zb-lijst li:last-child { border-bottom: 0; }
+.zb-peil { margin: 12px 0 0; padding: 0; }
+.zb-peil h2 { margin: 0 0 8px; padding: 8px; font-size: 15px; line-height: 1.2; color: #fff; background: var(--maroon); }
 .zb-peil ol { list-style: none; margin: 0; padding: 0; }
-.zb-peil li { display: flex; flex-direction: column; gap: 1px; padding: 6px 0; border-bottom: 1px solid var(--lijn); font-size: 13px; line-height: 1.3; }
-.zb-datum { font-size: 11px; font-weight: 700; color: var(--grijs); }
-.zb-tool { font-size: 11px; line-height: 1.3; color: var(--grijs); }
-.zb-tool a { color: var(--maroon); font-weight: 700; }
+.zb-peil li { display: flex; flex-direction: column; gap: 3px; padding: 8px; margin-bottom: 8px; background: var(--wit); font-size: 13px; line-height: 1.3; }
+.zb-peil li b { font-size: 13px; line-height: 1.3; }
+.zb-datum { align-self: flex-start; font-size: 11px; font-weight: 700; line-height: 1.3; padding: 1px 6px; color: var(--maroon); border: 1px solid var(--maroon); background: var(--kaart); }
+.zb-datum.zb-discussie { color: #7a5c00; border-color: #7a5c00; }
+.zb-zin { font-size: 11px; line-height: 1.35; color: var(--grijs); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.zb-knop { display: flex; align-items: center; justify-content: center; min-height: 32px; margin-top: 4px; font-size: 12px; font-weight: 700; color: #fff; background: var(--maroon); border: 1px solid var(--maroon); text-align: center; }
+.zb-knop-licht { color: var(--maroon); background: var(--kaart); }
 .zb-peilalles { margin: 0; }
 .zb .ib-leeg { padding: 12px 0; font-size: 13px; }

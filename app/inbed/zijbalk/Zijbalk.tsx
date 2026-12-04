@@ -1,6 +1,7 @@
 import type { ZijbalkItem, ZijbalkPeilRegel } from "@/lib/inbed-zijbalk";
 import { MEER_NIEUWS_URL, ZIJBALK_LEEG } from "@/lib/inbed-zijbalk";
 import { PEIL_URL } from "@/lib/site";
+import Schuiflijst from "./Schuiflijst";
 
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", ...o });
 const kort = (iso: string) => (iso && !Number.isNaN(new Date(iso).getTime()) ? fmt({ day: "numeric", month: "short" }).format(new Date(iso)) : "");
@@ -19,6 +20,7 @@ export default function Zijbalk({ items, peil, bijgewerkt }: { items: ZijbalkIte
       ) : items.length === 0 ? (
         <p className="ib-leeg">{ZIJBALK_LEEG}</p>
       ) : (
+        <Schuiflijst>
         <ul className="zb-lijst">
           {items.map((i) => (
             <li key={i.id}>
@@ -36,21 +38,25 @@ export default function Zijbalk({ items, peil, bijgewerkt }: { items: ZijbalkIte
             </li>
           ))}
         </ul>
+        </Schuiflijst>
       )}
       <p className="zb-meer"><a href={MEER_NIEUWS_URL} target="_blank" rel="noopener">Lees meer nieuws →</a></p>
       {peil && peil.length > 0 && (
-        <section className="zb-peil" aria-label="Wat verandert er voor u">
-          <h2>Wat verandert er voor u</h2>
+        <section className="zb-peil" aria-label="Belangrijk voor u?">
+          <h2>Belangrijk voor u?</h2>
           <ol>
             {peil.map((r) => (
               <li key={r.id}>
-                <span className="zb-datum">{peilDatum(r)}</span>
+                <span className={r.inDiscussie ? "zb-datum zb-discussie" : "zb-datum"}>{peilDatum(r)}</span>
                 <b>{r.titel}</b>
-                {r.tool && <span className="zb-tool">Reken het uit met {r.tool.url ? <a href={r.tool.url} target="_blank" rel="noopener">{r.tool.naam}</a> : r.tool.naam}</span>}
+                {r.zin && <span className="zb-zin">{r.zin}</span>}
+                {r.tool && r.tool.url
+                  ? <a className="zb-knop" href={r.tool.url} target="_blank" rel="noopener" aria-label={`Reken het uit met ${r.tool.naam}`}>Reken het uit →</a>
+                  : <a className="zb-knop zb-knop-licht" href={PEIL_URL} target="_blank" rel="noopener">Lees in PEIL →</a>}
               </li>
             ))}
           </ol>
-          <p className="zb-peilalles"><a href={PEIL_URL} target="_blank" rel="noopener">Alles in PEIL →</a></p>
+          <p className="zb-peilalles"><a href={PEIL_URL} target="_blank" rel="noopener">Alle wijzigingen →</a></p>
         </section>
       )}
     </>

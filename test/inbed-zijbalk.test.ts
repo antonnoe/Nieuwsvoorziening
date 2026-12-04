@@ -71,7 +71,7 @@ test("PEIL-chip alleen bij een groene koppeling met lezerstitel; oranje of zonde
 
 const aank = (n: number): Aankondiging => ({ id: `a${n}`, naam: `Titel ${n}`, peilNaam: "x", datum: n === 2 ? null : `2027-0${n}-01`, omschrijving: `Zin ${n}.`, voorlopig: false, tools: n === 1 ? [{ naam: "Financieel Kompas", url: "https://www.infofrankrijk.com/kompas" }] : [], nieuws: [], inDiscussie: n === 2 });
 
-test("PEIL-blok: standaard 4 regels met datum of In discussie, tool en Alles in PEIL; bij storing (leeg of null) geen blok maar wel de rest", async () => {
+test("PEIL-blok Belangrijk voor u?: standaard 4 kaarten met datum of In discussie, korte zin, knop Reken het uit (tool) of Lees in PEIL, en Alle wijzigingen; bij storing (leeg of null) geen blok maar wel de rest", async () => {
   assert.equal(ZIJBALK_PEIL, 4);
   const regels = peilRegels([1, 2, 3, 4, 5, 6].map(aank));
   assert.equal(regels.length, 4);
@@ -80,14 +80,17 @@ test("PEIL-blok: standaard 4 regels met datum of In discussie, tool en Alles in 
   const items = (await laadZijbalkItems(o, "zijbalk", naam))!;
   const html = renderToStaticMarkup(React.createElement(Zijbalk, { items, peil: regels, bijgewerkt: "Bijgewerkt vandaag 14.46 uur" }));
   assert.match(html, /Nieuws over Frankrijk/);
-  assert.match(html, /Wat verandert er voor u/);
+  assert.match(html, /Belangrijk voor u\?/);
   assert.match(html, /In discussie/);
-  assert.match(html, /Reken het uit met <a href="https:\/\/www\.infofrankrijk\.com\/kompas"/);
-  assert.match(html, /Alles in PEIL/);
+  assert.match(html, /<a class="zb-knop" href="https:\/\/www\.infofrankrijk\.com\/kompas"[^>]*>Reken het uit →<\/a>/);
+  assert.match(html, /Lees in PEIL →/, "zonder tool een knop naar PEIL");
+  assert.match(html, /Zin 1\./, "de leesbare zin staat op de kaart");
+  assert.match(html, /Alle wijzigingen →/);
+  assert.match(html, /class="zb-schuif"/, "nieuws in een eigen schuifvak");
   assert.match(html, /Bijgewerkt vandaag 14\.46 uur/);
   for (const peil of [[], null]) {
     const h = renderToStaticMarkup(React.createElement(Zijbalk, { items, peil, bijgewerkt: null }));
-    assert.ok(!/Wat verandert er voor u|Alles in PEIL/.test(h));
+    assert.ok(!/Belangrijk voor u|Alle wijzigingen/.test(h));
     assert.match(h, /Kop 1/);
     assert.match(h, /Lees meer nieuws/);
   }
@@ -105,8 +108,7 @@ test("geen perslink in de HTML: alleen eigen sites en PEIL; lege staat en onderl
   for (const h of hrefs) for (const b of bronnen) assert.ok(!h.endsWith(b.domein) || ["infofrankrijk.com"].includes(b.domein), `bron ${b.domein}`);
   assert.ok(!/Le Monde|lemonde/i.test(html));
   assert.ok(html.includes(`href="${MEER_NIEUWS_URL}"`));
-  assert.ok(html.indexOf("Lees meer nieuws") < html.indexOf("Wat verandert er voor u"), "Lees meer staat vóór het PEIL-blok");
-  assert.ok(!html.includes("Zin 1."), "de lange zin staat er niet in");
+  assert.ok(html.indexOf("Lees meer nieuws") < html.indexOf("Belangrijk voor u"), "Lees meer staat vóór het PEIL-blok");
   const leeg = renderToStaticMarkup(React.createElement(Zijbalk, { items: [], peil: null, bijgewerkt: null }));
   assert.ok(leeg.includes(ZIJBALK_LEEG) && ZIJBALK_LEEG === "Er is nu geen nieuws.");
 });
@@ -145,4 +147,11 @@ test("geen scrollbalk: html en body overflow hidden op de zijbalk; Hoogte meet d
   const blok = doc.match(/<iframe id="nlfr-nieuws" src="https:\/\/nieuws\.infofrankrijk\.com\/inbed\/zijbalk"[^>]*>/)![0];
   assert.match(blok, /scrolling="no"/);
   assert.match(blok, /height="3100"/);
+});
+
+test("tool met eigen pagina op Infofrankrijk: link naar die pagina, niet naar het Vercel-adres uit PEIL", async () => {
+  const { toolPagina } = await import("../lib/peilvak");
+  assert.equal(toolPagina("https://energieportaal-pbuv.vercel.app/"), "https://infofrankrijk.com/energieportaal-bereken-de-energieprestatie-van-uw-franse-woning/");
+  assert.equal(toolPagina("https://gitekompas-fr.vercel.app/"), "https://gitekompas-fr.vercel.app/");
+  assert.equal(toolPagina("geen url"), "geen url");
 });

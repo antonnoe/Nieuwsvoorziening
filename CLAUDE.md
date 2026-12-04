@@ -235,6 +235,9 @@ De rubrieken "Laatste updates op Infofrankrijk" en "Nederlandse verenigingen" zi
 ## Korte koppen (04-12-2026)
 Besluit opdrachtgever: koppen kort zoals in een krant. Synthese-opdracht regel 5: hoogstens 55 tekens en 8 woorden, details in de samenvatting (was 90 tekens). Geen poortregel: een te lange kop blokkeert niet. De zijbalk (`.zb .ib-tekst b`) blijft 13px, regelhoogte 1,3, hooguit 4 regels; groter maken vergroot het probleem op 173 px.
 
+## Zijbalk: schuifvak en "Belangrijk voor u?" (04-12-2026)
+Besluit opdrachtgever: de rechterkolom van Nederlanders.fr (op elke pagina zichtbaar, schaars) krijgt het nieuws in een schuifvak (`Schuiflijst.tsx`: hoogte = 3 berichten plus de helft van het vierde, gemeten na het laden van de beelden; zonder script `max-height` 640px in inbed.css; dunne schuifbalk) en daaronder het PEIL-blok met de kop "Belangrijk voor u?": kaarten met datumlabel (In discussie in een eigen kleur), titel, de leesbare zin (hooguit 3 regels) en een knop "Reken het uit →" (tool met url) of "Lees in PEIL →"; onderaan "Alle wijzigingen →". Tool-links: `toolPagina` in `lib/peilvak.ts` stuurt een tool met een eigen pagina op Infofrankrijk daarheen (`TOOL_PAGINA`, nu EnergiePortaal; alleen gecontroleerde pagina's), geldt overal waar aankondigingen staan. Tests in `test/inbed-zijbalk.test.ts`.
+
 ## Harde grenzen
 nlfr-menu, france-newsdesk, verenigingen-kalender en Café Claude worden nooit gewijzigd, alleen gelezen. Geen sleutels kopiëren, geen waarden van omgevingsvariabelen in code. Migraties worden niet door de bouwer toegepast; dat doet de regisseur.
 

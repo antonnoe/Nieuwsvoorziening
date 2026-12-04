@@ -8,6 +8,14 @@ import { GEEN_ZIN, hashOmschrijving } from "./motor/lezerszin";
 
 const EXPORT = process.env.PEIL_URL || "https://communitiesabroad.com/manifest/peil-zoek.json";
 
+/** Tools met een eigen pagina op Infofrankrijk: lezers landen daar, niet op het kale Vercel-adres uit PEIL (besluit 04-12-2026). PEIL zelf blijft ongewijzigd. Alleen gecontroleerde pagina's (HTTP 200). */
+export const TOOL_PAGINA: Record<string, string> = {
+  "energieportaal-pbuv.vercel.app": "https://infofrankrijk.com/energieportaal-bereken-de-energieprestatie-van-uw-franse-woning/",
+};
+export function toolPagina(url: string): string {
+  try { return TOOL_PAGINA[new URL(url).hostname] || url; } catch { return url; }
+}
+
 export interface Aankondiging {
   id: string;
   /** Korte Nederlandse titel (uit lezerszin.ts); dit is de naam die lezers zien. */
@@ -65,7 +73,7 @@ export function kiesAankondigingen(parameters: Ruw[], vandaag: string, max = 4, 
       if (!titel) return [];
       const tekst = netjes(z.zin, 400).tekst;
       const datum = /^\d{4}-\d{2}-\d{2}$/.test(String(p.aangekondigd!.datum || "")) ? String(p.aangekondigd!.datum) : null;
-      const tools = (p.tools || []).filter((t) => t && t.naam).map((t) => ({ naam: String(t.naam), url: t.url ? veiligeUrl(t.url) : null }));
+      const tools = (p.tools || []).filter((t) => t && t.naam).map((t) => ({ naam: String(t.naam), url: t.url ? veiligeUrl(toolPagina(t.url)) : null }));
       const inDiscussie = datum === null && DISCUSSIE.test(om);
       return [{ id: String(p.id), naam: titel, peilNaam: String(p.naam), datum, omschrijving: tekst, voorlopig: voorlopig || inDiscussie, tools, nieuws: (nieuws.get(String(p.id)) || []).slice(0, 2), inDiscussie }];
     })

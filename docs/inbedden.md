@@ -25,7 +25,7 @@ Aandachtspunten
 
 ## Zijbalk (vervangt nlfr-menu /sidebar-nieuws)
 
-`https://nieuws.infofrankrijk.com/inbed/zijbalk` is ontworpen voor precies 173 px breed (160 tot 200 px werkt ook, geen horizontale scroll): kleine kop met "Bijgewerkt <tijd>" eronder, standaard de 10 nieuwste berichten (beeld 16:9 bovenaan, kop, datum · categorie, chip "PEIL: <titel>" of "€ raakt uw portemonnee"), direct daarna "Lees meer nieuws →", daaronder compact "Wat verandert er voor u" (standaard 4 aankondigingen met datum en titel, "Reken het uit met <tool>", "Alles in PEIL →").
+`https://nieuws.infofrankrijk.com/inbed/zijbalk` is ontworpen voor precies 173 px breed (160 tot 200 px werkt ook, geen horizontale scroll): kleine kop met "Bijgewerkt <tijd>" eronder, standaard de 10 nieuwste berichten (beeld 16:9 bovenaan, kop, datum · categorie, chip "PEIL: <titel>" of "€ raakt uw portemonnee"), de berichten in een eigen schuifvak (3 berichten plus de helft van het vierde zichtbaar, dunne schuifbalk), direct daarna "Lees meer nieuws →", daaronder het blok "Belangrijk voor u?" (kopbalk in maroon, standaard 4 kaarten met datumlabel of "In discussie", titel, korte zin, knop "Reken het uit →" naar de tool of "Lees in PEIL →", onderaan "Alle wijzigingen →").
 
 Instelbaar in de URL: `?aantal=` (berichten, 1 tot 20, standaard 10), `?peil=` (aankondigingen, 0 tot 8, standaard 4; 0 laat het blok weg), `?kanaal=infofrankrijk` (kanaal voor Infofrankrijk). Voorbeeld: `/inbed/zijbalk?aantal=6&peil=2`. Bij minder berichten past de starthoogte hieronder ook (een te ruime hoogte geeft alleen witruimte onderaan, geen scrollbalk).
 
