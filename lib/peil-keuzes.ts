@@ -23,7 +23,8 @@ export function keuzesVoor(a: { id: string; titel: string; tool: { naam: string;
   if (a.tool?.url && /^https:\/\//.test(a.tool.url)) uit.push({ soort: "tool", tekst: `Reken het uit in ${a.tool.naam}`, url: a.tool.url });
   const d = cafeDomein(a.id);
   if (d) uit.push({ soort: "cafe", tekst: vorm === "je" ? "Jouw scenario via Café Claude" : "Uw scenario via Café Claude", url: `${CAFE.basis}?domain=${encodeURIComponent(d)}` });
-  uit.push({ soort: "infofrankrijk", tekst: "Lees meer in Infofrankrijk", url: INFOFRANKRIJK_ZOEK + encodeURIComponent(a.titel) });
+  // "Lees meer in Infofrankrijk" is eruit (04-12-2026): de zoekpagina met de hele titel gaf "Geen resultaten gevonden"
+  // (oogt als een 404). Pas terug met een echte artikelkoppeling per parameter.
   uit.push({ soort: "peil", tekst: "Verificatie in PEIL", url: PEIL_URL });
   return uit;
 }

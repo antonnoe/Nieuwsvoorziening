@@ -84,7 +84,7 @@ test("PEIL-blok Belangrijk voor u?: standaard 4 tegels die openklappen, titel bo
   assert.match(html, /In discussie/);
   assert.match(html, /<details class="gx-tegel"><summary><b>Titel 1<\/b><span class="gx-status">/, "titel boven de status, tegel klapt open");
   assert.match(html, /<a class="gx-keuze gx-eerst" href="https:\/\/www\.infofrankrijk\.com\/kompas"[^>]*>Reken het uit in Financieel Kompas<\/a>/);
-  assert.match(html, /Lees meer in Infofrankrijk/);
+  assert.ok(!/Lees meer in Infofrankrijk/.test(html), "geen zoeklink die op een lege zoekpagina uitkomt");
   assert.match(html, /Verificatie in PEIL/);
   assert.ok(!/Café Claude/.test(html), "a1 is niet aan Café Claude gekoppeld, dus geen Café Claude");
   assert.match(html, /Zin 1\./, "de leesbare zin staat op de kaart");
@@ -167,12 +167,11 @@ test("Café Claude alleen bij een parameter die Café Claude kent, met het juist
   assert.equal(cafeDomein("p.fr.dpe.primaire_energiefactor_elektriciteit"), null, "energie zit niet in Café Claude");
   assert.equal(cafeDomein("p.nl.ib.grens_schijf_2"), null);
   const k = keuzesVoor({ id: "p.fr.ir.schijven", titel: "Belastingschijven 2027", tool: { naam: "Financieel Kompas", url: "https://infofrankrijk.com/financieel-kompas/" } });
-  assert.deepEqual(k.map((x) => x.soort), ["tool", "cafe", "infofrankrijk", "peil"]);
+  assert.deepEqual(k.map((x) => x.soort), ["tool", "cafe", "peil"]);
   assert.equal(k[1].url, "https://cafeclaude.fr/app?domain=geld");
   assert.equal(k[1].tekst, "Uw scenario via Café Claude");
-  assert.equal(k[2].url, "https://infofrankrijk.com/?s=Belastingschijven%202027");
   const zonder = keuzesVoor({ id: "p.fr.dpe.x", titel: "X", tool: null });
-  assert.deepEqual(zonder.map((x) => x.soort), ["infofrankrijk", "peil"]);
+  assert.deepEqual(zonder.map((x) => x.soort), ["peil"]);
   assert.equal(keuzesVoor({ id: "p.fr.ir.schijven", titel: "X", tool: null }, "je")[0].tekst, "Jouw scenario via Café Claude");
   assert.equal(peilVorm("je"), "je");
   assert.equal(peilVorm("x"), "u");
