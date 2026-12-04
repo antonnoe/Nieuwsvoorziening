@@ -1,5 +1,5 @@
 /* Inbedvenster: kale layout, alleen variabelen uit huisstijl.css. De netwerkbalk, kop en voet van de site zijn hier verborgen. */
-body:has(.ib) .net, body:has(.ib) footer, body:has(.ib) .sla-over { display: none; }
+body:has(.ib) .net, body:has(.ib) #canet-slot, body:has(.ib) footer, body:has(.ib) .sla-over { display: none; }
 body:has(.ib) { background: var(--kaart); }
 .ib { padding: 0 12px 16px; max-width: 1100px; margin: 0 auto; }
 .ib-kop { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--lijn); }
