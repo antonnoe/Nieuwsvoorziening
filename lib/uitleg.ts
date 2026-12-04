@@ -16,8 +16,8 @@ export const FP_VERLOOP_MS = 24 * 60 * 60 * 1000;
 /** Na een mislukte poging een tijd niet opnieuw proberen, zodat een storing de pagina niet met 3 seconden per bezoek vertraagt. */
 export const FP_RUST_NA_FOUT_MS = 60 * 1000;
 export const SCHEMA_VERSIE = 1;
-/** Hoofdschakelaar (regie 04-12-2026): het blok staat uit tot France Politique onder /politiek live en gekeurd is (taak T6). Aanzetten met FP_UITLEG_AAN=1 of door deze standaard op true te zetten. */
-export const UITLEG_AAN = process.env.FP_UITLEG_AAN === "1";
+/** Hoofdschakelaar (regie 04-12-2026): staat aan sinds /politiek live is (04-12-2026, T3); noodstop met FP_UITLEG_AAN=0. */
+export const UITLEG_AAN = process.env.FP_UITLEG_AAN !== "0";
 
 export type UitlegType = "dossier" | "instituut" | "begrip";
 const RANG: Record<UitlegType, number> = { dossier: 0, instituut: 1, begrip: 2 };
