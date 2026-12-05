@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./inbed.css";
 import Hoogte from "./Hoogte";
 import { leesOpslag } from "@/lib/motor/api";
-import { AANTAL, LEEG, NLFR_FOUT, TABS, TAB_NAAM, bijgewerktTekst, laadBerichtItems, laadBijgewerkt, laadOverheidItems, overheidDiensten, OVERHEID_MAX, laadNlfr, leesTab, type InbedItem } from "@/lib/inbed";
+import { AANTAL, LEEG, NLFR_FOUT, TABS, TAB_NAAM, bijgewerktTekst, laadBerichtItems, laadBijgewerkt, laadOverheidItems, overheidDiensten, OVERHEID_MAX, laadNlfr, leesTab, metUitlegRegel, type InbedItem } from "@/lib/inbed";
 import { BASIS_URL, CATEGORIE_VOL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -63,7 +63,7 @@ export default async function Inbed({ searchParams }: { searchParams: Promise<{ 
                   {i.datumTekst && <span className={i.datumVandaag ? "ib-datum vandaag" : "ib-datum"}>{i.datumTekst}</span>}
                   <b>{i.titel}</b>
                   {i.samenvatting && <span className="ib-sam">{i.samenvatting}</span>}
-                  {i.label && <span className="ib-meta">{i.label}</span>}
+                  {i.label && <span className="ib-meta">{metUitlegRegel(i.label, i.metUitleg)}</span>}
                 </span>
               </a>
             </li>

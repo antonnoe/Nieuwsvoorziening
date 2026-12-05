@@ -4,6 +4,7 @@ import type { Opslag, OpgeslagenBericht } from "@/lib/motor/opslag";
 import type { Aankondiging } from "@/lib/peilvak";
 import { groenePeil, leesKanalen, type Kanaal } from "@/lib/motor/types";
 import { BASIS_URL, PEIL_URL, veiligeUrl } from "@/lib/site";
+import { laadUitlegIds } from "@/lib/uitleg";
 import { keuzesVoor, type Keuze, type Vorm } from "@/lib/peil-keuzes";
 
 export const ZIJBALK_BERICHTEN = 10;
@@ -29,7 +30,7 @@ export const PORTEMONNEE_CHIP = "€ raakt uw portemonnee";
 export const zijbalkKanaal = (k?: string | null): Kanaal => (k === "infofrankrijk" ? "infofrankrijk" : "zijbalk");
 
 export interface ZijbalkChip { soort: "peil" | "portemonnee"; tekst: string; url: string | null }
-export interface ZijbalkItem { id: string; titel: string; url: string; datum: string; label: string; beeld: string | null; chips: ZijbalkChip[] }
+export interface ZijbalkItem { id: string; titel: string; url: string; datum: string; label: string; beeld: string | null; chips: ZijbalkChip[]; /** uitlegblok op de berichtpagina: "· met uitleg" in de grijze regel */ metUitleg?: boolean }
 export interface ZijbalkPeilRegel { id: string; titel: string; datum: string | null; inDiscussie: boolean; zin: string; tool: { naam: string; url: string | null } | null; keuzes: Keuze[] }
 
 /** Chips van één bericht: PEIL alleen bij een groene koppeling met een lezerstitel (nooit de PEIL-naam), anders eventueel "€ raakt uw portemonnee". */
@@ -55,9 +56,11 @@ export async function laadZijbalkItems(opslag: Opslag | null, kanaal: Kanaal, ca
   if (!opslag) return null;
   try {
     const [lijst, titels] = await Promise.all([opslag.berichten({ limiet: 80, kanaal }), opslag.lezerszinnen().catch(() => new Map<string, { titel?: string }>())]);
-    return filterZijbalk(lijst, kanaal, aantal).map((b) => ({
+    const getoond = filterZijbalk(lijst, kanaal, aantal);
+    const uitleg = await laadUitlegIds(getoond.map((b) => ({ id: b.id, categorie: b.categorie, kop: b.kop, samenvatting: b.samenvatting, bronnen: b.bronnen, gepubliceerdOp: b.gepubliceerdOp })));
+    return getoond.map((b) => ({
       id: b.id, titel: b.kop, url: `${BASIS_URL}/bericht/${b.id}`, datum: b.gepubliceerdOp, label: categorieNaam(b.categorie),
-      beeld: b.beeldUrl ? veiligeUrl(b.beeldUrl) : null, chips: chipsVan(b, titels),
+      beeld: b.beeldUrl ? veiligeUrl(b.beeldUrl) : null, chips: chipsVan(b, titels), ...(uitleg.has(b.id) ? { metUitleg: true } : {}),
     }));
   } catch {
     return null;

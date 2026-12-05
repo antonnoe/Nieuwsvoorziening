@@ -3,6 +3,7 @@ import Kaart from "./_componenten/Kaart";
 import Kop from "./_componenten/Kop";
 import PeilVak from "./_componenten/PeilVak";
 import { laadAankondigingen } from "@/lib/peilvak";
+import { FP_BASIS_URL, FP_PAD, TEASER_LINK, TEASER_POLITIEK, laadUitlegIds } from "@/lib/uitleg";
 import { CATEGORIEEN } from "@/lib/motor/types";
 import { CATEGORIE_KNOP, CATEGORIE_VOL, categorieSlug, datumMetDag, laadActieveCategorieen, laadStatus, laadVoorpagina, slugNaarCategorie } from "@/lib/site";
 
@@ -41,6 +42,8 @@ export default async function Voorpagina({ searchParams }: { searchParams: SP })
   const pagina = Math.max(1, Math.min(200, Number(sp.pagina) || 1));
   const toonPeilVak = pagina === 1 && !categorie;
   const [data, status, actief, aankondigingen] = await Promise.all([laadVoorpagina({ categorie, peil, pagina }), laadStatus(), laadActieveCategorieen(), toonPeilVak ? laadAankondigingen(4) : Promise.resolve({ lijst: [], totaal: 0 })]);
+  // Eén keer per paginaverzoek: welke kaarten krijgen op de berichtpagina echt een uitlegblok (zelfde logica als de berichtpagina)?
+  const metUitleg = await laadUitlegIds([...(data.uitgelicht ? [data.uitgelicht] : []), ...data.kaarten].map((b) => ({ id: b.id, categorie: b.categorie, kop: b.kop, samenvatting: b.samenvatting, bronnen: b.bronnen, gepubliceerdOp: b.gepubliceerdOp })));
   const filterActief = Boolean(categorie || peil);
   const leeg = !data.uitgelicht && data.kaarten.length === 0;
   const catSlug = categorie ? categorieSlug(categorie) : undefined;
@@ -71,7 +74,7 @@ export default async function Voorpagina({ searchParams }: { searchParams: SP })
           <a className="pil geld" href={peil ? "/" : href({ peil: true })} aria-pressed={peil}>€ Raakt uw portemonnee</a>
         </nav>
 
-        {categorie === "politiek" && <p className="achtergrond"><a href="https://nieuws.infofrankrijk.com/politiek">Achtergrond: hoe de Franse politiek werkt</a></p>}
+        {categorie === "politiek" && <aside className="teaser" aria-label="Over de uitleg bij politiek nieuws"><p>{TEASER_POLITIEK}</p><a href={`${FP_BASIS_URL}${FP_PAD}`}>{TEASER_LINK}</a></aside>}
 
         <PeilVak lijst={aankondigingen.lijst} totaal={aankondigingen.totaal} />
 
@@ -85,10 +88,10 @@ export default async function Voorpagina({ searchParams }: { searchParams: SP })
           </div>
         ) : (
           <>
-            {data.uitgelicht && <Kaart b={data.uitgelicht} groot />}
+            {data.uitgelicht && <Kaart b={data.uitgelicht} groot metUitleg={metUitleg.has(data.uitgelicht.id)} />}
             {data.kaarten.length > 0 && (
               <div className="raster">
-                {data.kaarten.map((b) => <Kaart key={b.id} b={b} />)}
+                {data.kaarten.map((b) => <Kaart key={b.id} b={b} metUitleg={metUitleg.has(b.id)} />)}
               </div>
             )}
             <div className="meer">

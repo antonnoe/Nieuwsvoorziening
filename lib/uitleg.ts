@@ -203,3 +203,27 @@ export async function laadUitleg(b: BerichtVoorUitleg, opt: { haal?: typeof fetc
     return null;
   }
 }
+
+/** Welke berichten krijgen een uitlegblok? EXACT dezelfde logica als `laadUitleg` (aan-schakelaar, categorie politiek, `kiesUitleg`, geldige link),
+ *  maar het register wordt één keer per aanroep geladen, niet per bericht. Voor het label "Met uitleg" op kaarten en in /inbed.
+ *  Zonder politieke berichten wordt het register niet eens opgehaald. Zonder register of bij storing: lege set. Faalt nooit. */
+export async function laadUitlegIds(berichten: BerichtVoorUitleg[], opt: { haal?: typeof fetch; nu?: number; aan?: boolean } = {}): Promise<Set<string>> {
+  const uit = new Set<string>();
+  try {
+    if (!(opt.aan ?? UITLEG_AAN)) return uit;
+    const politiek = berichten.filter((b) => b.categorie === "politiek");
+    if (politiek.length === 0) return uit;
+    const items = await laadRegister(opt);
+    if (!items) return uit;
+    for (const b of politiek) {
+      const t = kiesUitleg(b, items);
+      if (t && uitlegLink(t.item.bestemming, b.id)) uit.add(b.id);
+    }
+  } catch { /* geen label */ }
+  return uit;
+}
+/** Tekst en link van het label "Met uitleg"; de link gaat naar het uitlegblok op de berichtpagina. */
+export const MET_UITLEG = "Met uitleg";
+export const metUitlegHref = (id: string) => `/bericht/${id}#uitleg`;
+export const TEASER_POLITIEK = "Bij berichten met het label Met uitleg vindt u de staatsrechtelijke achtergrond: wie beslist, hoe er per fractie is gestemd en waar een wet nu staat.";
+export const TEASER_LINK = "Alle wetsdossiers";

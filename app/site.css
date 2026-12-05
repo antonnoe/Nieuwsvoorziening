@@ -158,9 +158,15 @@ a:focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; border-
   .art .tekst .uitleg a.knop { display: block; text-align: center; padding: 13px 18px; font-size: 16px; }
 }
 
-/* categoriepagina politiek: één rustige regel onder de filters (05-12-2026) */
-.achtergrond { margin: 2px 0 18px; font-size: 14.5px; line-height: 1.4; color: var(--grijs); }
-.achtergrond a { color: var(--maroon); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+/* categoriepagina politiek: rustig blokje boven de berichten (05-12-2026, vervangt de regel "Achtergrond") */
+.teaser { border-left: 3px solid var(--maroon); background: var(--kaart); border-radius: 0 14px 14px 0; padding: 14px 18px; margin: 2px 0 20px; }
+.teaser p { margin: 0 0 6px; font-size: 15px; line-height: 1.5; color: var(--inkt); }
+.teaser a { color: var(--maroon); font-weight: 700; font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; }
+/* label "Met uitleg" naast "N bronnen" in de voet van de kaart; boven de uitgerekte kaartlink */
+.voetlinks { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.voetlinks .metuitleg { position: relative; z-index: 1; text-decoration: none; }
+.voetlinks .metuitleg::before { content: "·"; color: var(--grijs); font-weight: 400; margin-right: 8px; }
+.voetlinks .metuitleg:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* mobiel: de kolom `1fr` heeft min-content als ondergrens; het onderschrift (nowrap) duwde het artikel 3 px breder dan het scherm (05-12-2026) */
 .art > * { min-width: 0; }

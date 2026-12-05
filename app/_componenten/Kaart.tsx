@@ -1,5 +1,6 @@
 import type { OpgeslagenBericht } from "@/lib/motor/opslag";
 import { CATEGORIE_VOL, aantalBronnen, datumKort, leestijd, onderschrift, peilWeergave, veiligeUrl } from "@/lib/site";
+import { MET_UITLEG, metUitlegHref } from "@/lib/uitleg";
 import PeilRegel from "./PeilRegel";
 
 export function Beeld({ b, klasse = "" }: { b: OpgeslagenBericht; klasse?: string }) {
@@ -24,11 +25,14 @@ export function Beeld({ b, klasse = "" }: { b: OpgeslagenBericht; klasse?: strin
 }
 
 /** Kaart op de voorpagina (`groot` = hoofdbericht) of, compact, onder "Verder lezen". */
-export default function Kaart({ b, groot = false, compact = false }: { b: OpgeslagenBericht; groot?: boolean; compact?: boolean }) {
+export default function Kaart({ b, groot = false, compact = false, metUitleg = false }: { b: OpgeslagenBericht; groot?: boolean; compact?: boolean; metUitleg?: boolean }) {
   const Kop = groot ? "h2" : "h3";
   const voet = (
     <div className="voet">
-      <span className="bron">{aantalBronnen(b.bronnen.length)}</span>
+      <span className="voetlinks">
+        <span className="bron">{aantalBronnen(b.bronnen.length)}</span>
+        {metUitleg && <a className="bron metuitleg" href={metUitlegHref(b.id)}>{MET_UITLEG}</a>}
+      </span>
       <span className="ok">{groot ? `Gecontroleerd ${datumKort(b.gepubliceerdOp)}` : "Gecontroleerd"}</span>
     </div>
   );

@@ -9,6 +9,7 @@ import { herstelKop } from "@/lib/motor/kopcorrectie";
 import { afzenderNaam } from "@/lib/afzenders";
 import { activiteitVoorbij, activiteitsDatum, datumActiviteit, datumTegel } from "@/lib/inbed-datum";
 import { THEMA_CATEGORIE, kiesBeelden } from "@/lib/inbed-beeld";
+import { laadUitlegIds, type BerichtVoorUitleg } from "@/lib/uitleg";
 
 export const TABS = ["nieuws", "overheid", "nlfr"] as const;
 export type Tab = (typeof TABS)[number];
@@ -40,7 +41,14 @@ export interface InbedItem {
   categorie?: string; nederlanders?: boolean;
   /** Korte naam van de afzender (alleen overheid), voor de rubricering per dienst. */
   afzender?: string;
+  /** Het bericht krijgt op de berichtpagina een uitlegblok (France Politique): "· met uitleg" in de onderregel. */
+  metUitleg?: boolean;
 }
+
+/** Zelfde voorwaarde als de berichtpagina (`laadUitleg`), met één registeraanvraag voor de hele lijst. */
+export const uitlegVoor = (lijst: OpgeslagenBericht[]) => laadUitlegIds(lijst.map((b): BerichtVoorUitleg => ({ id: b.id, categorie: b.categorie, kop: b.kop, samenvatting: b.samenvatting, bronnen: b.bronnen, gepubliceerdOp: b.gepubliceerdOp })));
+/** Onderregel met, als het bericht uitleg heeft, "· met uitleg" erachter. */
+export const metUitlegRegel = (label: string, metUitleg?: boolean) => (metUitleg ? [label, "met uitleg"].filter(Boolean).join(" · ") : label);
 
 export const onderregel = (afzender: string | null | undefined, thema: string | null | undefined) => [afzenderNaam(afzender), thema].filter(Boolean).join(" · ");
 
@@ -61,19 +69,22 @@ export function filterBerichten(lijst: OpgeslagenBericht[], soort: "pers" | "ove
     .slice(0, AANTAL);
 }
 
-const uitBericht = (b: OpgeslagenBericht, categorieNaam: (c: string) => string): InbedItem => ({
+const uitBericht = (b: OpgeslagenBericht, categorieNaam: (c: string) => string, uitleg?: Set<string>): InbedItem => ({
   sleutel: b.id, titel: b.kop, samenvatting: b.samenvatting, url: `${BASIS_URL}/bericht/${b.id}`, datum: b.gepubliceerdOp,
   // Pers: alleen het thema (nooit een krantennaam); overheid: de afzender (de overheidsinstelling) en het thema.
   label: onderregel(soortVan(b) === "overheid" ? b.bronnen[0]?.naam : "", categorieNaam(b.categorie)),
   beeld: b.beeldUrl ? veiligeUrl(b.beeldUrl) : null, categorie: b.categorie,
   afzender: soortVan(b) === "overheid" ? afzenderNaam(b.bronnen[0]?.naam) || undefined : undefined,
+  ...(uitleg?.has(b.id) ? { metUitleg: true } : {}),
 });
 
 export async function laadBerichtItems(opslag: Opslag | null, soort: "pers" | "overheid", categorieNaam: (c: string) => string, nu = Date.now()): Promise<InbedItem[] | null> {
   if (!opslag) return null;
   try {
     const lijst = await opslag.berichten({ limiet: RUIM, kanaal: "actueel" });
-    return werkAf(filterBerichten(lijst, soort).map((b) => uitBericht(b, categorieNaam)), nu);
+    const getoond = filterBerichten(lijst, soort);
+    const uitleg = await uitlegVoor(getoond);
+    return werkAf(getoond.map((b) => uitBericht(b, categorieNaam, uitleg)), nu);
   } catch {
     return null;
   }
@@ -97,7 +108,8 @@ export async function laadOverheidItems(opslag: Opslag | null, categorieNaam: (c
   } catch { /* alleen de berichten */ }
   if (berichten === null && korten === null) return null;
   const bronUrls = new Set((berichten || []).flatMap((b) => b.bronnen.map((x) => x.url)));
-  const uitBerichten: InbedItem[] = (berichten || []).map((b) => uitBericht(b, categorieNaam));
+  const uitleg = await uitlegVoor(berichten || []);
+  const uitBerichten: InbedItem[] = (berichten || []).map((b) => uitBericht(b, categorieNaam, uitleg));
   const uitKorten: InbedItem[] = [];
   for (const k of korten || []) {
     const url = veiligeUrl(k.itemUrl);

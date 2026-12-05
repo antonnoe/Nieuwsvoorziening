@@ -1,0 +1,42 @@
+// Label "Met uitleg" (05-12-2026): kaarten, /inbed en zijbalk gebruiken dezelfde voorwaarde als het uitlegblok op de berichtpagina.
+import test, { beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { laadUitleg, laadUitlegIds, metUitlegHref, wisRegisterGeheugen, type BerichtVoorUitleg } from "../lib/uitleg";
+import { metUitlegRegel } from "../lib/inbed";
+
+const REG = JSON.parse(readFileSync(new URL("./fixtures/fp-context-2026-12-04.json", import.meta.url), "utf8"));
+const B = JSON.parse(readFileSync(new URL("./fixtures/echte-berichten-politiek-2026-12.json", import.meta.url), "utf8")) as Record<string, BerichtVoorUitleg>;
+const WONEN = "55fdeaca-d7e7-4973-bb23-e4086fbbd107", KERN = "fc58e379-be9d-4ffa-a187-54a20395df5d";
+const wonen = B[WONEN], kern = B[KERN];
+beforeEach(() => wisRegisterGeheugen());
+const teller = () => { let n = 0; const haal = (async () => { n++; return new Response(JSON.stringify(REG), { status: 200 }); }) as unknown as typeof fetch; return { haal, aantal: () => n }; };
+
+test("55fdeaca krijgt het label, fc58e379 en een niet-politiek bericht niet; het register wordt één keer geladen", async () => {
+  const t = teller();
+  const niet = { ...wonen, id: "niet-politiek", categorie: "economie en ondernemen" };
+  const ids = await laadUitlegIds([wonen, kern, niet], { haal: t.haal });
+  assert.ok(ids.has(WONEN));
+  assert.ok(!ids.has("niet-politiek"));
+  assert.equal(t.aantal(), 1);
+});
+test("het label volgt exact laadUitleg: per bericht hetzelfde antwoord", async () => {
+  const t = teller();
+  const ids = await laadUitlegIds(Object.values(B), { haal: t.haal });
+  for (const b of Object.values(B)) assert.equal(ids.has(b.id), (await laadUitleg(b, { haal: t.haal })) !== null, b.id);
+});
+test("zonder politieke berichten geen registeraanvraag; bij een storing of uitgeschakeld geen label", async () => {
+  const t = teller();
+  assert.equal((await laadUitlegIds([{ ...wonen, categorie: "algemeen" }], { haal: t.haal })).size, 0);
+  assert.equal(t.aantal(), 0);
+  const kapot = (async () => { throw new Error("uit"); }) as unknown as typeof fetch;
+  assert.equal((await laadUitlegIds([wonen], { haal: kapot })).size, 0);
+  wisRegisterGeheugen();
+  assert.equal((await laadUitlegIds([wonen], { haal: t.haal, aan: false })).size, 0);
+});
+test("link en onderregel", () => {
+  assert.equal(metUitlegHref(WONEN), `/bericht/${WONEN}#uitleg`);
+  assert.equal(metUitlegRegel("Politiek", true), "Politiek · met uitleg");
+  assert.equal(metUitlegRegel("Politiek", false), "Politiek");
+  assert.equal(metUitlegRegel("Afzender · Politiek", true), "Afzender · Politiek · met uitleg");
+});

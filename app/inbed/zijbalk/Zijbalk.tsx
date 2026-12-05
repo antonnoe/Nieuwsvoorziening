@@ -30,7 +30,7 @@ export default function Zijbalk({ items, peil, bijgewerkt }: { items: ZijbalkIte
                 </span>
                 <span className="ib-tekst">
                   <b>{i.titel}</b>
-                  <span className="ib-meta">{[kort(i.datum), i.label].filter(Boolean).join(" · ")}</span>
+                  <span className="ib-meta">{[kort(i.datum), i.label, i.metUitleg ? "met uitleg" : ""].filter(Boolean).join(" · ")}</span>
                   {i.chips.map((c) => <span key={c.soort} className={`zb-chip zb-${c.soort}`}>{c.tekst}</span>)}
                 </span>
               </a>
