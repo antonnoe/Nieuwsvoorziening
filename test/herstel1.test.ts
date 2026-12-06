@@ -41,7 +41,7 @@ test("synthese: schrijfopdracht, taalregels, relevantie en portemonnee", () => {
   assert.match(SYSTEEM_SYNTHESE, /Tijdloze uitleg zonder nieuwsfeit[^.]*publiceren=false/);
   assert.match(SYSTEEM_SYNTHESE, /regio Parijs/);
   assert.match(SYSTEEM_SYNTHESE, /"portemonnee":false/);
-  assert.equal(laadConfig().minRelevantie, 60);
+  assert.equal(laadConfig().minRelevantie, 50);
   const j = (o: object) => JSON.stringify({ publiceren: true, kop: "Kop", samenvatting: "S", tekst: "T", categorie: "algemeen", relevantie: 70, ...o });
   assert.equal(leesSynthese(j({ portemonnee: true }))!.portemonnee, true);
   assert.equal(leesSynthese(j({}))!.portemonnee, false);

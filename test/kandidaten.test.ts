@@ -43,7 +43,7 @@ test("configuratie: plafond per run is 10, de dagbovengrens en de drempels zijn 
   assert.equal(c.maxSynthesesPerRun, 10);
   assert.equal(c.maxBerichtenPerDag, 20);
   assert.equal(c.publiceerDrempel, 55);
-  assert.equal(c.minRelevantie, 60);
+  assert.equal(c.minRelevantie, 50);
 });
 
 // ---- Tijdbudget in de motor ----------------------------------------------------------

@@ -89,3 +89,7 @@ Wat is gewijzigd:
 5. **Overheidsstroom**: Rijksoverheid NL is een nieuwe actieve bron. Nederlands binnenlands bestuur wordt vóór de synthese tegengehouden (R17, `lib/motor/overheidpoort.js` in nlfr-menu overgenomen als `lib/motor/overheidpoort.ts`); `aantallen.overheidR17` en `overheidCaribisch` tellen dat per run. Dit voegt aanbod toe zonder extra modelkosten voor wat toch wegvalt.
 
 Te meten na een week: gepubliceerd per dag (doel 10 tot 20), `kandidatenTijdOvergeslagen` (moet 0 zijn), aandeel concepten per verwachtingsklasse. Pas bij een duidelijke uitkomst de beslisregels hierboven (drempels) heroverwegen.
+
+## Besluit 06-12-2026
+
+`minRelevantie` van 60 naar 50 (besluit Anton). Reden: sinds herstelronde 1 publiceerde de motor zelf 0 tot 1 bericht per dag (nv_oogst_runs); bijna alles werd concept en ging alleen live via Plaatsen in /redactie. `publiceerDrempel` (55) en de poort blijven ongewijzigd.
