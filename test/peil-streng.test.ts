@@ -12,7 +12,7 @@ import { publiekBericht, wisOpslagCache } from "../lib/motor/api";
 import { GET as redGET, POST as redPOST } from "../app/api/redactie/route";
 import { leesOpdracht, peilVorm, wisRem } from "../lib/redactie";
 import type { ModelClient } from "../lib/motor/ai";
-import { klein } from "./helpers";
+import { klein, isPeilVoorselectie } from "./helpers";
 
 type Antwoord = Record<string, unknown> | "kapot";
 /** Nepmodel: antwoordt per modelnaam (haiku = goedkoop, sonnet = synthese) en telt de aanroepen. */
@@ -22,6 +22,7 @@ function nep(goedkoop: Antwoord | Antwoord[], synth: Antwoord | Antwoord[]): Mod
   return {
     n,
     async tekst(a) {
+      if (isPeilVoorselectie(a)) return "{}"; // geen bruikbare voorselectie: terugval op de woordvergelijking
       const g = a.model.includes("haiku");
       const x = kies(g ? goedkoop : synth, g ? n.goedkoop++ : n.synth++);
       if (x === "kapot") throw new Error("modelfout");
@@ -89,7 +90,7 @@ test("groen: beide controles ja, letterlijk citaat, gelijke waarde en datum, toe
   assert.equal(r.signalen[0].huidigeWaarde, "9,2 procent");
   assert.equal(r.signalen[0].bronUrl, "https://bron.test/1");
   assert.equal(r.signalen[0].twijfel, null);
-  assert.equal(r.aanroepen, 2);
+  assert.equal(r.aanroepen, 3); // voorselectie + twee controles
 });
 
 test("oranje: niet definitief, of citaat niet letterlijk, of verschillende waarden; nooit een koppeling voor lezers", async () => {

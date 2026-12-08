@@ -350,6 +350,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
         let koppeling = { raakt: [], mogelijkGewijzigd: [] } as Bericht["peil"];
         let peilSignalen: PeilSignaalNieuw[] = [];
         let peilLog: PeilOordeelLog[] = [];
+        let peilVoorsel: { voorselectie: string; voorselectieFout?: string; kandidaten?: string[] } = { voorselectie: "-" };
         if (status === "gepubliceerd" && peil.length) {
           const p = await peilKoppeling({ kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst }, c.items.map((i) => `${i.titel} ${i.samenvatting}`).join("\n"), peil, o.client, cfg.peilKandidatenPerBericht, {
             publicatie: new Date(nu).toISOString(), bronUrl: bronnen[0]?.url ?? null, ontbreekt: s.portemonnee === true,
@@ -358,6 +359,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
           peilSignalen = p.signalen;
           peilAanroepen += p.aanroepen;
           peilLog = p.oordelen;
+          peilVoorsel = { voorselectie: p.voorselectie, kandidaten: p.kandidaten.map((k) => k.id), ...(p.voorselectieFout ? { voorselectieFout: p.voorselectieFout } : {}) };
           if (p.fout) noteer({ stap: "peil_oordeel", ok: false, fout: p.fout });
         }
         const beeld = status === "gepubliceerd" ? await beeldResultaat({ kop: s.kop, samenvatting: s.samenvatting, categorie: s.categorie, zoektermen: s.beeldZoektermen, zoekterm: s.beeldZoekterm, client: o.client, vermijd, recent }, generator) : null;
@@ -372,7 +374,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
         bericht.id = id;
         berichten.push(bericht);
         await o.opslag.markeerVerwerkt(c.items.map((i) => i.url), id, status);
-        if (peilLog.length) noteer({ stap: "peil_oordeel", ok: true, detail: { bericht: id.slice(0, 8), kandidaten: peilLog.filter((l) => l.p !== "ontbreekt").map((l) => l.p), oordelen: peilLog } });
+        if (peilLog.length || peilVoorsel.voorselectie !== "-") noteer({ stap: "peil_oordeel", ok: true, detail: { bericht: id.slice(0, 8), kop: bericht.kop.slice(0, 70), ...peilVoorsel, kandidaten: peilVoorsel.kandidaten ?? peilLog.filter((l) => l.p !== "ontbreekt").map((l) => l.p), oordelen: peilLog } });
         const signalen: PeilSignaalIn[] = peilSignalen.map((x) => ({ ...x, berichtId: id }));
         if (signalen.length) signalenAantal += await o.opslag.slaPeilSignalenOp(signalen).catch((e) => (noteer({ stap: "peil_signaal", ok: false, fout: fout(e) }), 0));
         if (status === "gepubliceerd") gepubliceerd += 1;
@@ -543,7 +545,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
         const t = await peilKoppeling({ kop: b.kop, samenvatting: b.samenvatting, tekst: b.tekst }, b.bronnen.map((x) => `${x.origineleKop} ${samenv.get(x.url) || ""}`.trim()).join("\n"), parameters, o.client, cfg.peilKandidatenPerBericht, {
           publicatie: b.gepubliceerdOp, bronUrl: b.bronnen[0]?.url ?? null, ontbreekt: false,
         });
-        perBericht.push({ bericht: b.id.slice(0, 8), kandidaten: t.kandidaten.map((k) => k.id), oordelen: t.oordelen, ...(t.fout ? { uitgesteld: true } : {}) });
+        perBericht.push({ bericht: b.id.slice(0, 8), voorselectie: t.voorselectie, ...(t.voorselectieFout ? { voorselectieFout: t.voorselectieFout } : {}), kandidaten: t.kandidaten.map((k) => k.id), oordelen: t.oordelen, ...(t.fout ? { uitgesteld: true } : {}) });
         if (t.fout) { uitgesteld += 1; noteer({ stap: "peil_hertoets_fout", ok: false, fout: t.fout }); continue; }
         await o.opslag.zetPeilKoppeling(b.id, t.koppeling);
         await o.opslag.sluitOudePeilSignalen(b.id);

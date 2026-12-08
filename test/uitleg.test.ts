@@ -30,8 +30,11 @@ test("kernreactoren (fc58e379) matcht niet op een dossier", () => {
   const t = kiesUitleg(kern, items());
   assert.ok(!t || t.item.type !== "dossier");
 });
-test("geen blok bij niet-politiek, ook al staat er een herkenningsterm in", () => {
-  assert.equal(kiesUitleg({ ...wonen, categorie: "economie en ondernemen" }, items()), null);
+test("buiten politiek (08-12-2026): wel een dossier of begrip, nooit een instituut", () => {
+  assert.equal(kiesUitleg({ ...wonen, categorie: "economie en ondernemen" }, items())?.item.type, "dossier");
+  const inst = { id: "x9", categorie: "economie en ondernemen", kop: "De Senaat en de président de la République overleggen", samenvatting: "Assemblée nationale", bronnen: [] };
+  assert.equal(kiesUitleg(inst, items()), null);
+  assert.equal(kiesUitleg({ ...inst, categorie: "politiek" }, items())?.item.type, "instituut", "binnen politiek blijft alles zoals voorheen");
 });
 test("rangorde dossier, begrip, instelling: overleg 'in de Senaat' (aa465b99) krijgt het begrip verkiezingen, niet de Senaat", () => {
   assert.ok(senaat, "fixture aa465b99 ontbreekt");
@@ -144,8 +147,8 @@ test("zonder veld, ongeldig veld, eerdere of dezelfde dag: niet ingehaald", asyn
     assert.equal(u!.ingehaald, undefined);
   }
 });
-test("zonder publicatiedatum of niet-dossier nooit ingehaald; niet-politiek geeft geen blok", async () => {
+test("zonder publicatiedatum nooit ingehaald; niet-politiek zonder dossier of begrip geeft geen blok", async () => {
   assert.equal((await laadUitleg(wonen, { haal: antwoord(metStap("2026-12-04")), aan: true }))?.ingehaald, undefined);
   wisRegisterGeheugen();
-  assert.equal(await laadUitleg({ ...wonen, categorie: "economie en ondernemen", gepubliceerdOp: PUB }, { haal: antwoord(metStap("2026-12-04")), aan: true }), null);
+  assert.equal(await laadUitleg({ id: "x9", categorie: "economie en ondernemen", kop: "Overleg in de Senaat", samenvatting: "", bronnen: [], gepubliceerdOp: PUB }, { haal: antwoord(metStap("2026-12-04")), aan: true }), null);
 });

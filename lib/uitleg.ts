@@ -140,10 +140,14 @@ export interface BerichtVoorUitleg {
 }
 export interface Treffer { item: UitlegItem; term: string }
 
-/** De beste treffer, of null. Alleen categorie politiek. Dossier gaat voor begrip, begrip voor instituut; daarbinnen de langste term,
- *  dan de volgorde van het register. Gezocht wordt in kop, samenvatting en de (Franse) bronkoppen, niet in de lopende tekst. */
+/** De beste treffer, of null. Dossier gaat voor begrip, begrip voor instituut; daarbinnen de langste term,
+ *  dan de volgorde van het register. Gezocht wordt in kop, samenvatting en de (Franse) bronkoppen, niet in de lopende tekst.
+ *  Categorie politiek: alle soorten. Andere categorieën (besluit 08-12-2026): alleen dossier of begrip, nooit een instituut
+ *  (een Senaat of president wordt buiten de politiek vaak alleen als plaats van handeling genoemd). */
 export function kiesUitleg(b: BerichtVoorUitleg, items: UitlegItem[] | null | undefined): Treffer | null {
-  if (b.categorie !== "politiek" || !items || items.length === 0) return null;
+  if (!items || items.length === 0) return null;
+  if (b.categorie !== "politiek") items = items.filter((i) => i.type !== "instituut");
+  if (items.length === 0) return null;
   const hooi = normaliseer([b.kop, b.samenvatting, ...b.bronnen.map((x) => x.origineleKop || "")].join(" \n "));
   let beste: { t: Treffer; rang: number; lengte: number; volgorde: number } | null = null;
   items.forEach((item, volgorde) => {
@@ -192,7 +196,6 @@ export const UITLEG_VOET = "Door France Politique. Een staatsrechtelijke duiding
 export async function laadUitleg(b: BerichtVoorUitleg, opt: { haal?: typeof fetch; nu?: number; aan?: boolean } = {}): Promise<UitlegWeergave | null> {
   if (!(opt.aan ?? UITLEG_AAN)) return null;
   try {
-    if (b.categorie !== "politiek") return null;
     const items = await laadRegister(opt);
     const t = kiesUitleg(b, items);
     if (!t) return null;
@@ -204,18 +207,17 @@ export async function laadUitleg(b: BerichtVoorUitleg, opt: { haal?: typeof fetc
   }
 }
 
-/** Welke berichten krijgen een uitlegblok? EXACT dezelfde logica als `laadUitleg` (aan-schakelaar, categorie politiek, `kiesUitleg`, geldige link),
+/** Welke berichten krijgen een uitlegblok? EXACT dezelfde logica als `laadUitleg` (aan-schakelaar, `kiesUitleg`, geldige link),
  *  maar het register wordt één keer per aanroep geladen, niet per bericht. Voor het label "Met uitleg" op kaarten en in /inbed.
- *  Zonder politieke berichten wordt het register niet eens opgehaald. Zonder register of bij storing: lege set. Faalt nooit. */
+ *  Zonder berichten wordt het register niet eens opgehaald. Zonder register of bij storing: lege set. Faalt nooit. */
 export async function laadUitlegIds(berichten: BerichtVoorUitleg[], opt: { haal?: typeof fetch; nu?: number; aan?: boolean } = {}): Promise<Set<string>> {
   const uit = new Set<string>();
   try {
     if (!(opt.aan ?? UITLEG_AAN)) return uit;
-    const politiek = berichten.filter((b) => b.categorie === "politiek");
-    if (politiek.length === 0) return uit;
+    if (berichten.length === 0) return uit;
     const items = await laadRegister(opt);
     if (!items) return uit;
-    for (const b of politiek) {
+    for (const b of berichten) {
       const t = kiesUitleg(b, items);
       if (t && uitlegLink(t.item.bestemming, b.id)) uit.add(b.id);
     }

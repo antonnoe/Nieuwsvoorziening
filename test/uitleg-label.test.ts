@@ -12,12 +12,14 @@ const wonen = B[WONEN], kern = B[KERN];
 beforeEach(() => wisRegisterGeheugen());
 const teller = () => { let n = 0; const haal = (async () => { n++; return new Response(JSON.stringify(REG), { status: 200 }); }) as unknown as typeof fetch; return { haal, aantal: () => n }; };
 
-test("55fdeaca krijgt het label, fc58e379 en een niet-politiek bericht niet; het register wordt één keer geladen", async () => {
+test("55fdeaca krijgt het label, fc58e379 en een niet-politiek bericht met alleen een instelling niet; het register wordt één keer geladen", async () => {
   const t = teller();
-  const niet = { ...wonen, id: "niet-politiek", categorie: "economie en ondernemen" };
-  const ids = await laadUitlegIds([wonen, kern, niet], { haal: t.haal });
+  const niet = { id: "niet-politiek", categorie: "economie en ondernemen", kop: "Overleg in de Senaat", samenvatting: "", bronnen: [] };
+  const metDossier = { ...wonen, id: "niet-politiek-dossier", categorie: "economie en ondernemen" };
+  const ids = await laadUitlegIds([wonen, kern, niet, metDossier], { haal: t.haal });
   assert.ok(ids.has(WONEN));
   assert.ok(!ids.has("niet-politiek"));
+  assert.ok(ids.has("niet-politiek-dossier"), "buiten politiek krijgt een dossiertreffer wel het label");
   assert.equal(t.aantal(), 1);
 });
 test("het label volgt exact laadUitleg: per bericht hetzelfde antwoord", async () => {
@@ -25,9 +27,9 @@ test("het label volgt exact laadUitleg: per bericht hetzelfde antwoord", async (
   const ids = await laadUitlegIds(Object.values(B), { haal: t.haal });
   for (const b of Object.values(B)) assert.equal(ids.has(b.id), (await laadUitleg(b, { haal: t.haal })) !== null, b.id);
 });
-test("zonder politieke berichten geen registeraanvraag; bij een storing of uitgeschakeld geen label", async () => {
+test("zonder berichten geen registeraanvraag; bij een storing of uitgeschakeld geen label", async () => {
   const t = teller();
-  assert.equal((await laadUitlegIds([{ ...wonen, categorie: "algemeen" }], { haal: t.haal })).size, 0);
+  assert.equal((await laadUitlegIds([], { haal: t.haal })).size, 0);
   assert.equal(t.aantal(), 0);
   const kapot = (async () => { throw new Error("uit"); }) as unknown as typeof fetch;
   assert.equal((await laadUitlegIds([wonen], { haal: kapot })).size, 0);

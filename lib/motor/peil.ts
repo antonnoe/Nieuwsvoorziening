@@ -80,6 +80,37 @@ export function peilVoorselectie(tekst: string, parameters: PeilParameter[], max
   return uit;
 }
 
+/** Eén regel per parameter voor een modelopdracht: id | naam | naam_fr. De hele lijst (zonder afkapping) gaat mee. */
+export const peilLijstRegel = (p: PeilParameter) => `${p.id} | ${p.naam}${p.naam_fr ? ` | ${p.naam_fr}` : ""}`;
+export const peilLijst = (parameters: PeilParameter[]) => parameters.map(peilLijstRegel).join("\n");
+
+/** Voorselectie met het goedkope model (08-12-2026): de woordvergelijking miste de juiste parameter vaak (bronkop "l'abattement plafonné",
+ *  "hausse du prix du gaz"). Eén aanroep per bericht met de volledige lijst; de strenge controle daarna blijft ongewijzigd. */
+export const SYSTEEM_VOORSELECTIE = `Je kiest kandidaten uit het register PEIL (tarieven, drempels en regels voor Nederlanders in Frankrijk) bij een nieuwsbericht. Je krijgt het bericht (met de kopjes van de bronnen, vaak in het Frans) en daarna de hele lijst, één parameter per regel: id | naam | naam in het Frans.
+Kies hooguit {MAX} parameters waarvan de grootheid of regel in het bericht voorkomt of waar het bericht over gaat, ook als het bericht andere woorden gebruikt dan de naam (Frans of Nederlands: "hausse du prix du gaz" is de gasprijs, "l'abattement plafonné à 1 000 euros" is een aftrek). Kijk ook naar de bronkoppen. Ruim kiezen mag, een strenge controle volgt; een verwant onderwerp zonder dezelfde grootheid hoort er niet bij. Zet de beste eerst. Past niets, geef dan een lege lijst. Gebruik alleen ids uit de lijst.
+Antwoord uitsluitend met JSON: {"ids":["p.fr...."]}`;
+
+/** Leest het antwoord van de voorselectie. null = onbruikbaar (dan de terugval). Een geldige maar lege lijst is een echt antwoord. */
+export function leesVoorselectie(j: unknown, parameters: PeilParameter[], max: number): PeilParameter[] | null {
+  if (!j || typeof j !== "object" || Array.isArray(j)) return null;
+  const ids = (j as { ids?: unknown }).ids;
+  if (!Array.isArray(ids)) return null;
+  const perId = new Map(parameters.map((p) => [p.id, p]));
+  const perFamilie = new Map<string, number>();
+  const uit: PeilParameter[] = [];
+  for (const x of ids) {
+    const p = typeof x === "string" ? perId.get(x.trim()) : undefined;
+    if (!p || uit.includes(p)) continue;
+    const f = peilFamilie(p.id);
+    if ((perFamilie.get(f) || 0) >= MAX_PER_FAMILIE) continue;
+    perFamilie.set(f, (perFamilie.get(f) || 0) + 1);
+    uit.push(p);
+    if (uit.length >= max) break;
+  }
+  if (ids.length > 0 && uit.length === 0) return null; // alleen verzonnen ids: onbruikbaar
+  return uit;
+}
+
 let cache: { op: number; parameters: PeilParameter[] } | null = null;
 
 export async function laadPeil(ttlMin = 360, fetchFn: typeof fetch = fetch, nu = Date.now()): Promise<PeilParameter[]> {
@@ -107,8 +138,10 @@ const leeg = (): PeilKoppeling => ({ raakt: [], mogelijkGewijzigd: [] });
 /** Budget per model per bericht: het goedkope model hooguit 8 kandidaten, het synthesemodel hooguit 3; de controle op "ontbreekt in PEIL" heeft een eigen aanroep per model, buiten dit budget. */
 export const MAX_GOEDKOOP_AANROEPEN = 8;
 export const MAX_SYNTHESE_AANROEPEN = 3;
-/** Absolute bovengrens per bericht: 8 + 3 + 2 (ontbreekt). */
-export const MAX_PEIL_AANROEPEN = MAX_GOEDKOOP_AANROEPEN + MAX_SYNTHESE_AANROEPEN + 2;
+/** De voorselectie met het goedkope model: één aanroep per bericht, buiten het budget hierboven. */
+export const MAX_VOORSELECTIE_AANROEPEN = 1;
+/** Absolute bovengrens per bericht: 1 (voorselectie) + 8 + 3 + 2 (ontbreekt). */
+export const MAX_PEIL_AANROEPEN = MAX_VOORSELECTIE_AANROEPEN + MAX_GOEDKOOP_AANROEPEN + MAX_SYNTHESE_AANROEPEN + 2;
 
 const REGELS = `Je bent een STRENGE controleur. Je beoordeelt of een nieuwsbericht precies over de grootheid of regel van één parameter uit het register PEIL gaat (een tarief, drempel, termijn of regel voor Nederlanders in Frankrijk).
 - raakt: alleen true als het bericht precies over de grootheid of regel van déze parameter gaat, voor dezelfde doelgroep. Een verwant onderwerp, een ander onderdeel van dezelfde wet, een los woord of een algemeen verband is NIET genoeg. Voorbeeld: een bericht over het tijdpad van een verhuurverbod voor slecht geïsoleerde woningen gaat niet over de klassegrenzen van het energielabel. Twijfel je, zeg dan false.
@@ -122,9 +155,23 @@ const REGELS = `Je bent een STRENGE controleur. Je beoordeelt of een nieuwsberic
 const SYSTEEM_PARAMETER = `${REGELS}
 Antwoord uitsluitend met JSON: {"raakt":true|false,"soort":"wijziging"|"alleen_raakt","nieuweWaarde":null,"ingangsdatum":null,"definitief":null,"citaat":"","titel":""}`;
 
-const SYSTEEM_ONTBREEKT = `${REGELS}
-Je krijgt hier geen parameter, maar de lijst met namen van alle parameters die PEIL al kent. Vraag: noemt het bericht duidelijk een financiële parameter of berekeningsgrondslag voor Nederlanders in Frankrijk (een tarief, drempel, termijn, bedrag of regel die iemand nodig heeft om iets uit te rekenen) die NIET in die lijst voorkomt, ook niet onder een andere naam? Zet dan "ontbreekt" op true. Gaat het om nieuws zonder zo'n grootheid, of staat het onderwerp al in de lijst, dan false. Gebruik dezelfde velden als hierboven, maar met "ontbreekt" in plaats van "raakt".
-Antwoord uitsluitend met JSON: {"ontbreekt":true|false,"soort":"wijziging"|"alleen_raakt","nieuweWaarde":null,"ingangsdatum":null,"definitief":null,"citaat":"","titel":""}`;
+/**
+ * Controle "ontbreekt in PEIL". Eigen opdracht (08-12-2026), niet meer op de regels van de parametercontrole: die zijn gebouwd op "twijfel je, zeg false"
+ * en "precies dezelfde grootheid", wat voor deze vraag altijd tot nee leidde (nooit een signaal in 14 dagen). De lijst gaat nu volledig mee
+ * (id, naam, naam in het Frans; vroeger alleen de namen, afgekapt op 8000 van 16.400 tekens, dus de helft van PEIL was onzichtbaar).
+ */
+const SYSTEEM_ONTBREEKT = `Je controleert of PEIL een onderwerp mist. PEIL is een register van financiële parameters voor Nederlanders in Frankrijk: tarieven, drempels, bedragen, termijnen en regels waarmee iemand iets kan uitrekenen. Je krijgt een nieuwsbericht en de hele lijst met parameters die PEIL al kent (id | naam | naam in het Frans).
+Werk in twee stappen.
+1. Welke grootheid of regel noemt het bericht waarmee een lezer iets financieels zou uitrekenen of plannen (een bedrag, percentage, grens, indexering, termijn, aftrek, premie, belastingregel)? Gaat het bericht over weer, sport, een uitspraak of een politieke strijd zonder zo'n grootheid, dan is het antwoord ontbreekt=false.
+2. Dekt een parameter in de lijst precies diezelfde grootheid of regel, onder welke naam ook (ook Franse namen tellen)? Zet dan "bestaand" op het id van die parameter en ontbreekt=false. Een parameter over een verwant onderwerp dekt het niet: de aftrek op pensioeninkomen is niet de jaarlijkse indexering van pensioenen, de pensioenleeftijd is niet de hoogte van een pensioen, en een tarief voor het ene onderdeel van een wet is niet de regel van een ander onderdeel.
+Staat er geen parameter die de grootheid of regel dekt, dan is ontbreekt=true. Wees concreet maar niet bang: een duidelijk genoemde regel die in de lijst niet voorkomt is precies wat we willen weten.
+- soort: "wijziging" als het bericht een nieuwe waarde of regel noemt of aankondigt, anders "alleen_raakt".
+- nieuweWaarde: de waarde of regel zoals het bericht die noemt (kort, met eenheid), anders null. Verzin niets.
+- ingangsdatum: JJJJ-MM-DD (of JJJJ-MM of JJJJ) als het bericht die noemt, anders null. Verzin nooit een datum; de publicatiedatum bovenaan is alleen houvast.
+- definitief: true bij een vaststaande regel, false bij een voorstel, plan of voorwaardelijke maatregel, anders null.
+- citaat: een LETTERLIJK stuk (hooguit 25 woorden, niet herschreven) uit het bericht of de brongegevens waarin de grootheid of regel staat.
+- titel: de grootheid of regel in gewone Nederlandse taal, hooguit 7 woorden, zonder afkortingen, ids of Franse woorden.
+Antwoord uitsluitend met JSON: {"ontbreekt":true|false,"bestaand":null,"soort":"wijziging"|"alleen_raakt","nieuweWaarde":null,"ingangsdatum":null,"definitief":null,"citaat":"","titel":""}`;
 
 export interface PeilOpties {
   /** Publicatiedatum van het bericht (ISO); voor de jaar- en verledencontrole. */
@@ -145,6 +192,8 @@ export interface PeilOordeelLog {
   /** "overgeslagen": het budget van een model was op voordat deze kandidaat aan de beurt kwam (a of b is dan "-") */
   uitkomst: "groen" | "oranje" | "niets" | "overgeslagen";
   problemen?: string[];
+  /** Alleen bij "ontbreekt": een model wees een bestaande parameter aan, dus er ontbreekt niets. */
+  bestaand?: string;
 }
 
 export interface PeilToets {
@@ -154,6 +203,10 @@ export interface PeilToets {
   /** Signalen voor de redactie (groen of oranje); nog zonder berichtId. */
   signalen: PeilSignaalNieuw[];
   kandidaten: PeilParameter[];
+  /** Hoe de kandidaten gekozen zijn: met het goedkope model, of (terugval, geen model of modelfout) met de woordvergelijking. */
+  voorselectie: "model" | "woorden";
+  /** Waarom de voorselectie op de woordvergelijking terugviel (alleen informatie; geen reden om het bericht uit te stellen). */
+  voorselectieFout?: string;
   aanroepen: number;
   fout?: string;
 }
@@ -171,12 +224,33 @@ export async function peilKoppeling(
   max = MAX_GOEDKOOP_AANROEPEN,
   opties: PeilOpties = {}
 ): Promise<PeilToets> {
-  const kandidaten = peilVoorselectie(`${bericht.kop} ${bericht.tekst}`, parameters, Math.min(max, MAX_GOEDKOOP_AANROEPEN));
-  const uit: PeilToets = { koppeling: leeg(), signalen: [], kandidaten, aanroepen: 0, oordelen: [] };
-  if (!client || (!kandidaten.length && !opties.ontbreekt)) return uit;
+  const maxKand = Math.min(max, MAX_GOEDKOOP_AANROEPEN);
+  const woorden = () => peilVoorselectie(`${bericht.kop} ${bericht.tekst}`, parameters, maxKand);
+  const uit: PeilToets = { koppeling: leeg(), signalen: [], kandidaten: [], voorselectie: "woorden", aanroepen: 0, oordelen: [] };
+  if (!client) {
+    uit.kandidaten = woorden();
+    return uit;
+  }
+  const fouten: string[] = [];
+  // Voorselectie: één aanroep van het goedkope model met de volledige lijst; bij een modelfout of onbruikbaar antwoord de woordvergelijking.
+  if (parameters.length) {
+    uit.aanroepen += 1;
+    try {
+      const invoer = `PUBLICATIEDATUM: ${(opties.publicatie || new Date().toISOString()).slice(0, 10)}\n\nBERICHT\n${bericht.kop}\n${bericht.samenvatting || ""}\n${bericht.tekst.slice(0, 3000)}\n\nBRONKOPPEN EN BRONGEGEVENS\n${bronTekst.slice(0, 1500)}\n\nPARAMETERS IN PEIL (id | naam | naam in het Frans)\n${peilLijst(parameters)}`;
+      const j = haalJson<unknown>(await client.tekst({ model: modelGoedkoop(), system: SYSTEEM_VOORSELECTIE.replace("{MAX}", String(maxKand)), user: invoer, maxTokens: 300 }));
+      const gekozen = leesVoorselectie(j, parameters, maxKand);
+      if (!gekozen) throw new Error("PEIL-voorselectie is geen bruikbare JSON");
+      uit.kandidaten = gekozen;
+      uit.voorselectie = "model";
+    } catch (e) {
+      uit.voorselectieFout = e instanceof Error ? e.message.slice(0, 120) : String(e).slice(0, 120);
+      uit.kandidaten = woorden();
+    }
+  }
+  const kandidaten = uit.kandidaten;
+  if (!kandidaten.length && !opties.ontbreekt) return uit;
   const publicatie = opties.publicatie || new Date().toISOString();
   const tekst = `${bericht.kop} ${bericht.samenvatting || ""} ${bericht.tekst} ${bronTekst}`;
-  const fouten: string[] = [];
   const bericht_ = `PUBLICATIEDATUM: ${publicatie.slice(0, 10)}\n\nBERICHT\n${bericht.kop}\n${bericht.samenvatting || ""}\n${bericht.tekst}\n\nBRONGEGEVENS\n${bronTekst.slice(0, 1500)}`;
   let goedkoop = 0, synthese = 0, ontbreektGoedkoop = 0, ontbreektSynthese = 0;
   const vraag = async (model: string, system: string, user: string, sleutel: "raakt" | "ontbreekt", soort: "g" | "s"): Promise<Controle | null> => {
@@ -187,6 +261,9 @@ export async function peilKoppeling(
       const j = haalJson<unknown>(await client.tekst({ model, system, user, maxTokens: 500 }));
       const c = leesControle(j, sleutel);
       if (!c) throw new Error("PEIL-controle is geen bruikbare JSON");
+      // "Ontbreekt in PEIL": wijst het model een bestaande parameter aan (het id moet in de lijst staan), dan ontbreekt er niets.
+      if (sleutel === "ontbreekt" && c.raakt && c.bestaand && parameters.some((p) => p.id === c.bestaand)) c.raakt = false;
+      else if (sleutel === "ontbreekt") c.bestaand = null;
       return c;
     } catch (e) {
       if (fouten.length < 3) fouten.push(e instanceof Error ? e.message.slice(0, 120) : String(e));
@@ -199,10 +276,12 @@ export async function peilKoppeling(
     if ((eigen ? ontbreektGoedkoop >= 1 : goedkoop >= MAX_GOEDKOOP_AANROEPEN)) { log.a = "-"; log.uitkomst = "overgeslagen"; return null; }
     const a = await vraag(modelGoedkoop(), system, user, sleutel, "g");
     log.a = !a ? "fout" : a.raakt ? "ja" : "nee";
+    if (a?.bestaand) log.bestaand = a.bestaand;
     if (!a || !a.raakt) return null;
     if ((eigen ? ontbreektSynthese >= 1 : synthese >= MAX_SYNTHESE_AANROEPEN)) { log.uitkomst = "overgeslagen"; return null; }
     const b = await vraag(modelSynthese(), system, user, sleutel, "s");
     log.b = !b ? "fout" : b.raakt ? "ja" : "nee";
+    if (b?.bestaand) log.bestaand = b.bestaand;
     return b && b.raakt ? [a, b] : null;
   };
   const nieuwLog = (p: string): PeilOordeelLog => ({ p, a: "nee", b: "-", uitkomst: "niets" });
@@ -235,10 +314,10 @@ export async function peilKoppeling(
 
   // Ontbreekt in PEIL: alleen als er geen groene koppeling is en er nog ruimte in het aanroepbudget is.
   if (opties.ontbreekt && !uit.koppeling.raakt.length) {
-    const namen = parameters.map((p) => p.naam).join("; ").slice(0, 8000);
+    const namen = peilLijst(parameters);
     const log = nieuwLog("ontbreekt");
     uit.oordelen.push(log);
-    const t = await tweeControles(SYSTEEM_ONTBREEKT, `${bericht_}\n\nPARAMETERS DIE PEIL AL KENT\n${namen}`, "ontbreekt", log);
+    const t = await tweeControles(SYSTEEM_ONTBREEKT, `${bericht_}\n\nPARAMETERS DIE PEIL AL KENT (id | naam | naam in het Frans)\n${namen}`, "ontbreekt", log);
     if (t) {
       const [a, b] = t;
       const titel = b.titel || a.titel;

@@ -10,6 +10,7 @@ import { laadConfig } from "../lib/motor/config";
 import { GeheugenOpslag, type OpgeslagenBericht } from "../lib/motor/opslag";
 import type { PeilParameter } from "../lib/motor/types";
 import type { ModelClient } from "../lib/motor/ai";
+import { isPeilVoorselectie } from "./helpers";
 
 const PEIL = (JSON.parse(readFileSync(new URL("./fixtures/peil-export-2026-11-27.json", import.meta.url), "utf8")) as { parameters: PeilParameter[] }).parameters;
 const BERICHTEN = JSON.parse(readFileSync(new URL("./fixtures/echte-berichten-2026-11.json", import.meta.url), "utf8")) as Record<string, { kop: string; samenvatting: string; tekst: string; gepubliceerdOp: string; categorie: string }>;
@@ -27,6 +28,7 @@ function nep(per: (naam: string, model: string, system: string) => Record<string
   return {
     n,
     async tekst(a) {
+      if (isPeilVoorselectie(a)) return "{}"; // geen bruikbare voorselectie: terugval op de woordvergelijking
       if (a.model.includes("haiku")) n.g += 1; else n.s += 1;
       const naam = /naam: (.*)/.exec(a.user)?.[1] ?? "";
       return JSON.stringify(per(naam, a.model, a.system));

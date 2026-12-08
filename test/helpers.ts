@@ -30,3 +30,6 @@ export const rss = (items: { titel: string; url: string; datum: Date; omschrijvi
   `<?xml version="1.0"?><rss version="2.0"><channel><title>x</title>${items
     .map((i) => `<item><title><![CDATA[${i.titel}]]></title><link>${i.url}?utm_source=x</link><pubDate>${i.datum.toUTCString()}</pubDate><description>${i.omschrijving || ""}</description></item>`)
     .join("")}</channel></rss>`;
+
+/** Is dit de voorselectie-aanroep van peilKoppeling (08-12-2026)? Oude nepmodellen laten die onbeantwoord: de woordvergelijking is dan de terugval. */
+export const isPeilVoorselectie = (a: { system: string }) => a.system.startsWith("Je kiest kandidaten uit het register PEIL");

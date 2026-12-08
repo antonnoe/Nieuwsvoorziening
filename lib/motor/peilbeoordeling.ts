@@ -11,6 +11,8 @@ export interface Controle {
   definitief: boolean | null;
   citaat: string;
   titel: string;
+  /** Alleen bij de controle "ontbreekt in PEIL": het id van een bestaande parameter die het onderwerp al dekt (dan ontbreekt er niets). */
+  bestaand?: string | null;
 }
 
 const tekstOfNull = (v: unknown): string | null => {
@@ -31,6 +33,7 @@ export function leesControle(j: unknown, sleutel: "raakt" | "ontbreekt" = "raakt
     definitief: typeof o.definitief === "boolean" ? o.definitief : null,
     citaat: typeof o.citaat === "string" ? o.citaat.trim().slice(0, 400) : "",
     titel: (tekstOfNull(o.titel) || "").slice(0, 120),
+    ...(sleutel === "ontbreekt" ? { bestaand: typeof o.bestaand === "string" && o.bestaand.trim() && !/^(null|geen|onbekend|n\/a)$/i.test(o.bestaand.trim()) ? o.bestaand.trim().slice(0, 120) : null } : {}),
   };
 }
 
