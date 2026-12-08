@@ -68,7 +68,7 @@ export async function poortMetHerkansing(s: Synthese, c: Cluster, client: ModelC
   if (!uitslag.ok) {
     try {
       const antw = await client.tekst({
-        model: modelSynthese(), system: systeemSynthese(c), maxTokens: 2200,
+        model: modelSynthese(), system: systeemSynthese(c), maxTokens: 4000,
         user: `${bouwInvoer(c)}\n\nJe vorige versie werd afgekeurd om deze redenen: ${uitslag.redenen.join("; ")}. Schrijf opnieuw en vermijd precies deze fouten.`,
       });
       const s2 = leesSynthese(antw);

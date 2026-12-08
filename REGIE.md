@@ -79,3 +79,6 @@ Punten 1 tot 4 van de keurders hersteld (herschrijven van oude berichten, beeldf
 | Beheerpagina /beheer | gebouwd, getest met geheugenopslag; niet live gezien met echte data |
 | Drempel ijken met echte dagen | open, eerst /beheer 3 tot 5 dagen laten lopen |
 | Stroomvoorstel C4 | wacht op akkoord Anton |
+
+## Herstel lege synthese (bouwer, 8 december 2026)
+Taak: motorrun 7-12-2026 23:00 UTC gaf 2x "Leeg modelantwoord (stop_reason=max_tokens)" bij grote clusters. Status: gebouwd en getest met nep-SDK (549 tests groen, typecheck, build); live nog niet gezien (volgende motorrun, 03:00 UTC, of /beheer). Besluit: een fout bij grote clusters mag geen bericht laten verloren gaan; daarom denken uit (between_tools bij Sonnet 5.5), één herkansing met dubbel max_tokens en een foutmelding met stop_reason, outputtokens en bloktypen. Details: CLAUDE.md "Herstel 8 december 2026, lege synthese".

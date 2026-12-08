@@ -13,28 +13,60 @@ export interface ModelClient {
   tekst(a: ModelAanroep): Promise<string>;
 }
 
-export function maakModelClient(timeoutMs = 45000): ModelClient | null {
-  const sleutel = process.env.ANTHROPIC_API_KEY;
-  if (!sleutel) return null;
-  const client = new Anthropic({ apiKey: sleutel, timeout: timeoutMs, maxRetries: 1 });
+/**
+ * Denkinstelling per model (docs: platform.claude.com/docs/en/build-with-claude/thinking).
+ * Sonnet 5.5 denkt standaard en weigert `disabled` (400); `between_tools` zet het denken vooraf uit.
+ * Sonnet 5 en Haiku 5.5 accepteren `disabled`. Oudere modellen (zoals claude-haiku-4-5) denken niet
+ * tenzij gevraagd: daar sturen we niets mee. Denktokens tellen mee in max_tokens.
+ */
+export function denkConfig(model: string): { type: "disabled" } | { type: "between_tools" } | undefined {
+  if (/^claude-sonnet-5-5/.test(model)) return { type: "between_tools" };
+  if (model === "claude-sonnet-5" || model === "claude-haiku-5-5") return { type: "disabled" };
+  return undefined;
+}
+
+type SdkMessages = { messages: { create(p: Record<string, unknown>): Promise<Anthropic.Message> } };
+
+/** Model-client rond een SDK-object (los van de sleutel, zodat het te testen is). */
+export function maakModelClientVan(sdk: SdkMessages): ModelClient {
+  const eenKeer = async (a: ModelAanroep, maxTokens: number) => {
+    const thinking = denkConfig(a.model);
+    const r = await sdk.messages.create({
+      model: a.model,
+      max_tokens: maxTokens,
+      system: a.system,
+      messages: [{ role: "user", content: a.user }],
+      ...(thinking ? { thinking } : {}),
+    });
+    if (r.stop_reason === "refusal") throw new Error("Model weigerde de aanvraag.");
+    const t = r.content
+      .filter((b) => b.type === "text")
+      .map((b) => (b as { text: string }).text)
+      .join("")
+      .trim();
+    return { t, r };
+  };
   return {
     async tekst(a) {
-      const r = await client.messages.create({
-        model: a.model,
-        max_tokens: a.maxTokens,
-        system: a.system,
-        messages: [{ role: "user", content: a.user }],
-      });
-      if (r.stop_reason === "refusal") throw new Error("Model weigerde de aanvraag.");
-      const t = r.content
-        .filter((b) => b.type === "text")
-        .map((b) => (b as { text: string }).text)
-        .join("")
-        .trim();
-      if (!t) throw new Error(`Leeg modelantwoord (stop_reason=${r.stop_reason}).`);
+      let { t, r } = await eenKeer(a, a.maxTokens);
+      let herkansing = false;
+      if (!t && r.stop_reason === "max_tokens") {
+        herkansing = true;
+        ({ t, r } = await eenKeer(a, a.maxTokens * 2));
+      }
+      if (!t) {
+        const typen = r.content.map((b) => b.type).join(",") || "geen";
+        throw new Error(`Leeg modelantwoord (stop_reason=${r.stop_reason}, outputtokens=${r.usage?.output_tokens ?? "?"}, blokken=${typen}${herkansing ? ", na herkansing met dubbel max_tokens" : ""}).`);
+      }
       return t;
     },
   };
+}
+
+export function maakModelClient(timeoutMs = 45000): ModelClient | null {
+  const sleutel = process.env.ANTHROPIC_API_KEY;
+  if (!sleutel) return null;
+  return maakModelClientVan(new Anthropic({ apiKey: sleutel, timeout: timeoutMs, maxRetries: 1 }) as unknown as SdkMessages);
 }
 
 /** Eerste JSON-object (of array) in een modelantwoord, ook als het in code-hekken staat. */
