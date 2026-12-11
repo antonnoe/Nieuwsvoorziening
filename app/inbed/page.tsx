@@ -15,8 +15,10 @@ export const metadata: Metadata = {
 
 const categorieNaam = (c: string) => (CATEGORIE_VOL as Record<string, string>)[c] || c;
 
-export default async function Inbed({ searchParams }: { searchParams: Promise<{ tab?: string; dienst?: string }> }) {
+export default async function Inbed({ searchParams }: { searchParams: Promise<{ tab?: string; dienst?: string; balk?: string }> }) {
   const sp = await searchParams;
+  const balk = sp.balk === "1";
+  const bq = balk ? "&balk=1" : "";
   const tab = leesTab(sp.tab);
   const opslag = leesOpslag();
   const [items, bijgewerkt] = await Promise.all([
@@ -28,21 +30,21 @@ export default async function Inbed({ searchParams }: { searchParams: Promise<{ 
   const dienst = diensten.find((d) => d.naam === sp.dienst)?.naam;
   const getoond = dienst && items ? items.filter((i) => i.afzender === dienst) : items;
   return (
-    <main className="ib" id="inhoud">
+    <main className={balk ? "ib balk" : "ib"} id="inhoud">
       <Hoogte />
       <header className="ib-kop">
         <nav aria-label="Onderdelen">
           {TABS.map((t) => (
-            <a key={t} href={`/inbed?tab=${t}`} className={t === tab ? "aan" : undefined} aria-current={t === tab ? "page" : undefined}>{TAB_NAAM[t]}</a>
+            <a key={t} href={`/inbed?tab=${t}${bq}`} className={t === tab ? "aan" : undefined} aria-current={t === tab ? "page" : undefined}>{TAB_NAAM[t]}</a>
           ))}
         </nav>
         {tekst && <span className="ib-tijd">{tekst}</span>}
       </header>
       {diensten.length > 0 && (
         <nav className="ib-diensten" aria-label="Dienst">
-          <a href="/inbed?tab=overheid" className={!dienst ? "aan" : undefined} aria-current={!dienst ? "true" : undefined}>Alle</a>
+          <a href={`/inbed?tab=overheid${bq}`} className={!dienst ? "aan" : undefined} aria-current={!dienst ? "true" : undefined}>Alle</a>
           {diensten.map((d) => (
-            <a key={d.naam} href={`/inbed?tab=overheid&dienst=${encodeURIComponent(d.naam)}`} className={d.naam === dienst ? "aan" : undefined} aria-current={d.naam === dienst ? "true" : undefined}>{d.naam} <span>{d.aantal}</span></a>
+            <a key={d.naam} href={`/inbed?tab=overheid&dienst=${encodeURIComponent(d.naam)}${bq}`} className={d.naam === dienst ? "aan" : undefined} aria-current={d.naam === dienst ? "true" : undefined}>{d.naam} <span>{d.aantal}</span></a>
           ))}
         </nav>
       )}
