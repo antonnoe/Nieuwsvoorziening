@@ -1,8 +1,7 @@
 /* huisstijl.css
    Huisstijl Communities Abroad, richting B (besluit Anton, 22-11-2026).
    Bron: de goedgekeurde schetsen van de nieuwshub (voorpagina, artikelpagina, telefoon), 23-11-2026.
-   Lettertypen laden via Google Fonts:
-   https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap
+   Lettertypen (Manrope 400-700, Source Serif 4 500-700, met opsz) staan zelf gehost: app/fonts.css en public/fonts (woff2, latin en latin-ext), geen verzoek naar Google.
    Gebruik alleen de variabelen hieronder. Voeg geen nieuwe kleuren, letters of afrondingen toe. */
 
 :root{--maroon:#800000;--wit:#faf7f4;--inkt:#1f1a18;--lijn:#e7dfd8;--groen:#2f6b3a;--grijs:#6f6660;--kaart:#ffffff;--groenzacht:#edf3ee;--beeld:#efe8e1}
