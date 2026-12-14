@@ -150,7 +150,7 @@ test("draaiRadar: één aanvraag, het model krijgt alleen titels, match met over
   const sel = m.aanroepen.find((a) => a.system.startsWith("Je bent redacteur"))!;
   assert.equal(sel.user, `1. ${SIG1.titel}`);
   assert.ok(!/http|connexion/i.test(sel.user) && !/connexion/i.test(sel.system));
-  assert.equal(sel.model, "claude-haiku-4-5");
+  assert.equal(sel.model, "claude-haiku-5-5");
   assert.equal(opslag.radarRijen.length, 1);
   const rij = opslag.radarRijen[0];
   assert.equal(rij.status, "klaar voor redactie");

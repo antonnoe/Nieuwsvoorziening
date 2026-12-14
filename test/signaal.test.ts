@@ -138,7 +138,7 @@ test("nalooprun: oordeel wordt gezet, null is ook een oordeel, modelfout laat he
   assert.equal(per("x").signaalBeoordeeld, true, "onbekende waarde wordt null");
   assert.notEqual(per("f").signaalBeoordeeld, true, "modelfout: niets gezet");
   assert.equal(r.aantallen.signaalBeoordeeld, 3);
-  assert.ok(modellen.every((m) => m === (process.env.NIEUWS_MODEL_GOEDKOOP || "claude-haiku-4-5")), "goedkope model");
+  assert.ok(modellen.every((m) => m === (process.env.NIEUWS_MODEL_GOEDKOOP || "claude-haiku-5-5")), "goedkope model");
   // volgende run: alleen de mislukte komt terug
   const r2 = await oogst(o, { async tekst() { return '{"signaal":"kans"}'; } });
   assert.equal(r2.aantallen.signaalBeoordeeld, 1);

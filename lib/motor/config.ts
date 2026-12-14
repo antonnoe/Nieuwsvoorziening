@@ -129,7 +129,7 @@ function model(env: string | undefined, standaard: string): string {
   return MODELNAAM.test(v) ? v : standaard;
 }
 export const modelSynthese = () => model(process.env.NIEUWS_MODEL_SYNTHESE, "claude-sonnet-5-5");
-export const modelGoedkoop = () => model(process.env.NIEUWS_MODEL_GOEDKOOP, "claude-haiku-4-5");
+export const modelGoedkoop = () => model(process.env.NIEUWS_MODEL_GOEDKOOP, "claude-haiku-5-5");
 
 export const PEIL_URL = process.env.PEIL_URL || "https://communitiesabroad.com/manifest/peil-zoek.json";
 

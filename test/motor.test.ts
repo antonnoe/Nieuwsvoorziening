@@ -40,7 +40,7 @@ test("volledige run: oogst, cluster, synthese, poort, publicatie, bronnenblok", 
   const bronblokken = syn.user.split("Namen die u in de openingszin mag noemen")[0];
   assert.ok(!bronblokken.includes("Sud Ouest") && !bronblokken.includes("Le Monde"));
   assert.equal(syn.model, "claude-sonnet-5-5");
-  assert.equal(client.aanroepen.find((c) => c.system.includes("groepeert"))!.model, "claude-haiku-4-5");
+  assert.equal(client.aanroepen.find((c) => c.system.includes("groepeert"))!.model, "claude-haiku-5-5");
   // Fout van een bron is gemeld, maar de run ging door.
   assert.ok(r.fouten.some((f) => f.includes("kapot")));
   // Items zijn verwerkt: een tweede run maakt geen tweede bericht.

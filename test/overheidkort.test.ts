@@ -48,7 +48,7 @@ test("maakKort: JSON (ook in code-hekken) wordt een kaart met thema en relevanti
     assert.equal(u.relevant, true);
     assert.match(u.titel, /gîte/);
   }
-  assert.equal(c.aanroepen[0].model, "claude-haiku-4-5", "het goedkope model");
+  assert.equal(c.aanroepen[0].model, "claude-haiku-5-5", "het goedkope model");
   assert.ok(c.aanroepen[0].user.includes("Meublés de tourisme") && c.aanroepen[0].user.includes("15000"));
   const nee = await maakKort(FR, klein([goed({ relevant: false })]));
   assert.ok(nee.ok && nee.relevant === false);

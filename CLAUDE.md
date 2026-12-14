@@ -21,7 +21,7 @@ Next.js (app router) + TypeScript op Vercel. Tests `npm test` (tsx, node --test)
 
 ## Externe diensten en namen van omgevingsvariabelen
 - Supabase (project communities-tools, ref mqkhfyvrizgmmmcbdkxh, alleen nieuwe `nv_`-tabellen): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
-- Anthropic API: `ANTHROPIC_API_KEY`; modellen via `NIEUWS_MODEL_SYNTHESE` (standaard claude-sonnet-5-5) en `NIEUWS_MODEL_GOEDKOOP` (standaard claude-haiku-4-5, voor clustering en PEIL-oordeel)
+- Anthropic API: `ANTHROPIC_API_KEY`; modellen via `NIEUWS_MODEL_SYNTHESE` (standaard claude-sonnet-5-5) en `NIEUWS_MODEL_GOEDKOOP` (standaard claude-haiku-5-5, voor clustering en PEIL-oordeel)
 - Cron: `CRON_SECRET` (zonder deze waarde is de cron-route altijd dicht)
 - Optioneel: `PUBLICEER_DREMPEL` (overrulet data/config.json), `BEELD_GENERATOR` (leeg is geen beeld), `NIEUWS_BASIS_URL` (voor links in de RSS), `PEIL_URL`
 - PEIL: https://communitiesabroad.com/manifest/peil-zoek.json (alleen gelezen)
