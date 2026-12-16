@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+ <html lang="fr">
+<head>
+<!-- Debut head -->
+<meta charset="utf-8">
+
+
+
+
+
+	
+		<meta name="keywords" content="Du 18/12 au 24/12, Bison Futé, Information routière, Trafic, temps réel, Ministère de l'écologie du développement durable et de l'énergie">
+	
+
+<meta name="generator" content="SPIP2.1.26 [21262]">
+
+<link href="extensions/bisonfute/_css/bf_main_styles.css" rel="stylesheet" type="text/css">
+
+<link rel="shortcut icon" href="extensions/bisonfute/_images/favicon.ico" type="image/x-icon">
+<link rel="icon" href="extensions/bisonfute/_images/favicon.ico" type="image/x-icon">
+<!-- Fin head --> 
+		<title>
+			
+				
+					
+						Prévisions détaillées -
+					
+				
+				
+					Du 18/12 au 24/12
+				
+			
+			 - Bison Futé
+		</title>
+		<script type="text/javascript" src="extensions/bisonfute/_js/bf_libjs_web.js"></script>
+		<script type="text/javascript" src="extensions/bisonfute/_js/bf_jstrafic_web.js"></script>
+		<link rel="stylesheet" type="text/css" href="extensions/cartographie/_css/bfmap.css"><link rel="stylesheet" type="text/css" href="extensions/cartographie/_ol/ol-6.4.3-min.css">
+<script type="text/javascript" src="extensions/cartographie/_ol/ol-6.4.3-min.js"></script>
+<script type="text/javascript" src="extensions/cartographie/_assets/proj4.js"></script>
+<link rel="stylesheet" type="text/css" href="extensions/cartographie/_assets/ol-ext.css">
+<script type="text/javascript" src="extensions/cartographie/_assets/ol-ext.js"></script>
+<script type="text/javascript" src="extensions/cartographie/_js/bfmap-ol6-min-2.67.0.js"></script>	</head>
+<body class="bf-page-rubrique rubrique-onglet">
+	<!-- Debut rubrique-Harmonisation -->
+	<div id="bf-rubrique-trafic-onglet">
+		<!-- Debut bloc mapPleinEcran -->
+<div id="fullscreen" class="fullscreen" style='background:#fff; height:100%;width:100%;display:none;' >
+	<div class="map-container">
+		<!-- Debut bloc mapLegende -->
+<div class="legendeFullScreen">
+	<!-- bouton -->
+	<a class="ouvrir-legende" title="Cliquez pour afficher">
+		<span class="text_legende">Légende</span>
+	</a>
+	<div style="clear: both"></div>
+	<!-- partie flocons, evenements et cameras -->
+	<div id="clicklegendeFull" class="legende_content">
+		<div id="clicklegendeFullClassique">
+
+			<!-- switch all -->
+			<div class="block_legende" >
+				<label for="switch-all-classic-full" class="switch-all-block">
+					Tout afficher
+					<input id="switch-all-classic-full" type="checkbox" checked>
+					<span class="slider round"></span>
+				</label>
+			</div>
+
+			
+				
+				<div class="block_legende" >
+					<input type="checkbox" style="display:none" class="accesAuxCartes" id="input-accesAuxCartes" title="Activer/Désactiver les infos trafic : Accès aux cartes" checked><label style="display:none" for="input-accesAuxCartes">
+					
+						Accès aux cartes</label>
+						<div class="contenu accesAuxCartes">
+							<div style="display:block;"></div><span class="floconsMaintenant eventLigne" title="Afficher/Masquer les conditions de conduite hivernale"><span class='spip_document_15781 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/flocon_legende_BF.png' width="32" height="32" alt=""></span>Conditions de conduite hivernale</span><input class="floconsMaintenant accesInput" style="top:3px" type="checkbox" checked>
+
+					
+					</div>
+					<div style="clear: both"></div>
+				</div>
+				
+				<div class="block_legende" >
+					<input type="checkbox" style="display:none" class="eventCamerasTrafic" id="input-eventCamerasTrafic" title="Activer/Désactiver les infos trafic : Caméras" checked><label style="display:none" for="input-eventCamerasTrafic">
+					
+						Caméras</label>
+						<div class="contenu eventCamerasTrafic">
+							<span class="eventCamerasTrafic eventLigne" title="Afficher/Masquer les caméras"><span class='spip_document_15779 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/icone_camera_BF_2.png' width="32" height="32" alt=""></span>Caméras</span><input type="checkbox" class="eventCamerasTrafic camerasInput" checked>
+					
+					</div>
+					<div style="clear: both"></div>
+				</div>
+				
+				<div class="block_legende" >
+					<input type="checkbox" style="display:none" class="event" id="input-event" title="Activer/Désactiver les infos trafic : Événements" checked><label style="display:none" for="input-event">
+					
+						Événements</label>
+						<div class="contenu event">
+							<div style="display:block;"></div><span class="eventAccidents eventLigne" title="Afficher/Masquer les accidents"><span class='spip_document_15767 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/accidents.png' width="32" height="32" alt=""></span> Accidents</span><input type="checkbox" class="eventAccidents eventInput" checked >
+
+
+<div style="display:block;"></div><span class="eventBouchons eventLigne" title="Afficher/Masquer les bouchons"><span class='spip_document_15769 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/bouchons.png' width="32" height="32" alt=""></span>Bouchons</span><input type="checkbox" class="eventBouchons eventInput" checked >
+
+
+<div style="display:block;"></div><span class="eventTravaux eventLigne" title="Afficher/Masquer les travaux"><span class='spip_document_15768 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/travaux-3.png' width="32" height="32" alt=""></span> Travaux</span><input type="checkbox" class="eventTravaux eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventIncidents eventLigne" title="Afficher/Masquer les incidents"><span class='spip_document_15770 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/incidents.png' width="32" height="32" alt=""></span> Incidents</span><input type="checkbox" class="eventIncidents eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventRestrictions eventLigne" title="Afficher/Masquer les restrictions"><span class='spip_document_15771 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/restriction-2.png' width="32" height="32" alt=""></span>Restrictions</span><input type="checkbox" class="eventRestrictions  eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventObstacles eventLigne" title="Afficher/Masquer les obstacles"><span class='spip_document_15772 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/obstacle-2.png' width="32" height="32" alt=""></span>Obstacles</span><input type="checkbox" class="eventObstacles  eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventMesuresTrafic eventLigne" title="Afficher/Masquer les mesures de trafic"><span class='spip_document_15773 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/mesure_gestion_trafic-2.png' width="32" height="32" alt=""></span>Mesures de trafic</span><input type="checkbox" class="eventMesuresTrafic eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventIntemperies eventLigne" title="Afficher/Masquer les intempéries"><span class='spip_document_15774 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/intemperies-2.png' width="32" height="32" alt=""></span>Intempéries</span><input type="checkbox" class="eventIntemperies eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventInformations eventLigne" title="Afficher/Masquer les informations"><span class='spip_document_15778 spip_documents spip_documents_left' style='float:left; width:32px;'><a href="IMG/png/information-2.png" type="image/png"><img src='local/cache-vignettes/L32xH32/information-2-79f1d.png' width='32' height='32' alt='PNG'></a></span>Informations</span><input type="checkbox" class="eventInformations eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventCoupuresPicto eventLigne" title="Afficher/Masquer les routes fermées"><span class='spip_document_15775 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/coupure-3.png' width="32" height="32" alt=""></span>Route fermée </span><input type="checkbox" class="eventCoupuresPicto eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventInterdictionsPLPicto eventLigne"  title="Afficher/Masquer les limitations de tonnage"><span class='spip_document_15777 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/interdiction_pl.png' width="32" height="32" alt=""></span>Limitation tonnage</span><input type="checkbox" class="eventInterdictionsPLPicto eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventEquipementsObligatoiresPicto eventLigne" title="Afficher/Masquer les équipements obligatoires"><span class='spip_document_15776 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/equip_obligatoires.png' width="32" height="32" alt=""></span>Equip. obligatoires</span><input type="checkbox" class="eventEquipementsObligatoiresPicto eventInput">
+
+					
+					</div>
+					<div style="clear: both"></div>
+				</div>
+				
+			
+		</div>
+		<div id="clicklegendeFullDaltonien">
+
+			<!-- switch all -->
+			<div class="block_legende" >
+				<label for="switch-all-daltonien-full" class="switch-all-block">
+					Tout afficher
+					<input id="switch-all-daltonien-full" type="checkbox" checked>
+					<span class="slider round"></span>
+				</label>
+			</div>
+
+			
+				
+				<div class="block_legende" >
+					<input type="checkbox" style="display:none" class="accesAuxCartes" id="input-accesAuxCartes" title="Activer/Désactiver les infos trafic : Accès aux cartes" checked><label style="display:none" for="input-accesAuxCartes">
+					
+						Accès aux cartes</label>
+						<div class="contenu accesAuxCartes">
+							<div style="display:block;"></div><span class="floconsMaintenant eventLigne" title="Afficher/Masquer les conditions de conduite hivernale"><span class='spip_document_15781 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/flocon_legende_BF.png' width="32" height="32" alt=""></span>Conditions de conduite hivernale</span><input class="floconsMaintenant accesInput" style="top:3px" type="checkbox" checked>
+
+					
+					</div>
+					<div style="clear: both"></div>
+				</div>
+				
+				<div class="block_legende" >
+					<input type="checkbox" style="display:none" class="eventCamerasTrafic" id="input-eventCamerasTrafic" title="Activer/Désactiver les infos trafic : Caméras" checked><label style="display:none" for="input-eventCamerasTrafic">
+					
+						Caméras</label>
+						<div class="contenu eventCamerasTrafic">
+							<span class="eventCamerasTrafic eventLigne" title="Afficher/Masquer les caméras"><span class='spip_document_15779 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/icone_camera_BF_2.png' width="32" height="32" alt=""></span>Caméras</span><input type="checkbox" class="eventCamerasTrafic camerasInput" checked>
+					
+					</div>
+					<div style="clear: both"></div>
+				</div>
+				
+				<div class="block_legende" >
+					<input type="checkbox" style="display:none" class="event" id="input-event" title="Activer/Désactiver les infos trafic : Événements" checked><label style="display:none" for="input-event">
+					
+						Événements</label>
+						<div class="contenu event">
+							<div style="display:block;"></div><span class="eventAccidents eventLigne" title="Afficher/Masquer les accidents"><span class='spip_document_15767 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/accidents.png' width="32" height="32" alt=""></span> Accidents</span><input type="checkbox" class="eventAccidents eventInput" checked >
+
+
+<div style="display:block;"></div><span class="eventBouchons eventLigne" title="Afficher/Masquer les bouchons"><span class='spip_document_15769 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/bouchons.png' width="32" height="32" alt=""></span>Bouchons</span><input type="checkbox" class="eventBouchons eventInput" checked >
+
+
+<div style="display:block;"></div><span class="eventTravaux eventLigne" title="Afficher/Masquer les travaux"><span class='spip_document_15768 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/travaux-3.png' width="32" height="32" alt=""></span> Travaux</span><input type="checkbox" class="eventTravaux eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventIncidents eventLigne" title="Afficher/Masquer les incidents"><span class='spip_document_15770 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/incidents.png' width="32" height="32" alt=""></span> Incidents</span><input type="checkbox" class="eventIncidents eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventRestrictions eventLigne" title="Afficher/Masquer les restrictions"><span class='spip_document_15771 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/restriction-2.png' width="32" height="32" alt=""></span>Restrictions</span><input type="checkbox" class="eventRestrictions  eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventObstacles eventLigne" title="Afficher/Masquer les obstacles"><span class='spip_document_15772 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/obstacle-2.png' width="32" height="32" alt=""></span>Obstacles</span><input type="checkbox" class="eventObstacles  eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventMesuresTrafic eventLigne" title="Afficher/Masquer les mesures de trafic"><span class='spip_document_15773 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/mesure_gestion_trafic-2.png' width="32" height="32" alt=""></span>Mesures de trafic</span><input type="checkbox" class="eventMesuresTrafic eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventIntemperies eventLigne" title="Afficher/Masquer les intempéries"><span class='spip_document_15774 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/intemperies-2.png' width="32" height="32" alt=""></span>Intempéries</span><input type="checkbox" class="eventIntemperies eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventInformations eventLigne" title="Afficher/Masquer les informations"><span class='spip_document_15778 spip_documents spip_documents_left' style='float:left; width:32px;'><a href="IMG/png/information-2.png" type="image/png"><img src='local/cache-vignettes/L32xH32/information-2-79f1d.png' width='32' height='32' alt='PNG'></a></span>Informations</span><input type="checkbox" class="eventInformations eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventCoupuresPicto eventLigne" title="Afficher/Masquer les routes fermées"><span class='spip_document_15775 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/coupure-3.png' width="32" height="32" alt=""></span>Route fermée </span><input type="checkbox" class="eventCoupuresPicto eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventInterdictionsPLPicto eventLigne"  title="Afficher/Masquer les limitations de tonnage"><span class='spip_document_15777 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/interdiction_pl.png' width="32" height="32" alt=""></span>Limitation tonnage</span><input type="checkbox" class="eventInterdictionsPLPicto eventInput" checked>
+
+
+<div style="display:block;"></div><span class="eventEquipementsObligatoiresPicto eventLigne" title="Afficher/Masquer les équipements obligatoires"><span class='spip_document_15776 spip_documents spip_documents_left' style='float:left; width:32px;'>
+<img src='IMG/png/equip_obligatoires.png' width="32" height="32" alt=""></span>Equip. obligatoires</span><input type="checkbox" class="eventEquipementsObligatoiresPicto eventInput">
+
+					
+					</div>
+					<div style="clear: both"></div>
+				</div>
+				
+			
+		</div>
+	</div>
+	<!-- partie trafic -->
+	<div id="clicklegendeTraficFull" class="legende_content" style="display:none">
+		<div id="clicklegendeTraficFullClassique">
+		
+		
+			<span class='spip_document_15708 spip_documents spip_documents_center'>
+<img src='IMG/png/TraficLegende.png' width="238" height="80" alt=""></span>
+			
+		
+		</div>
+		<div id="clicklegendeTraficFullDaltonien">
+		
+			
+			<span class='spip_document_15710 spip_documents spip_documents_center'>
+<img src='IMG/png/TraficLegendeDaltonien.png' width="238" height="80" alt=""></span>
+			
+		
+		</div>
+	</div>
+	<script>
+	if (document.modeDaltonien == true) {
+		document.getElementById('clicklegendeFullDaltonien').style.display = "block";
+		document.getElementById('clicklegendeFullClassique').style.display = "none";
+		document.getElementById('clicklegendeTraficFullDaltonien').style.display = "block";
+		document.getElementById('clicklegendeTraficFullClassique').style.display = "none";
+	}
+	else {
+		document.getElementById('clicklegendeFullDaltonien').style.display = "none";
+		document.getElementById('clicklegendeFullClassique').style.display = "block";
+		document.getElementById('clicklegendeTraficFullDaltonien').style.display = "none";
+		document.getElementById('clicklegendeTraficFullClassique').style.display = "block";
+	}
+	</script>
+</div>
+<!-- Fin bloc mapLegende -->	</div>
+</div>
+<!-- Fin bloc mapPleinEcran -->		<!-- Debut header -->
+<script type="text/javascript" src="extensions/bisonfute/_js/header.js"></script>
+
+<!-- Gestionnaire de cookies tarteaucitron -->
+<script type="text/javascript" src="extensions/bisonfute/_js/tarteaucitron/tarteaucitron.js"></script>
+
+<script type="text/javascript">
+		// set cookie duration in days
+		var tarteaucitronForceExpire = 180;
+
+		// set custom Text
+		tarteaucitronCustomText = {
+  		  'middleBarHead': '',
+  		  'disclaimer': 'Des cookies sont utilisés sur ce site afin d\'en mesurer la fréquentation pour en améliorer le fonctionnement et, avec votre accord, pour évaluer la performance des campagnes de communication ainsi que pour proposer des contenus tiers (vidéos, réseaux sociaux...) pour améliorer votre expérience utilisateur. Nous conservons votre choix pendant 6 mois. Vous pouvez changer ce choix à tout moment en cliquant sur le lien en bas du site "Gestion des cookies".',
+          'alertBigPrivacy': 'Des cookies sont utilisés sur ce site afin d\'en mesurer la fréquentation pour en améliorer le fonctionnement et, avec votre accord, pour évaluer la performance des campagnes de communication ainsi que pour proposer des contenus tiers (vidéos, réseaux sociaux...) pour améliorer votre expérience utilisateur. Nous conservons votre choix pendant 6 mois. Vous pouvez changer ce choix à tout moment en cliquant sur le lien en bas du site "Gestion des cookies".',
+		};
+
+        tarteaucitron.init({
+    	  "privacyUrl": "", /* Privacy policy url */
+          "bodyPosition": "bottom", /* or top to bring it as first element for accessibility */
+
+    	  "hashtag": "", /* Open the panel with this hashtag */
+    	  "cookieName": "tarteaucitron", /* Cookie name */
+
+    	  "orientation": "bottom", /* Banner position (top - bottom) */
+
+          "groupServices": false, /* Group services by category */
+
+    	  "showAlertSmall": false, /* Show the small banner on bottom right */
+    	  "cookieslist": false, /* Show the cookie list */
+
+          "closePopup": false, /* Show a close X on the banner */
+
+          "showIcon": false, /* Show cookie icon to manage cookies */
+          //"iconSrc": "", /* Optionnal: URL or base64 encoded image */
+          "iconPosition": "BottomRight", /* BottomRight, BottomLeft, TopRight and TopLeft */
+
+    	  "adblocker": false, /* Show a Warning if an adblocker is detected */
+
+          "DenyAllCta" : true, /* Show the deny all button */
+          "AcceptAllCta" : true, /* Show the accept all button when highPrivacy on */
+          "highPrivacy": true, /* HIGHLY RECOMMANDED Disable auto consent */
+
+    	  "handleBrowserDNTRequest": false, /* If Do Not Track == 1, disallow all */
+
+    	  "removeCredit": true, /* Remove credit link */
+    	  "moreInfoLink": true, /* Show more info link */
+
+          "useExternalCss": false, /* If false, the tarteaucitron.css file will be loaded */
+          "useExternalJs": false, /* If false, the tarteaucitron.js file will be loaded */
+
+    	  //"cookieDomain": ".my-multisite-domaine.fr", /* Shared cookie for multisite */
+
+          "readmoreLink": "", /* Change the default readmore link */
+
+          "mandatory": true, /* Show a message about mandatory cookies */
+          "mandatoryCta": true /* Show the disabled accept button when mandatory on */
+        });
+</script>
+
+<!-- Ajout Service hotjar -->
+<script type="text/javascript"> (tarteaucitron.job = tarteaucitron.job || []).push('hotjar'); </script>
+<script type="text/javascript">tarteaucitron.user.hotjarId = 2499708;tarteaucitron.user.HotjarSv = 6;</script>
+
+<!-- affectation du site_id suivant l'environnement (prod/école) -->
+<script type="text/javascript">
+		const URL_ROOT = window.location.origin;
+		const SITE_ID = URL_ROOT.includes("ecole") ? 1524 : URL_ROOT.includes("localhost") ? 0 : 1523;
+</script>
+
+<!-- Ajout Service matomo -->
+<script type="text/javascript">
+		tarteaucitron.user.matomoId = SITE_ID;
+		tarteaucitron.user.matomoHost = '//audience-sites.din.developpement-durable.gouv.fr/';
+        (tarteaucitron.job = tarteaucitron.job || []).push('matomo');
+</script>
+
+<div class="bandeau-questionnaire">
+	<div class="txt-button-questionnaire">
+		<span id="message_bandeau"></span>
+		<a id="texte_bouton" class="texte_bouton" href="" target="_blank"></a>
+	</div>
+</div>
+
+<div class="container">
+	<div class="header">
+			<div id="logo">
+				<div id="logo_bison_fute">
+					<a id="lien_accueil_logo" href="index.html" title="Accueil du site Bison Futé" >
+						<img src="IMG/siteon0.png" alt="Accueil du site Bison Futé">
+					</a>
+				</div>
+			</div>
+			
+			<div class="block_droite-logo">	
+				<div id="block_droite">
+					
+
+					
+					<ul id="langages">
+						<li>
+							<input type="hidden" value="daltonienON">
+								<a id="daltonienON" href="du-18-12-au-24-12.html" class="invisible" onclick="clicModeDaltonien(false);"
+								   title="Mode Daltonien actif">
+       								<table>
+										<tr>
+											<td>
+												<span id="daltonienON_span">
+													 
+													 
+													 Mode Daltonien
+									 			</span>
+											</td>
+											<td>
+												<span class="dalton" >
+													<img class="daltoicoOn" src="extensions/bisonfute/_images/daltonienON.png"
+														 alt="Mode Daltonien actif"
+														 title="Mode Daltonien actif" width="20" height="15" href="du-18-12-au-24-12.html">
+												</span>
+											</td>
+											<td>
+												<span class="dalton">oui</span>
+											</td>
+										</tr>
+									</table>
+								</a>
+						</li>
+
+						<li>
+							<input type="hidden" value="daltonienOFF">
+								<a id="daltonienOFF" href="du-18-12-au-24-12.html"  href="#" onclick="clicModeDaltonien(true);" title="Mode classique actif">
+									<table>
+										<tr>
+											<td>
+												<span id="daltonienOFF_span">
+												 
+												 
+												 Mode Daltonien
+												</span>
+											</td>
+											<td>
+												<span class="dalton"><img class="daltoicoOff" src="extensions/bisonfute/_images/daltonienOFF.png"
+																		  alt="Mode classique actif"
+																		  title="Mode classique actif" width="20" height="15"></span>
+											</td>
+											<td>
+												<span class="dalton">non</span>
+											</td>
+										</tr>
+									</table>
+								</a>
+						</li>
+
+						<li >
+							<input type="hidden" value="fr">
+							<a class="actif" title="Français - Langue sélectionnée" lang="fr"><img class="flag" src="extensions/bisonfute/_images/fr.png" alt="Français - Langue sélectionnée" title="Français - Langue sélectionnée" width="20px" height="15px"></a>
+						</li>
+						<li>
+							<input type="hidden" value="en">
+							<a href="du-18-12-au-24-12,langen.html" title="Passer en langue Anglaise" lang="en"><img src="extensions/bisonfute/_images/en_inactive.png" alt="Passer en langue Anglaise" title="Passer en langue Anglaise" width="20px" height="15px"></a>
+								
+							
+						</li>
+						<li>
+							<input type="hidden" value="es">
+							<a href="du-18-12-au-24-12,langes.html" title="Passer en langue Espagnole" lang="es"><img src="extensions/bisonfute/_images/es_inactive.png" alt="Passer en langue Espagnole" title="Passer en langue Espagnole" width="20px" height="15px"></a>
+								
+							
+						</li>
+						<li>
+							<a id = "x-lien" href="https://x.com/BisonFute_MT" target="_blank">Suivez-nous sur les réseaux sociaux <img id = "x-lien-img" src="extensions/bisonfute/_images/logo-x-black.svg" alt="Logo reseau X" title="Logo reseau X"></a>
+						</li>
+					</ul>
+					<span id="recherche">
+						<input type="text" name="search" id="search" onclick="videBarre();"
+						title="Rechercher"
+						value="Rechercher">
+						<a id="search-button" href="#" onclick="rechercher();" title="Lancer la recherche" ></a>
+					</span>
+					<input id="current-lang" type="hidden" value="">
+					<div style="height:0px;clear:both;">
+						
+					</div>
+				</div>
+				<div class="clear"></div>
+				</div>
+				<div id="logomilieu" style="display: table-cell;vertical-align: middle;text-align: center;">
+					<div id="logo_bison_fute">
+<!--						<a id="lien_accueil_logo" href="index.html" title="Accueil du site Bison Futé" >-->
+<!--							<img src="extensions/bisonfute/_images/bisonfute.png" alt="Accueil du site Bison Futé" style="width: 130px;">-->
+<!--						</a>-->
+					</div>
+				</div>
+				<div class="nav" id="main-menu-bf">
+					<div class="header-menu">
+						
+												
+							
+						<div class="rubrique-racine">
+								
+							
+							
+									
+								
+								<a href="maintenant.html" title="Consulter la page Trafic">
+								
+								<span style='text-transform: uppercase;'>Trafic</span>
+									<div id="logo_rubrique"><img class="spip_logos" alt="" src="IMG/rubon36.png?1667986520" width="40" height="40"></div>
+						
+						
+	
+	
+
+	 
+									
+							
+							</a>
+														
+							
+								
+									<ul class="sous-menu">
+								
+								
+									
+										<li class="">
+										
+										<span class="arrow-menu"></span>
+											
+											
+
+							 <a
+							href="maintenant.html"
+							title="Consulter la page Maintenant">
+								
+				
+									Maintenant 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="aire-de-services-repos.html"
+							title="Consulter la page Aire de services &amp; repos">
+								
+				
+									Aire de services &amp; repos 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+							<a href="france,10526.html"
+								title="Consulter la page Routes en hiver">
+								
+									Routes en hiver 
+
+							
+								
+				
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="trafic-des-agglomerations.html"
+							title="Consulter la page Trafic des agglomérations">
+								
+				
+									Trafic des agglomérations 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="courbes-bouchons,11025.html"
+							title="Consulter la page Courbes Bouchons">
+								
+				
+									Courbes Bouchons 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="recharge-electrique.html"
+							title="Consulter la page Recharge électrique">
+								
+				
+									Recharge électrique 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="restrictions-antipollution.html"
+							title="Consulter la page Restrictions antipollution">
+								
+				
+									Restrictions antipollution 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="vigilance-meteo-france.html"
+							title="Consulter la page Vigilance Météo France">
+								
+				
+									Vigilance Météo France 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="zones-a-faibles-emissions-mobilite.html"
+							title="Consulter la page Zones à faibles émissions mobilité (ZFE-m)">
+								
+				
+									Zones à faibles émissions mobilité (ZFE-m) 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="information.html"
+							title="Consulter la page Information">
+								
+				
+									Information 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+									
+									</ul>
+								
+							
+						</div>
+												
+							
+						<div class="rubrique-racine actif">
+								
+							
+							
+									
+								
+								<a href="previsions,10741.html" title="Consulter la page Prévisions">
+								
+								<span style='text-transform: uppercase;'>Prévisions</span>
+									<div id="logo_rubrique"><img class="spip_logos" alt="" src="IMG/rubon10736.png?1667986561" width="40" height="40"></div>
+						
+						
+	
+	
+
+	 
+									
+							
+							</a>
+														
+							
+								
+									<ul class="sous-menu">
+								
+								
+									
+										<li class="">
+										
+										<span class="arrow-menu"></span>
+											
+											
+
+							 <a
+							href="previsions,10741.html"
+							title="Consulter la page Prévisions">
+								
+				
+									Prévisions 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="previsions-detaillees,10740.html"
+							title="Consulter la page Prévisions détaillées">
+								
+				
+									Prévisions détaillées 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="calendrier-bison-fute,10739.html"
+							title="Consulter la page Calendrier Bison Futé">
+								
+				
+									Calendrier Bison Futé 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="demain,10737.html"
+							title="Consulter la page Demain">
+								
+				
+									Demain 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="autre-date,10738.html"
+							title="Consulter la page Autre date">
+								
+				
+									Autre date 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="jours-hors-chantiers,11144.html"
+							title="Consulter la page Jours hors chantiers ">
+								
+				
+									Jours hors chantiers 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="chantiers-de-longue-duree.html"
+							title="Consulter la page Chantiers de longue durée">
+								
+				
+									Chantiers de longue durée 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+									
+									</ul>
+								
+							
+						</div>
+												
+							
+						<div class="rubrique-racine">
+								
+							
+							
+									
+								
+						
+	 <a href="transporteurs.html" title="Consulter la page Transporteurs"><div id="logo_rubrique"><img class="spip_logos" alt="" src="IMG/rubon37.png?1667986531" width="40" height="40"></div>
+	
+
+	 
+									
+									<span style='text-transform: uppercase;'>Transporteurs</span>
+								
+							
+							</a>
+														
+							
+								
+									<ul class="sous-menu">
+								
+								
+									
+										<li class="">
+										
+										<span class="arrow-menu"></span>
+											
+											
+
+							 <a
+							href="actualites.html"
+							title="Consulter la page Actualités">
+								
+				
+									Actualités 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="arretes-de-circulation.html"
+							title="Consulter la page Arrêtés de circulation">
+								
+				
+									Arrêtés de circulation 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="interdictions-de-circulation.html"
+							title="Consulter la page Interdictions de circulation">
+								
+				
+									Interdictions de circulation 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="derogations-de-circulation.html"
+							title="Consulter la page Dérogations de circulation">
+								
+				
+									Dérogations de circulation 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="restrictions-pays-limitrophes.html"
+							title="Consulter la page Restrictions pays limitrophes">
+								
+				
+									Restrictions pays limitrophes 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+									
+									</ul>
+								
+							
+						</div>
+												
+							
+						<div class="rubrique-racine">
+								
+							
+							
+									
+								
+						
+	 <a href="acces-aux-donnees.html" title="Consulter la page Accès aux données"><div id="logo_rubrique"><img class="spip_logos" alt="" src="IMG/rubon64.png?1667986545" width="40" height="40"></div>
+	
+
+	 
+									
+									<span style='text-transform: uppercase;'>Accès aux données</span>
+								
+							
+							</a>
+														
+							
+								
+									<ul class="sous-menu">
+								
+								
+									
+										<li class="">
+										
+										<span class="arrow-menu"></span>
+											
+											
+
+							 <a
+							href="s-abonner.html"
+							title="Consulter la page S&#8217;abonner">
+								
+				
+									S’abonner 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="21-recapitulatif.html"
+							title="Consulter la page Récapitulatif">
+								
+				
+									Récapitulatif 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="donnees-sur-le-rrn.html"
+							title="Consulter la page Données sur le RRN">
+								
+				
+									Données sur le RRN 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+								
+								
+									
+										<li class="">
+										
+										
+											
+											
+
+							 <a
+							href="directive-sti.html"
+							title="Consulter la page Directive STI">
+								
+				
+									Directive STI 
+									
+								
+												
+											
+										</a>
+										<div style="clear:both;"></div>
+										</li>
+										
+									
+									
+									</ul>
+								
+							
+						</div>
+						
+							
+						<div style="clear:both;"></div>
+					</div>
+
+			</div>
+			<div class="clear"></div>
+			
+	</div>
+<!--	<img id="ombre-header" src="extensions/bisonfute/_images/bottom_shadow.png" alt="" class="clear">-->
+	
+	<div id="block-listinfo-head">
+		<div id="block-info-refresh">
+			<span class="arrow"></span>
+			<img class="logo-notrad" src="extensions/bisonfute/_images/warning-no-trad.png" alt="">
+			<span class="text">
+				
+					
+						Dernière mise à jour
+						<span id="info-refresh-date"></span>
+					
+				
+			</span>
+		</div>
+		<div id="block-info-trad">
+			<span class="arrow"></span>
+			<img class="logo-notrad" src="extensions/bisonfute/_images/warning-no-trad.png" alt="">
+			<span class="text">
+				
+					
+						Certains contenus n'ont pas de traduction.
+					
+				
+			</span>
+		</div>
+	</div>
+</div>
+
+<div id="popup" style="display:none"></div>
+<div id="black_popup" style="display:none"></div>
+<script>
+	this.verifierModeDaltonien();
+	this.setBandeauQuestionnaire();
+</script>
+<!-- Fin header -->			<div class="full"> 
+				
+					<!-- Debut bloc ariane -->
+<div class="breadCrumbHolder module">
+	<div class="breadCrumb module">
+		<ul>
+			<li>
+					
+					
+						<a href="index.html" class="lienAriane" title="Afficher la page Accueil">
+						Accueil
+					
+				
+			</a></li>
+			
+					
+					
+						<li>
+							<!-- M44632 - pb retour fil ariane : pb à cause des nouveaux raccourcis -->
+							<!-- Gestion affichage et liens de la rubrique de niveau 2 (après Accueil donc) -->
+							
+								<a class="lienAriane" href="previsions,10741.html" title="Afficher la page Prévisions">Prévisions
+								
+								 
+							
+							
+							</a>
+						</li>
+					
+						<li>
+							<!-- M44632 - pb retour fil ariane : pb à cause des nouveaux raccourcis -->
+							<!-- Gestion affichage et liens de la rubrique de niveau 2 (après Accueil donc) -->
+							
+							<a class="lienAriane" href="previsions-detaillees,10740.html"  title="Afficher la page Prévisions détaillées">
+									Prévisions détaillées
+							
+							
+							</a>
+						</li>
+					
+					
+					
+						
+						
+							
+								<li style="background:white;">
+									<span>
+										
+											Du 18/12 au 24/12
+										
+									</span>
+								</li>
+							
+						
+					
+			
+		</ul>
+	</div>
+</div>
+<!-- Fin bloc ariane -->					
+					
+					
+					
+					<input type="hidden" id="periode" value="">
+					<div id="rubrique-onglet-trafic"  data-title="Du 18/12 au 24/12">
+						<!-- <img class="ombre-background-left" src="extensions/bisonfute/_images/ombre_gauche_traffic.png" alt="">
+						<img class="ombre-background-right" src="extensions/bisonfute/_images/ombre_droite_traffic.png" alt=""> -->
+					
+						<nav id="onglets">
+							<ul>
+								
+									
+										<li class="onglet actif"> 
+											<img class="ombre-onglet-gauche" src="extensions/bisonfute/_images/sep_onglet_gauche.png" alt="">
+										
+											
+											
+												
+	 <a href="du-18-12-au-24-12.html" title="Afficher la page Du 18/12 au 24/12">
+	
+
+	
+									
+									 
+									Du 18/12 au 24/12
+								
+							
+											</a>
+											<img class="ombre-onglet" src="extensions/bisonfute/_images/sep_onglet.png" alt="">
+										
+								
+							
+										</li>
+											
+								
+							</ul>
+						</nav>
+						<div class="span-menuHarmonisation degrade">
+							<!-- Debut fiche rubr_secteur_harmonisation -->	
+
+	
+		
+			<!-- Debut bloc articleHarmonisation -->
+
+	
+		 
+		<div  id="article">
+			<a class="bf-imprimer-bouton" target="_blank" title="Imprimer l'article, nouvelle fenêtre" href="imprimer,article11861.html">  </a>
+			<div class="contenu-article">
+				<p><!--metabfprevision(18/12/2026,24/12/2026)--></p>
+
+<h4>Généralités sur la période</h4>
+<p>Les vacances de fin d’année débutent ce week-end pour deux semaines complètes, avec des dates de congés scolaires coïncidant avec celles de la Belgique, du Luxembourg et des Pays-Bas. Dans le sens des départs, les principales difficultés de circulation sont attendues vendredi 18, mercredi 23 et jeudi 24 décembre, en Auvergne-Rhône-Alpes et en Île-de-France. Dans le sens des retours, les perturbations les plus importantes sont prévues jeudi 24 décembre, dans le Sud-Ouest.</p>
+
+<h4 align="center"><i>Autoroute A13&nbsp;: fermeture du sens Paris-Province du 16 novembre 2026 à fin août 2027</i></h4>
+<p><i>Des travaux de confortement du tunnel de Saint-Cloud (tube-Nord sens Paris-province) nécessitent <strong>la fermeture 24h/24 de l&#8217;autoroute A13 dans le sens Paris-Rouen</strong>, entre le boulevard périphérique (porte d&#8217;Auteuil) et l&#8217;échangeur avec la D182 et l&#8217;A86 (COFIROUTE Tunnel DUPLEX) au niveau de la commune de Vaucresson, depuis le 16 novembre 2026 et jusqu’à la fin août 2027.</p>
+
+<p>Cette fermeture impacte les conditions de circulation dans l’Ouest de l’Ile-de-France et les liaisons dans le sens Paris vers Rouen, qu’il convient donc d’anticiper lors de la programmation des déplacements.</p>
+
+<p><strong>Des itinéraires alternatifs</strong> ont été mis en place pour permettre de rejoindre la Normandie depuis l’Ouest parisien, un par la RD910 puis la RN118, avec des possibilités de rejoindre l’A86, la RN12 puis l’A12 et l’A13 plus à l’ouest, et un autre par la RN13 puis l’A14, permettant de rejoindre l’A13 plus à l’ouest. En ce qui concerne l’itinéraire par l’A14, le premier Ministre a décidé de <strong>la gratuité en semaine du péage de Montesson, du lundi au vendredi, hors jours fériés</strong>.</p>
+
+<p><strong>Les transports en commun offrent également une alternative</strong> pour les trajets dans l’Ouest de l’Île-de-France et vers la Normandie.
+<span style="display:block;"></span><strong>Plus d’informations&nbsp;:</strong></p>
+
+<ul class="spip"><li> Retrouvez tous les détails relatifs à cette fermeture sur <a href="https://www.dir.ile-de-france.developpement-durable.gouv.fr/travaux-de-confortement-du-tunnel-de-saint-cloud-a1942.html" class='spip_out' rel='external'>le site de la Direction des Routes d’Île-de-France (DIRIF)</a></li><li> Consultez sur <a href="https://www.bison-fute.gouv.fr/index.html" class='spip_out' rel='external'>le site de Bison futé</a>, ou sur son application mobile, les conditions de trafic en temps réel et l’état des routes (Menu Trafic Maintenant).</li><li> Informez-vous sur l’état du trafic en Île-de-France via <a href="https://www.sytadin.fr/" class='spip_out' rel='external'>le site de Sytadin</a>.</i></li></ul>
+<p><strong>Vendredi 18 décembre</strong>, dans le sens des départs, les usagers seront nombreux sur les routes desservant la région Auvergne-Rhône-Alpes, entre le milieu de l’après-midi et le début de la soirée.
+<span style="display:block;"></span>En Île-de-France, les départs en congés, cumulés aux déplacements générés par l’activité économique et aux trajets pendulaires devraient engendrer une circulation importante sur l’A6 et l’A10 à partir du début de l’après-midi et persister jusqu’en début de soirée.</p>
+
+<p><strong>Mercredi 23 décembre</strong>, dans le sens des départs, les axes de la région Auvergne-Rhône-Alpes seront très fréquentés, entre la fin de la matinée et le milieu de la soirée.
+<span style="display:block;"></span>En Île-de-France, à partir de la fin de la matinée, les premiers ralentissements devraient apparaitre. La combinaison des déplacements occasionnés pour les festivités de Noël et des trajets pendulaires devrait rendre la circulation très difficile sur l’ensemble de l&#8217;Île-de-France jusqu&#8217;en fin d’après-midi milieu de soirée.</p>
+
+<p><strong>Jeudi 24 décembre</strong>, dans le sens des départs, de nombreux déplacements sont attendus en région Auvergne Rhône-Alpes, entre la fin de la matinée et le début de la soirée.
+<span style="display:block;"></span>En Île-de-France, les premières difficultés devraient apparaitre dès la fin de matinée. Ces difficultés devraient être accentuées en raison des trajets pendulaires sur l’ensemble de l&#8217;Île-de-France jusqu&#8217;en début de soirée. 
+<span style="display:block;"></span>Dans le sens des retours, les principales difficultés de circulation devraient être observées sur les routes desservant le Sud-Ouest de l&#8217;Hexagone. Elles devraient débuter en milieu de matinée et persister jusqu&#8217;en fin d&#8217;après-midi.</p>
+
+<h3 class="spip">Prévisions détaillées jour par jour</h3>
+<p><span class='spip_document_17262 spip_documents'>
+<img src='IMG/jpg/5_carte-difficultes_18_12_2.jpg' width="2423" height="2440" alt=""></span></p>
+
+<h4>Conseils pour le vendredi 18 décembre</h4>
+<p><strong>Dans le sens des Départs</strong></p>
+
+<ul class="spip"><li> évitez l’autoroute A10, entre Paris et Orléans, de 14h à 18h,</li><li> évitez l’autoroute A6, entre Paris et Nemours, de 15h à 20h,</li><li> évitez l’autoroute A7, entre Lyon et Orange, de 16h à 18h,</li><li> évitez l’autoroute A42, entre Lyon et la jonction avec l&#8217;A40, de 16h à 19h,</li><li> évitez l’autoroute A43, entre Lyon et Chambéry, de 15h à 20h,</li><li> évitez l’autoroute A41, entre Chambéry et la Suisse, de 17h à 19h,</li><li> évitez l’autoroute A46 et la nationale RN346, pour le contournement Est de Lyon, de 15h à 19h.</li></ul>
+<p><span class='spip_document_17263 spip_documents'>
+<img src='IMG/png/Tableau_18122026-D_20261226.png' width="761" height="324" alt=""></span>
+<span style="display:block;"></span><span class='spip_document_17266 spip_documents'>
+<img src='IMG/jpg/5_carte-difficultes_23_12_2-3.jpg' width="2423" height="2440" alt=""></span></p>
+
+<h4>Conseils pour le mercredi 23 décembre</h4>
+<p><strong>Dans le sens des Départs</strong></p>
+
+<ul class="spip"><li> évitez l’autoroute A10, entre Paris et Orléans, de 11h à 16h,</li><li> évitez l’autoroute A6, entre Paris et Nemours, de 10h à 20h, et entre Beaune et Lyon, de 15h à 21h,</li><li> évitez l’autoroute A7, entre Lyon et Orange, de 15h à 18h,</li><li> évitez l’autoroute A46 et la nationale RN346, pour le contournement Est de Lyon, de 16h à 18h,</li><li> évitez l’autoroute A42, entre Lyon et la jonction avec l&#8217;A40, de 17h à 19h,</li><li> évitez l’autoroute A43, entre Lyon et Chambéry, de 16h à 18h,</li><li> évitez le tunnel du Mont-Blanc (RN205), entre la France et l&#8217;Italie, de 14h à 16h.</li></ul>
+<p><span class='spip_document_17270 spip_documents'>
+<img src='IMG/png/Tableau_2026-12-23_D.png' width="762" height="322" alt=""></span>
+<span style="display:block;"></span><span class='spip_document_17268 spip_documents'>
+<img src='IMG/jpg/5_carte-difficultes_24_12_2-2.jpg' width="2423" height="2440" alt=""></span></p>
+
+<h4>Conseils pour le jeudi 24 décembre</h4>
+<p><strong>Dans le sens des Départs</strong></p>
+
+<ul class="spip"><li>évitez l’autoroute A10, entre Paris et Orléans, de 9h à 19h,</li><li> évitez l’autoroute A6, entre Paris et Nemours, de 9h à 19h,</li><li> évitez l’autoroute A7, entre Lyon et Orange, de 11h à 20h,</li><li> évitez le tunnel du Mont-Blanc (RN205), entre la France et l&#8217;Italie, de 10h à 16h,</li><li> évitez l’autoroute A46 et la nationale RN346, pour le contournement Est de Lyon, de 16h à 18h,</li><li> évitez l’autoroute A43, entre Lyon et Chambéry, de 16h à 20h,</li><li> évitez la nationale RN85, entre Grenoble et Gap, de 17h à 20h.</li></ul>
+<p><span class='spip_document_17271 spip_documents'>
+<img src='IMG/png/Tableau_2026-12-24-D.png' width="763" height="308" alt=""></span></p>
+
+<p><strong>Dans le sens des Retours</strong></p>
+
+<ul class="spip"><li> évitez l’autoroute A10, entre Bordeaux et Poitiers, de 11h à 16h,</li><li> évitez l’autoroute A62, entre Toulouse et Bordeaux, de 10h à 18h.</li></ul>
+<p><span class='spip_document_17272 spip_documents'>
+<img src='IMG/png/Tableau_2026-12-24_R.png' width="764" height="199" alt=""></span></p>
+
+<p><span class='spip_document_17273'></span> 
+		<a href="IMG/pdf/Previsions_du_18_au_24_decembre_2026.pdf" class="LienTelecharg" title='Ouvrir le document Previsions détaillées dans une nouvelle fen&ecirc;tre'>Previsions détaillées</a> (format pdf - 1.2 Mo - 10/12/2026)</p>
+				
+			</div>
+		</div>
+	
+
+<!-- Fin bloc articleDoubleColonne -->		
+	<div style="clear:both;"></div>
+
+<!-- Fin fiche rubr_secteur_harmonisation -->						</div>
+						
+						<div style="clear:both;"></div>
+					</div>
+					<div style="clear:both;"></div>
+				
+				
+				<div id="liste_lien_utile">
+				</div>
+				<div></div>
+			</div>
+						<!-- Debut bloc bandeau bandeauH -->
+ 
+<div id="contenu-ctx-horizontal" style="clear:both; margin-top:10px;"></div>
+<div>
+
+
+
+
+
+
+
+
+
+
+
+<!-- Fin bloc bandeau bandeauH -->				
+			<div id = "black_popup" style="display:none">
+
+			</div>
+			<div id="popup" style="display:none" >
+
+
+			</div>
+
+			<!-- Debut bloc footer -->
+<div class="container footer-container">
+	<div class="clear"></div>
+	<div class="footer">
+		
+		<div class="menus-footer">
+			
+				
+					<div>
+						
+							<h3>Informations</h3>
+							<ul class="menu-liste menu-items">
+		
+		<li class="menu-entree item">
+		<a href="mentions-legales.html" title="Mentions l&#233;gales">Mentions légales</a>
+			
+		 
+			 </li>
+		
+		
+		<li class="menu-entree item">
+		<a href="plan-du-site.html" title="Plan du site">Plan du site</a>
+			
+		 
+			 </li>
+		
+		
+		<li class="menu-entree item">
+		<a href="politique-d-accessibilite.html" title="Politique d&#39;accessibilit&#233;">Politique d&#8217;accessibilité</a>
+			
+		 
+			 </li>
+		
+		
+		<li class="menu-entree item">
+		<a href="politique-de-confidentialite.html" title="Protection des donn&#233;es">Protection des données</a>
+			
+		 
+			 </li>
+		
+		
+	</ul>
+					</div>
+					
+					<div>
+						
+							<ul class="menu-liste menu-items paddingtop40">
+		
+		<li class="menu-entree item">
+		<a href="contact.html" title="Contact">Contact</a>
+			
+		 
+			 </li>
+		
+		
+		<li class="menu-entree item">
+		<a href="faq-retrouvez-les-reponses-aux.html" title="FAQ">FAQ</a>
+			
+		 
+			 </li>
+		
+		
+		<li class="menu-entree item">
+		<a href="nous-connaitre.html" title="Nous conna&#238;tre">Nous connaître</a>
+			
+		 
+			 </li>
+		
+		
+	</ul>
+					</div>
+					
+					<div id="footer-info">
+						
+							<h3>Pour en savoir plus</h3>
+							<ul class="menu-liste menu-items">
+		
+		<li class="menu-entree item">
+		<a href="prudence-sur-les-routes,10338.html" title="Conseils de conduite">Conseils de conduite</a>
+			
+				
+		 
+			 </li>
+		
+		
+		<li class="menu-entree item">
+		<a href="aides-aux-deplacements.html" title="Aides aux d&#233;placements">Aides aux déplacements</a>
+			
+		 
+			 </li>
+		
+		
+		<li class="menu-entree item">
+		<a href="developpement-durable.html" title="D&#233;veloppement durable">Développement durable</a>
+			
+		 
+			 </li>
+		
+		
+	</ul>
+					</div>
+					<div id="sites_gouv">
+						
+							<h3>Sites publics</h3>
+							<ul class="menu-liste menu-items sites_gouv">
+		
+		<li class="menu-entree item meteo-france">
+		<a href="http://www.meteofrance.com/accueil" title="M&#233;t&#233;o France">Météo France</a>
+			
+				
+		 
+			 </li>
+		
+		
+		<li class="menu-entree item securite-routiere">
+		<a href="https://www.securite-routiere.gouv.fr/" title="S&#233;curit&#233; routi&#232;re">Sécurité routière</a>
+			
+		 
+			 </li>
+		
+		
+		<li class="menu-entree item">
+		<a href="https://www.data.gouv.fr/fr/" title="Open data">Open data</a>
+			
+		 
+			 </li>
+		
+		
+	</ul>
+					</div>
+				
+			
+		</div>
+		
+		<div class="clear"></div>
+		<div class="footer-bottom">
+			<!-- Debut bloc eregie -->
+<div id="iregie" >
+	<!-- 1st Section Begins : Delivery via OAS JX Tag -->
+	<script type='text/javascript'>
+		/*
+		var oas_position="Top";
+		var OAS_rn = '001234567890'; var OAS_rns = '1234567890';
+		OAS_rn = new String (Math.random()); OAS_rns = OAS_rn.substring (2, 11);
+
+		var oas_page= '/1' + OAS_rns + '@' + oas_position;
+		document.write ('<scr'+'ipt type="text/javascript" src="' + "" + oas_page + '">');
+		document.write ('\<\/scr'+'ipt\>');
+		*/
+	</script>
+	<!-- 1st Section Ends : Delivery via OAS JX Tag -->
+	<!-- 2nd Section Begins : Delivery via OAS NX Tag for non-Javascript Browser -->
+	<noscript> 
+		<a href='/@Top' title="e-regie du site Bison Futé" target='_top'><img src='/@Top' border='0' alt="eregie"></a> 
+	</noscript>
+	<!-- 2nd Section Ends : Delivery via OAS NX Tag -->
+</div>
+<!-- Fin bloc eregie -->			<div id="copyright">
+				&copy; Bison Futé - V2.67.0
+			</div>
+			<a id="lien-bf-mobile" class="lien-mobile" href="/webapp" title="Aller sur le site mobile de Bison Futé">
+				
+				
+				
+				Redirection vers le site mobile
+			</a>
+		</div>
+	</div>
+	
+	<!-- <div class="logo-mariane">
+		
+			
+				<a href="https://www.ecologique-solidaire.gouv.fr/" target="_blank" onclick="return xt_click(this,'C','65','Ministère de la transition écologique et solidaire','S')" title="Ministère de la transition écologique et solidaire, nouvelle fenêtre">
+					<img src="IMG/arton83.jpg" alt="Ministère de la transition écologique et solidaire">
+				</a>
+			
+		
+	</div> -->
+<!-- Ajout du bouton de gestionnaire de cookies -->
+	<script type="text/javascript">
+		$("body .footer .menus-footer div .paddingtop40").append( "<li><button>Gestion des cookies</button></li>" );
+		$("body .footer .menus-footer div .paddingtop40 button").attr("id", "show-cookies-handler");
+	</script>
+</div>
+<!-- Fin bloc footer -->
+	</div>
+	<!-- Fin rubrique-Harmonisation -->
+</body>
+</html>

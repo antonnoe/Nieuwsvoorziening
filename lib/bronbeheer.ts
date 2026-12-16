@@ -2,7 +2,9 @@
 // HARDE REGEL (afgedwongen in code en getest): een domein dat radarbron is, kan nooit nieuwsbron zijn, en omgekeerd.
 // connexionfrance.com is altijd vast verboden als nieuwsbron, ook als de database onbereikbaar is (zie config.ts).
 import { ontdekFeed } from "@/lib/bronontdekking";
-import { BRON_SOORT_LABELS, actieveNieuwsBronnen, laadBronnenLijst, soortVelden, type BronSoortLabel } from "@/lib/motor/bronnenlijst";
+import { isPaginaBron } from "@/lib/motor/bisonfute";
+import { leesBron } from "@/lib/motor/feeds";
+import { BEWUST_UIT, BRON_SOORT_LABELS, actieveNieuwsBronnen, foutTekst, laadBronnenLijst, soortVelden, staatAan, type BronSoortLabel } from "@/lib/motor/bronnenlijst";
 import { isVerbodenBron, kaleHost, zetRadarDomeinen } from "@/lib/motor/config";
 import { TabelOntbreekt, type Opslag } from "@/lib/motor/opslag";
 import { TIJDELIJK_MELDING, logReden } from "@/lib/redactie-melding";
@@ -120,6 +122,45 @@ export async function wijzigBron(opslag: Opslag, id: string, v: { naam?: string;
     return { ok: false, melding: e instanceof TabelOntbreekt ? MELDING_GEEN_TABEL : "De wijziging kon niet worden bewaard." };
   }
   return { ok: true, melding: "Bewaard." };
+}
+
+/** Leest een bron één keer op proef. Null als het lukt, anders de technische fout. Een feed moet minstens één item geven. */
+export async function proefLezen(bron: BronRij, fetchFn: typeof fetch = fetch, nu = Date.now()): Promise<string | null> {
+  try {
+    const items = await leesBron(bron, fetchFn, nu);
+    return items.length || isPaginaBron(bron.feed) ? null : "geen nieuws gevonden";
+  } catch (e) {
+    return (e instanceof Error ? e.message : String(e)).slice(0, 160) || "onbekende fout";
+  }
+}
+
+/**
+ * Zet een nieuwsbron aan of uit. Aanzetten leest de bron eerst op proef: lukt dat niet, dan blijft hij uit en staat de reden erbij.
+ * Alleen nieuwsbronnen: een tipgever uitzetten zou zijn domein vrijgeven als nieuwsbron.
+ */
+export async function schakelBron(opslag: Opslag, id: string, aan: boolean, fetchFn: typeof fetch = fetch, nu = Date.now()): Promise<BronUitkomst> {
+  const l = await lijstVoorSchrijven(opslag);
+  if ("melding" in l) return { ok: false, melding: l.melding };
+  const rij = l.rijen.find((r) => r.id === id);
+  if (!rij || rij.soort !== "nieuws") return { ok: false, melding: "Deze bron bestaat niet meer." };
+  if (staatAan(rij) === aan) return { ok: true, melding: `${rij.naam} stond al ${aan ? "aan" : "uit"}.` };
+  if (!aan && isLaatsteNieuwsbron(l.rijen, rij)) return { ok: false, melding: MELDING_LAATSTE_NIEUWSBRON };
+  if (aan && BEWUST_UIT[id]) return { ok: false, melding: `${rij.naam}: ${BEWUST_UIT[id]}` };
+  if (aan && (isVerbodenBron(rij.feed) || isVerbodenBron(rij.domein))) return { ok: false, melding: MELDING_RADAR_NIET_NIEUWS };
+  try {
+    if (!aan) {
+      await opslag.bronWijzig(id, { actief: false });
+      return { ok: true, melding: `${rij.naam} staat uit.` };
+    }
+    const fout = await proefLezen(rij, fetchFn, nu);
+    await opslag.bronGelezen([{ id, gelezenOp: new Date(nu).toISOString(), items: !fout, fout }]);
+    if (fout) return { ok: false, melding: `${rij.naam} blijft uit. ${foutTekst(fout)}` };
+    await opslag.bronWijzig(id, { actief: true, status: "ACTIVE" });
+    return { ok: true, melding: `${rij.naam} staat aan. De nieuwsmotor leest hem vanaf de volgende ronde.` };
+  } catch (e) {
+    logReden("bron schakelen", e);
+    return { ok: false, melding: e instanceof TabelOntbreekt ? MELDING_GEEN_TABEL : "De wijziging kon niet worden bewaard." };
+  }
 }
 
 /** Is dit de enige actieve nieuwsbron die de motor nog zou oogsten? Dan mag hij niet weg of uit. */

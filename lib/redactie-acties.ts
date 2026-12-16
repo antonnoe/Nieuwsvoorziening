@@ -6,7 +6,7 @@ import { MigratieOntbreekt, type Opslag, type OpgeslagenBericht } from "@/lib/mo
 import { RadarOntbreekt } from "@/lib/motor/radar";
 import { MELDING_AL_AFGEHANDELD } from "@/lib/redactie-maak-bericht";
 import type { BeeldCredit, BronSoort } from "@/lib/motor/types";
-import { voegBronToe, verwijderBron, wijzigBron } from "@/lib/bronbeheer";
+import { schakelBron, voegBronToe, verwijderBron, wijzigBron } from "@/lib/bronbeheer";
 import { TIJDELIJK_MELDING, logReden } from "@/lib/redactie-melding";
 import { maakBerichtUitTip, type MaakOpties } from "@/lib/redactie-maak-bericht";
 import { leesOpdracht, peilBesluitUitvoeren, radarBesluitUitvoeren } from "@/lib/redactie";
@@ -232,6 +232,11 @@ export async function voerActieUit(opslag: Opslag, toegang: Toegang, f: Record<s
       }
       case "bron-wijzig": {
         const u = await wijzigBron(opslag, id, { naam: f.naam, soort: f.soort });
+        return klaar(u.ok, u.melding);
+      }
+      case "bron-aan":
+      case "bron-uit": {
+        const u = await schakelBron(opslag, id, f.actie === "bron-aan", fetchFn, opties.nu);
         return klaar(u.ok, u.melding);
       }
       case "bron-weg": {
