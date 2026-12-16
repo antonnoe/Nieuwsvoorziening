@@ -148,11 +148,20 @@ export function kiesUitleg(b: BerichtVoorUitleg, items: UitlegItem[] | null | un
   if (!items || items.length === 0) return null;
   if (b.categorie !== "politiek") items = items.filter((i) => i.type !== "instituut");
   if (items.length === 0) return null;
-  const hooi = normaliseer([b.kop, b.samenvatting, ...b.bronnen.map((x) => x.origineleKop || "")].join(" \n "));
+  const eigen = normaliseer([b.kop, b.samenvatting].join(" \n "));
+  const koppen = b.bronnen.map((x) => normaliseer(x.origineleKop || "")).filter(Boolean);
+  // Een begrip of instelling die alleen in bronkoppen staat, telt pas als minstens de helft van de koppen die term noemt (16-12-2026:
+  // één losse kop over de présidentielle gaf bij de kernreactoren uitleg over de presidentsverkiezingen). Een dossierterm is specifiek genoeg.
+  const telt = (item: UitlegItem, term: string) => {
+    if (termKomtVoor(eigen, term)) return true;
+    if (item.type === "dossier") return koppen.some((k) => termKomtVoor(k, term));
+    const raak = koppen.filter((k) => [...item.fr, ...item.nl].some((t) => termKomtVoor(k, t))).length;
+    return raak * 2 >= koppen.length && koppen.some((k) => termKomtVoor(k, term));
+  };
   let beste: { t: Treffer; rang: number; lengte: number; volgorde: number } | null = null;
   items.forEach((item, volgorde) => {
     let langste = "";
-    for (const term of [...item.fr, ...item.nl]) if (term.length > langste.length && termKomtVoor(hooi, term)) langste = term;
+    for (const term of [...item.fr, ...item.nl]) if (term.length > langste.length && telt(item, term)) langste = term;
     if (!langste) return;
     const kandidaat = { t: { item, term: langste }, rang: RANG[item.type], lengte: normaliseer(langste).length, volgorde };
     if (!beste || kandidaat.rang < beste.rang || (kandidaat.rang === beste.rang && (kandidaat.lengte > beste.lengte || (kandidaat.lengte === beste.lengte && kandidaat.volgorde < beste.volgorde)))) beste = kandidaat;

@@ -2,7 +2,7 @@
 import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { laadUitleg, laadUitlegIds, metUitlegHref, wisRegisterGeheugen, type BerichtVoorUitleg, laadUitlegLinks } from "../lib/uitleg";
+import { laadUitleg, laadUitlegIds, metUitlegHref, wisRegisterGeheugen, type BerichtVoorUitleg, laadUitlegLinks, kiesUitleg, valideerRegister } from "../lib/uitleg";
 import { metUitlegRegel } from "../lib/inbed";
 
 const REG = JSON.parse(readFileSync(new URL("./fixtures/fp-context-2026-12-04.json", import.meta.url), "utf8"));
@@ -51,4 +51,11 @@ test("uitleglinks voor de API: zelfde ids als het label, met titel, soort en lin
   wisRegisterGeheugen();
   const kapot = (async () => { throw new Error("uit"); }) as unknown as typeof fetch;
   assert.equal((await laadUitlegLinks([wonen], { haal: kapot })).size, 0);
+});
+test("één losse bronkop bepaalt de uitleg niet: kernreactoren krijgen geen presidentsverkiezingen", () => {
+  const items = valideerRegister(REG)!;
+  const b = JSON.parse(readFileSync(new URL("./fixtures/echt-bericht-kernreactoren-2026-12-08.json", import.meta.url), "utf8")) as BerichtVoorUitleg;
+  assert.equal(kiesUitleg(b, items), null);
+  const verkiezing = { ...b, bronnen: [{ origineleKop: "Présidentielle 2027 : les candidats" }, { origineleKop: "Les candidats en campagne" }] };
+  assert.equal(kiesUitleg(verkiezing, items)?.item.id, "verkiezingen");
 });
