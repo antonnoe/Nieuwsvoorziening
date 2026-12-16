@@ -2,7 +2,7 @@
 import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { laadUitleg, laadUitlegIds, metUitlegHref, wisRegisterGeheugen, type BerichtVoorUitleg } from "../lib/uitleg";
+import { laadUitleg, laadUitlegIds, metUitlegHref, wisRegisterGeheugen, type BerichtVoorUitleg, laadUitlegLinks } from "../lib/uitleg";
 import { metUitlegRegel } from "../lib/inbed";
 
 const REG = JSON.parse(readFileSync(new URL("./fixtures/fp-context-2026-12-04.json", import.meta.url), "utf8"));
@@ -41,4 +41,14 @@ test("link en onderregel", () => {
   assert.equal(metUitlegRegel("Politiek", true), "Politiek · met uitleg");
   assert.equal(metUitlegRegel("Politiek", false), "Politiek");
   assert.equal(metUitlegRegel("Afzender · Politiek", true), "Afzender · Politiek · met uitleg");
+});
+test("uitleglinks voor de API: zelfde ids als het label, met titel, soort en link; bij storing leeg", async () => {
+  const t = teller();
+  const links = await laadUitlegLinks(Object.values(B), { haal: t.haal });
+  assert.deepEqual([...links.keys()].sort(), [...(await laadUitlegIds(Object.values(B), { haal: t.haal }))].sort());
+  assert.equal(links.get(WONEN)!.type, "dossier");
+  assert.equal(links.get(WONEN)!.url, (await laadUitleg(wonen, { haal: t.haal }))!.href);
+  wisRegisterGeheugen();
+  const kapot = (async () => { throw new Error("uit"); }) as unknown as typeof fetch;
+  assert.equal((await laadUitlegLinks([wonen], { haal: kapot })).size, 0);
 });

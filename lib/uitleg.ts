@@ -211,7 +211,12 @@ export async function laadUitleg(b: BerichtVoorUitleg, opt: { haal?: typeof fetc
  *  maar het register wordt één keer per aanroep geladen, niet per bericht. Voor het label "Met uitleg" op kaarten en in /inbed.
  *  Zonder berichten wordt het register niet eens opgehaald. Zonder register of bij storing: lege set. Faalt nooit. */
 export async function laadUitlegIds(berichten: BerichtVoorUitleg[], opt: { haal?: typeof fetch; nu?: number; aan?: boolean } = {}): Promise<Set<string>> {
-  const uit = new Set<string>();
+  return new Set((await laadUitlegLinks(berichten, opt)).keys());
+}
+/** De uitleglink per bericht-id, voor het veld `uitleg` in de publieke API (nlfr-v2 en infofrankrijk-next). Zelfde logica, faalt nooit. */
+export interface UitlegLinkPubliek { titel: string; type: UitlegType; url: string }
+export async function laadUitlegLinks(berichten: BerichtVoorUitleg[], opt: { haal?: typeof fetch; nu?: number; aan?: boolean } = {}): Promise<Map<string, UitlegLinkPubliek>> {
+  const uit = new Map<string, UitlegLinkPubliek>();
   try {
     if (!(opt.aan ?? UITLEG_AAN)) return uit;
     if (berichten.length === 0) return uit;
@@ -219,7 +224,8 @@ export async function laadUitlegIds(berichten: BerichtVoorUitleg[], opt: { haal?
     if (!items) return uit;
     for (const b of berichten) {
       const t = kiesUitleg(b, items);
-      if (t && uitlegLink(t.item.bestemming, b.id)) uit.add(b.id);
+      const url = t && uitlegLink(t.item.bestemming, b.id);
+      if (t && url) uit.set(b.id, { titel: t.item.titel, type: t.item.type, url });
     }
   } catch { /* geen label */ }
   return uit;

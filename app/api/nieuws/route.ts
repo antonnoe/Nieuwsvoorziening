@@ -1,4 +1,5 @@
 import { geenOpslag, geldigKanaal, geldigeCategorie, jsonAntwoord, leesOpslag, opties, publiekBericht } from "@/lib/motor/api";
+import { laadUitlegLinks } from "@/lib/uitleg";
 
 export const dynamic = "force-dynamic";
 export const OPTIONS = (req: Request) => opties(req);
@@ -17,7 +18,9 @@ export async function GET(req: Request) {
   const peil = ["1", "true"].includes((u.searchParams.get("peil") || "").toLowerCase());
   try {
     const lijst = await opslag.berichten({ categorie, limiet, peil, kanaal });
-    return jsonAntwoord(req, { aantal: lijst.length, berichten: lijst.map((b) => publiekBericht(b, false)) });
+    // `uitleg` (16-12-2026, alleen toegevoegd): link naar France Politique, of null. Bij een storing daar is het overal null.
+    const uitleg = await laadUitlegLinks(lijst);
+    return jsonAntwoord(req, { aantal: lijst.length, berichten: lijst.map((b) => ({ ...publiekBericht(b, false), uitleg: uitleg.get(b.id) ?? null })) });
   } catch {
     return jsonAntwoord(req, { fout: "Berichten konden niet worden gelezen." }, 502);
   }

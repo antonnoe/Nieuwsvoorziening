@@ -6,6 +6,7 @@ import { eisToegang, leesMelding } from "@/lib/redactie-pagina";
 import { TIJDELIJK_MELDING } from "@/lib/redactie-melding";
 import { laadPeilVragen } from "@/lib/redactie-peil";
 import { redenTekst } from "@/lib/redactie";
+import { laadUitlegIds } from "@/lib/uitleg";
 import { UITLEG_VOORSTELLEN, VANDAAG_DAGEN, verdeelVandaag } from "@/lib/redactie-vandaag";
 
 type SP = Promise<{ m?: string; ok?: string }>;
@@ -20,6 +21,7 @@ export default async function Vandaag({ searchParams }: { searchParams: SP }) {
   const korten = await opslag.overheidKortLijst({ limiet: 100, sindsIso: new Date(Date.now() - VANDAAG_DAGEN * 86400_000).toISOString(), metWeg: true }).catch(() => []);
   const kortenLive = korten.filter((k) => k.redactie !== "weg");
   const { live, voorstellen, tegengehouden, weg } = verdeelVandaag(lijst || []);
+  const metUitleg = await laadUitlegIds([...live, ...voorstellen]);
   return (
     <>
       <Melding melding={melding} />
@@ -30,12 +32,12 @@ export default async function Vandaag({ searchParams }: { searchParams: SP }) {
       <p className="stil">Alles staat al live. Haal weg wat niet deugt.</p>
       {!lijst && <p className="melding fout">De berichten konden niet worden gelezen. Probeer het zo opnieuw.</p>}
       {lijst && live.length === 0 && <p className="stil">De laatste twee dagen staat er nog niets live.</p>}
-      <div className="lijst">{live.map((b) => <Rij key={b.id} b={b} />)}</div>
+      <div className="lijst">{live.map((b) => <Rij key={b.id} b={b} metUitleg={metUitleg.has(b.id)} />)}</div>
       {voorstellen.length > 0 && (
         <section className="voorstellen">
           <h2>Voorstellen ({voorstellen.length})</h2>
           <p className="stil">{UITLEG_VOORSTELLEN}</p>
-          <div className="lijst">{voorstellen.map((b) => <Rij key={b.id} b={b} plaatsKnop />)}</div>
+          <div className="lijst">{voorstellen.map((b) => <Rij key={b.id} b={b} plaatsKnop metUitleg={metUitleg.has(b.id)} />)}</div>
         </section>
       )}
       {korten.length > 0 && (
