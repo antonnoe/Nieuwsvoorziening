@@ -9,7 +9,9 @@ import type { BeeldCredit, BronSoort } from "@/lib/motor/types";
 import { voegBronToe, verwijderBron, wijzigBron } from "@/lib/bronbeheer";
 import { TIJDELIJK_MELDING, logReden } from "@/lib/redactie-melding";
 import { maakBerichtUitTip, type MaakOpties } from "@/lib/redactie-maak-bericht";
-import { peilBesluitUitvoeren, radarBesluitUitvoeren } from "@/lib/redactie";
+import { leesOpdracht, peilBesluitUitvoeren, radarBesluitUitvoeren } from "@/lib/redactie";
+import { CJ_PAD, bewaarCjBanner, zetCafeJeudi } from "@/lib/cafejeudi";
+import { KANALEN } from "@/lib/motor/types";
 import { peilMelding } from "@/lib/redactie-peil";
 import { PEIL_BESLUITEN, type PeilBesluit } from "@/lib/motor/types";
 import { magTochPlaatsen } from "@/lib/redactie-vandaag";
@@ -190,6 +192,31 @@ export async function voerActieUit(opslag: Opslag, toegang: Toegang, f: Record<s
         const u = await peilBesluitUitvoeren(opslag, id, keuze);
         if (!u.ok) return klaar(false, u.status === 409 ? "Deze vraag is al beantwoord." : "Deze vraag bestaat niet meer.", "/redactie/peil");
         return klaar(true, peilMelding(keuze), "/redactie/peil");
+      }
+      case "bewerk": {
+        // Kop, samenvatting en rubriek verbeteren; daarna laat de motor dit bericht met rust (handmatig_op).
+        if (!ID_VORM.test(id) || !(await opslag.redactieBericht(id))) return klaar(false, "Dit bericht bestaat niet.");
+        const l = leesOpdracht({ id, actie: "bewerk", kop: f.kop, samenvatting: f.samenvatting, categorie: f.categorie });
+        if ("fout" in l) return klaar(false, `Niet bewaard. ${l.fout.charAt(0).toUpperCase()}${l.fout.slice(1)}`);
+        await opslag.bewerkBericht(id, l.opdracht.bewerk!);
+        return klaar(true, "Bewaard. De motor past dit bericht niet meer zelf aan.");
+      }
+      case "kanalen": {
+        // De vinkjes "Waar staat dit bericht?": een niet aangevinkt vakje komt niet mee in het formulier en betekent dus uit.
+        const b = ID_VORM.test(id) ? await opslag.redactieBericht(id) : null;
+        if (!b) return klaar(false, "Dit bericht bestaat niet.");
+        for (const k of KANALEN) {
+          const aan = f[`kanaal-${k}`] === "1";
+          if ((b.kanalen?.[k] !== false) !== aan) await opslag.zetKanaal(id, k, aan);
+        }
+        return klaar(true, "Bewaard.");
+      }
+      case "cj-ja":
+      case "cj-nee":
+      case "cj-banner": {
+        if (toegang.rol !== "beheerder") return klaar(false, "Alleen de beheerder kan dit.", "/redactie");
+        const u = f.actie === "cj-banner" ? await bewaarCjBanner(f, fetchFn) : await zetCafeJeudi(f.actie === "cj-ja", fetchFn);
+        return klaar(u.ok, u.melding, CJ_PAD);
       }
       case "maak-bericht": {
         if (!ID_VORM.test(id)) return klaar(false, "Deze tip bestaat niet meer.");

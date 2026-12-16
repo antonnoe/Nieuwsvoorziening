@@ -117,3 +117,11 @@ body:has(.rd) .net, body:has(.rd) footer, body:has(.rd) .sla-over { display: non
 /* Overheidsberichtjes (28-11-2026) */
 .rd details.overheidkort { margin-top: 12px; }
 .rd .kort .rij { min-height: 56px; }
+
+/* Eén adres voor de redactie (16-12-2026): Café Jeudi en berichten verbeteren */
+.rd textarea, .rd input[type="time"], .rd input[type="url"] { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--lijn); background: var(--kaart); color: var(--inkt); font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
+.rd textarea:focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; }
+.rd .twee-velden { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rd .twee-velden > div { min-width: 0; }
+.rd label.vinkje { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 0; font-size: 16px; cursor: pointer; }
+.rd label.vinkje input { width: 24px; height: 24px; flex: none; accent-color: var(--maroon); }

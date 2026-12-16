@@ -150,6 +150,12 @@ Eén eenvoudige, mobiele redactie-app op `/redactie` (besluit 28-11-2026, keuze 
     - Melding bij een nieuwsbron zonder nieuws: "Op dit adres vonden we geen nieuws om te lezen. Probeer het adres van de nieuwspagina zelf, of vraag Anton." (het woord feed komt niet meer in een scherm voor).
     - Plaatsen met beeld (28-11-2026, `plaatsBericht` in `lib/redactie-acties.ts`, tests onderaan `test/herstel-redactie2.test.ts`): elke rij in "Niet geplaatst door de machine" die `magTochPlaatsen` haalt heeft een eigen knop "Plaatsen" (48px, POST-formulier, `Rij` met `plaatsKnop`; tik op de rij opent nog het bericht). Dezelfde functie draait bij "Toch plaatsen" op de berichtpagina. Heeft het bericht geen `beeld_url`, dan eerst `illustratieResultaatMetModel` (zelfde keuze als stap 6b: model, terugval trefwoorden, de 13 nieuwste zichtbare berichten hard uitgesloten) en `zetBeeld`; mislukt dat, dan wordt toch geplaatst. Daarna status gepubliceerd en `gepubliceerd_op` op nu (altijd, ook als er al een datum stond, zodat het bericht bovenaan Vandaag komt; `zetStatus` heeft een optionele derde parameter). Meldingen: "Geplaatst, met beeld <naam>. Ander beeld nodig? Tik op het bericht.", "Geplaatst. Er is nog geen beeld, tik op het bericht om er een te kiezen." en "Geplaatst." bij een bericht dat al een beeld had.
 
+## Eén adres voor de redactie (16-12-2026)
+Besluit opdrachtgever: geen twee bedieningen meer, alles op `/redactie`. Bovenaan voor de beheerder twee tabs, Nieuws en Café Jeudi (`_componenten/Hoofdtabs.tsx`); een vrijwilliger ziet ze niet.
+- `/redactie/cafejeudi` (alleen beheerder, `lib/cafejeudi.ts`): gaat door ja of nee, en titel, tekst, tijden, kleur en knop van de banner. Niets wordt hier bewaard: lezen via de openbare `GET https://nlfr-menu.vercel.app/api/banner`, wijzigen via `POST /api/cafejeudi` daar, met `REDACTIE_SECRET` (daar `NV_REDACTIE_SECRET`). Voor deze route is nlfr-menu bij uitzondering gewijzigd, in opdracht.
+- `/redactie/bericht/[id]`: "Kop of samenvatting verbeteren" (actie `bewerk`, zelfde grenzen als `/api/redactie`, daarna laat de motor het bericht met rust) en "Waar staat dit bericht?" (actie `kanalen`, vinkjes; niet aangevinkt is uit). Ook voor vrijwilligers.
+- Tests: `test/een-adres.test.ts`.
+
 ## PEIL in de redactie-app (28-11-2026)
 
 Besluit opdrachtgever. Logica in `lib/redactie-peil.ts`, getest in `test/redactie-peil.test.ts`. PEIL zelf wordt nooit aangepast: een antwoord zet alleen de status van een signaal (`peilBesluitUitvoeren` in `lib/redactie.ts`, gedeeld door `POST /api/redactie` en de app).

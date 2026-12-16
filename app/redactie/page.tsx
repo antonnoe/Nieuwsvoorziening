@@ -1,3 +1,4 @@
+import Hoofdtabs from "./_componenten/Hoofdtabs";
 import Melding from "./_componenten/Melding";
 import Onderbalk from "./_componenten/Onderbalk";
 import Rij from "./_componenten/Rij";
@@ -24,6 +25,7 @@ export default async function Vandaag({ searchParams }: { searchParams: SP }) {
   const metUitleg = await laadUitlegIds([...live, ...voorstellen]);
   return (
     <>
+      <Hoofdtabs nu="nieuws" toegang={toegang} />
       <Melding melding={melding} />
       <div className="kopregel">
         <h1>Nieuws vandaag</h1>

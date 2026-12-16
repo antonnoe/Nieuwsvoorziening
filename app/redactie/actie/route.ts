@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   if (!toegang) return doorsturen("/redactie/inloggen");
   const f: Record<string, string> = {};
   try {
-    for (const [k, v] of (await req.formData()).entries()) if (typeof v === "string") f[k] = v.slice(0, 600);
+    for (const [k, v] of (await req.formData()).entries()) if (typeof v === "string") f[k] = v.slice(0, 2000);
   } catch { /* geen formulier */ }
   if (!opslag) return doorsturen(metMelding(f.terug || "/redactie", TIJDELIJK_MELDING, false));
   const u = await voerActieUit(opslag, toegang, f);
