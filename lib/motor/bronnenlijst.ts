@@ -2,6 +2,7 @@
 // dan valt hij terug op data/bronnen.json (plus The Connexion als radarbron). Daarmee werkt alles ook zonder migratie.
 // Hier staat ook de harde scheiding: een domein dat radarbron is, kan nooit nieuwsbron zijn (`zetRadarDomeinen` voedt `isVerbodenBron`).
 import { CONNEXION_SITEMAP_URL, isVerbodenBron, kaleHost, laadBronnen, zetRadarDomeinen } from "./config";
+import { isPaginaBron } from "./bisonfute";
 import type { Opslag } from "./opslag";
 import type { Bron, BronRij, Groep, Regime } from "./types";
 
@@ -85,9 +86,10 @@ export const GEEN_ITEMS_DAGEN = 3;
  * Groen: laatst gelezen en er kwamen items binnen 3 dagen. Rood: de laatste leesbeurt gaf een fout, of al 3 dagen geen items.
  * Grijs: concept, uitgeschakeld of nog nooit gelezen (net getest en toegevoegd).
  */
-export function bronKleur(r: Pick<BronRij, "status" | "actief" | "laatstGelezen" | "laatstItems" | "laatsteFout" | "soort">, nu = Date.now()): BronKleur {
+export function bronKleur(r: Pick<BronRij, "status" | "actief" | "laatstGelezen" | "laatstItems" | "laatsteFout" | "soort"> & { feed?: string }, nu = Date.now()): BronKleur {
   if (!r.actief || (r.soort === "nieuws" && r.status !== "ACTIVE") || !r.laatstGelezen) return "grijs";
   if (r.laatsteFout) return "rood";
+  if (isPaginaBron(r.feed || "")) return "groen"; // Bison Futé heeft buiten drukke periodes terecht niets nieuws
   const t = r.laatstItems ? Date.parse(r.laatstItems) : NaN;
   return Number.isFinite(t) && nu - t <= GEEN_ITEMS_DAGEN * 86400_000 ? "groen" : "rood";
 }
@@ -99,8 +101,26 @@ export function statusTekst(r: Pick<BronRij, "actief" | "status" | "soort" | "la
   if (kleur === "groen") return "Leest goed";
   if (kleur === "rood") return r.laatsteFout ? "Lukt even niet om te lezen" : "Al 3 dagen niets binnengekomen";
   if (!r.actief) return "Staat uit";
-  if (r.soort === "nieuws" && r.status !== "ACTIVE") return "Nog niet in gebruik";
+  if (r.soort === "nieuws" && r.status !== "ACTIVE") return r.laatsteFout ? "Kan niet gelezen worden" : "Staat uit";
   return "Nieuw, wordt getest";
+}
+
+/** Staat deze nieuwsbron aan (wordt hij bij elke ronde gelezen)? */
+export const staatAan = (r: Pick<BronRij, "actief" | "status">) => r.actief && r.status === "ACTIVE";
+
+/** Bronnen die bewust uit blijven, met de reden voor het scherm. */
+export const BEWUST_UIT: Record<string, string> = {
+  "ici-france-bleu": "Deze site staat hergebruik niet toe. Daarom blijft de bron uit.",
+};
+
+/** De technische leesfout in gewone taal. */
+export function foutTekst(fout: string): string {
+  if (/HTTP 40[13]|HTTP 429/.test(fout)) return "De site laat onze nieuwsmotor niet toe.";
+  if (/HTTP 4\d\d/.test(fout)) return "Het ingestelde nieuwsadres bestaat niet.";
+  if (/HTTP 5\d\d/.test(fout)) return "De site heeft zelf een storing.";
+  if (/geen nieuws/.test(fout)) return "Op het ingestelde adres staat geen nieuws dat we kunnen lezen.";
+  if (/opmaak/.test(fout)) return "De site is veranderd, we herkennen de pagina niet meer.";
+  return "De site geeft geen antwoord.";
 }
 
 /** Wat de redactie leest bij een soort (de waarde zelf blijft overheid, pers of NL-BE). */

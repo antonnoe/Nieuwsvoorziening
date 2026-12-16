@@ -5,6 +5,7 @@ import { isVerbodenBron } from "./config";
 import type { Bron, BronItem } from "./types";
 import { zeef } from "./zeef";
 import { kanttekeningToegestaan } from "./kanttekening";
+import { isPaginaBron, leesBisonFute } from "./bisonfute";
 
 function tag(blok: string, naam: string): string {
   const m = blok.match(new RegExp(`<${naam}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${naam}>`, "i"));
@@ -90,6 +91,12 @@ export async function haalFeed(bron: Bron, fetchFn: typeof fetch = fetch, timeou
   }
 }
 
+/** Leest één bron: een feed, of een gewone pagina als de bron geen feed heeft (Bison Futé). Gooit een fout als het lezen mislukt. */
+export async function leesBron(bron: Bron, fetchFn: typeof fetch = fetch, nu = Date.now()): Promise<BronItem[]> {
+  if (isPaginaBron(bron.feed)) return leesBisonFute(bron, (url) => haalFeed({ ...bron, feed: url }, fetchFn), nu);
+  return leesFeed(await haalFeed(bron, fetchFn), bron, nu);
+}
+
 /** Oogst alle bronnen parallel (in kleine groepen); een mislukte bron breekt niets. */
 export async function oogstBronnen(
   bronnen: Bron[],
@@ -106,8 +113,7 @@ export async function oogstBronnen(
       bronnen.slice(i, i + groepGrootte).map(async (bron) => {
         const res: OogstBronResultaat = { bronId: bron.id, ok: false, gelezen: 0, door: 0, geweerd: {} };
         try {
-          const xml = await haalFeed(bron, opties.fetchFn);
-          const alle = leesFeed(xml, bron, nu)
+          const alle = (await leesBron(bron, opties.fetchFn, nu))
             .filter((it) => nu - Date.parse(it.gepubliceerdOp) <= bron.vensterUren * 3600_000 && Date.parse(it.gepubliceerdOp) <= nu + 3600_000)
             .sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp))
             .slice(0, max);

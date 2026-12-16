@@ -1,7 +1,7 @@
 import Melding from "../_componenten/Melding";
 import Onderbalk from "../_componenten/Onderbalk";
 import Terugvelden from "../_componenten/Terugvelden";
-import { BRON_SOORT_LABELS, BRON_SOORT_TEKST, bronKleur, bronSoortLabel, laadBronnenLijst, statusTekst } from "@/lib/motor/bronnenlijst";
+import { BEWUST_UIT, foutTekst, staatAan, BRON_SOORT_LABELS, BRON_SOORT_TEKST, bronKleur, bronSoortLabel, laadBronnenLijst, statusTekst } from "@/lib/motor/bronnenlijst";
 import { logReden, TIJDELIJK_MELDING } from "@/lib/redactie-melding";
 import { eisToegang, leesMelding } from "@/lib/redactie-pagina";
 import { TZ } from "@/lib/site";
@@ -67,11 +67,18 @@ export default async function Bronnen({ searchParams }: { searchParams: SP }) {
             <span className="regel">
               <span><span className={`stip ${kleur}`} aria-hidden="true" />{statusTekst(r, kleur)}</span>
               {tab === "nieuws" && <span>{BRON_SOORT_TEKST[bronSoortLabel(r)]}</span>}
-              <span>Gelezen: {moment(r.laatstGelezen)}</span>
+              <span>{r.laatsteFout ? "Geprobeerd" : "Gelezen"}: {moment(r.laatstGelezen)}</span>
             </span>
+            {tab === "nieuws" && (BEWUST_UIT[r.id] || r.laatsteFout) && <span className="stil">{BEWUST_UIT[r.id] || foutTekst(r.laatsteFout || "")}</span>}
             {beheerder && r.laatsteFout && <details className="techniek"><summary>Technische details</summary><p className="fout-tekst">Laatste fout: {r.laatsteFout}</p></details>}
             {lijst.uitTabel && (
               <>
+                {tab === "nieuws" && !BEWUST_UIT[r.id] && (
+                  <form method="post" action="/redactie/actie">
+                    <Terugvelden actie={staatAan(r) ? "bron-uit" : "bron-aan"} id={r.id} terug={pad} />
+                    <button type="submit" className={`rd-knop ${staatAan(r) ? "zacht" : "hoofd"}`} aria-label={`${r.naam} ${staatAan(r) ? "uitzetten" : "aanzetten"}`}>{staatAan(r) ? "Uitzetten" : "Aanzetten"}</button>
+                  </form>
+                )}
                 <details>
                   <summary>Aanpassen</summary>
                   <form className="veld" method="post" action="/redactie/actie">

@@ -364,17 +364,17 @@
     {
       "id": "bison-fute",
       "naam": "Bison Futé",
-      "feed": "https://www.bison-fute.gouv.fr/rss.xml",
+      "feed": "https://www.bison-fute.gouv.fr/previsions-detaillees,10740.html",
       "domein": "bison-fute.gouv.fr",
       "taal": "fr",
       "land": "FR",
       "groep": "overheid",
       "regime": "overheid",
-      "status": "CONCEPT",
+      "status": "ACTIVE",
       "prioriteit": 2,
       "frankrijkFilter": false,
       "vensterUren": 48,
-      "notitie": "Validated 2026-07-06: /rss.xml -> HTTP 404 and the homepage advertises no feed links. Could not be promoted to ACTIVE."
+      "notitie": "Geen feed: de pagina met verkeersverwachtingen wordt rechtstreeks gelezen (lib/motor/bisonfute.ts, 16-12-2026)."
     },
     {
       "id": "boss",
