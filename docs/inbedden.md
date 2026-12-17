@@ -63,7 +63,7 @@ window.addEventListener("message", function (e) {
 </script>
 ```
 
-Dezelfde frame-ancestors als `/inbed`.
+Dezelfde frame-ancestors als `/inbed`, plus de proefadressen v2.nederlanders.fr en nlfr-v2.vercel.app (17-12-2026; mogen eruit als het nieuwe forum op www.nederlanders.fr staat).
 
 
 ## Blok "Belangrijk voor u?" (04-12-2026)

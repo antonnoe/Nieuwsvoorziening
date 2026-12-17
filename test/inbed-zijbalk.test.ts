@@ -116,10 +116,10 @@ test("geen perslink in de HTML: alleen eigen sites en PEIL; lege staat en onderl
   assert.ok(leeg.includes(ZIJBALK_LEEG) && ZIJBALK_LEEG === "Er is nu geen nieuws.");
 });
 
-test("headers: frame-ancestors gelijk aan /inbed, geen X-Frame-Options, noindex; Hoogte stuurt beide berichten", async () => {
+test("headers: frame-ancestors als /inbed plus de twee proefadressen van het nieuwe forum, geen X-Frame-Options, noindex; Hoogte stuurt beide berichten", async () => {
   const h = await nextConfig.headers!();
   const waarde = (src: string, key: string) => h.find((x: { source: string }) => x.source === src)!.headers.find((k: { key: string }) => k.key === key)?.value;
-  assert.equal(waarde("/inbed/zijbalk", "Content-Security-Policy"), waarde("/inbed", "Content-Security-Policy"));
+  assert.equal(waarde("/inbed/zijbalk", "Content-Security-Policy"), `${waarde("/inbed", "Content-Security-Policy")} https://v2.nederlanders.fr https://nlfr-v2.vercel.app`);
   assert.equal(waarde("/inbed/zijbalk", "X-Frame-Options"), undefined);
   assert.match(waarde("/inbed/zijbalk", "X-Robots-Tag")!, /noindex/);
   const src = readFileSync("app/inbed/Hoogte.tsx", "utf8");

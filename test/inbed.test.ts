@@ -91,6 +91,13 @@ test("headers: frame-ancestors alleen de eigen sites, geen X-Frame-Options, noin
   assert.ok(!h.some((x: { headers: { key: string }[] }) => x.headers.some((y) => y.key.toLowerCase() === "x-frame-options")), "nergens X-Frame-Options");
 });
 
+test("headers: de zijbalk mag ook op de twee proefadressen van het nieuwe Nederlanders.fr, verder nergens op vercel.app", async () => {
+  const h = await nextConfig.headers!();
+  const csp = (bron: string) => h.find((x: { source: string }) => x.source === bron)!.headers.find((y: { key: string }) => y.key === "Content-Security-Policy")!.value as string;
+  assert.ok(csp("/inbed/zijbalk").startsWith(csp("/inbed")), "alles wat op /inbed mag, mag ook op de zijbalk");
+  assert.deepEqual(csp("/inbed/zijbalk").slice(csp("/inbed").length).trim().split(" "), ["https://v2.nederlanders.fr", "https://nlfr-v2.vercel.app"]);
+});
+
 test("de pagina stuurt nv-hoogte naar de ouder en heeft geen kop of voet van de site", () => {
   const hoogte = readFileSync(new URL("../app/inbed/Hoogte.tsx", import.meta.url), "utf8");
   assert.match(hoogte, /type: "nv-hoogte"/);
