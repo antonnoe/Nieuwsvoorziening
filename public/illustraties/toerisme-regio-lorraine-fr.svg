@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Lorraine: beboste heuvels en akkers, een dorpsstraat met lage boerenhuizen met grote poorten, een kerktoren en een mirabellenboom vol gele vruchtjes">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="460" cy="48" r="28" fill="#F1E0DB"/>
+<path d="M120 44q5-5 10 0q5-5 10 0M166 30q5-5 10 0q5-5 10 0M520 34q5-5 10 0q5-5 10 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M0 110C80 94 170 92 260 104C320 112 380 104 460 112C540 120 620 146 680 168V200H0Z" fill="#DDE3E4"/>
+<g fill="#A9B9A6"><circle cx="60" cy="104" r="12"/><circle cx="80" cy="100" r="13"/><circle cx="100" cy="104" r="11"/><circle cx="220" cy="104" r="11"/><circle cx="240" cy="100" r="12"/></g>
+<path d="M0 130C120 118 260 120 400 134C460 140 520 150 580 166V200H0Z" fill="#E6E1DB"/>
+<path d="M0 150C120 138 260 140 400 152M0 168C130 156 270 158 420 170M140 128L180 200M300 134L320 200" fill="none" stroke="#D6D0C8" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M0 130C120 118 260 120 400 134C480 142 560 154 660 170V176C560 162 480 152 400 146C280 136 120 136 0 146Z" fill="#DDE3D6"/>
+<path d="M440 200C480 178 540 168 600 166H904V200Z" fill="#E6E1DB"/>
+<g stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round">
+<rect x="702" y="70" width="18" height="44" fill="#F3E7E4"/>
+<path d="M698 72L711 38L724 72Z" fill="#5E6870"/>
+<path d="M552 128L562 108H648L658 128Z" fill="#CDB4AA"/>
+<rect x="556" y="126" width="98" height="40" fill="#F3E7E4"/>
+<path d="M648 116L658 98H748L758 116Z" fill="#CDB4AA"/>
+<rect x="652" y="114" width="102" height="52" fill="#EFE7DC"/>
+<path d="M748 130L756 114H824L832 130Z" fill="#CDB4AA"/>
+<rect x="752" y="128" width="76" height="38" fill="#F3E7E4"/>
+</g>
+<g fill="#C9B8A4" stroke="#8E867D" stroke-width="1.5"><path d="M574 166V150a14 14 0 0 1 28 0V166Z"/><path d="M670 166V146a16 16 0 0 1 32 0V166Z"/></g>
+<g fill="#F8F1EE" stroke="#6E655D" stroke-width="1.5"><rect x="616" y="136" width="12" height="12"/><rect x="716" y="124" width="12" height="12"/><rect x="736" y="124" width="12" height="12"/><rect x="766" y="138" width="12" height="12"/></g>
+<rect x="716" y="146" width="12" height="20" fill="#800000"/>
+<rect x="708" y="80" width="6" height="9" rx="3" fill="#6E655D"/>
+<path d="M866 170V136M866 148L852 138" stroke="#8E867D" stroke-width="3" stroke-linecap="round"/>
+<circle cx="866" cy="118" r="26" fill="#A9B9A6"/>
+<g fill="#E3C77A" stroke="#C9AE62" stroke-width="0.8"><circle cx="852" cy="110" r="3.4"/><circle cx="866" cy="102" r="3.4"/><circle cx="880" cy="110" r="3.4"/><circle cx="858" cy="124" r="3.4"/><circle cx="874" cy="126" r="3.4"/><circle cx="886" cy="120" r="3.4"/><circle cx="846" cy="122" r="3.4"/><circle cx="868" cy="114" r="3.4"/></g>
+<g fill="#8FA593"><ellipse cx="560" cy="166" rx="12" ry="5"/><ellipse cx="830" cy="167" rx="12" ry="5"/></g>
+<g fill="#D8A9B5"><circle cx="556" cy="163" r="4"/><circle cx="834" cy="163" r="4"/></g>
+</svg>

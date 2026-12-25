@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Basse-Normandie: weiden met heggen, een vakwerkboerderij met rieten dak, een bloeiende appelboom en een bonte koe in de wei">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="520" cy="48" r="28" fill="#F1E0DB"/>
+<path d="M130 46q5-5 10 0q5-5 10 0M176 32q5-5 10 0q5-5 10 0M600 28q5-5 10 0q5-5 10 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M0 122C90 106 200 106 300 118C380 128 460 128 540 140C580 146 610 156 640 168V200H0Z" fill="#DDE3D6"/>
+<path d="M0 150C120 136 260 138 380 150C460 158 540 166 620 180V200H0Z" fill="#D7DFD0"/>
+<path d="M10 120C100 110 200 110 300 122C380 132 460 130 540 142M10 148C130 136 260 138 380 150C460 156 520 162 580 172M126 112C130 126 134 138 136 146M300 122C304 134 306 142 308 150" fill="none" stroke="#A9B9A6" stroke-width="3" stroke-linecap="round"/>
+<g stroke="#8E867D" stroke-width="2" stroke-linecap="round"><path d="M80 116V104M220 114V102M360 126V114"/></g>
+<g fill="#8FA593"><circle cx="80" cy="98" r="10"/><circle cx="220" cy="96" r="10"/><circle cx="360" cy="108" r="10"/></g>
+<path d="M440 200C480 178 560 168 640 168H904V200Z" fill="#D7DFD0"/>
+<path d="M606 118C618 84 638 64 662 60H738C762 64 782 84 794 118Z" fill="#D8CBB0" stroke="#A89E8C" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M662 60H738" stroke="#8FA593" stroke-width="5" stroke-linecap="round"/>
+<path d="M630 96q12-4 24 0M700 84q12-4 24 0M742 100q12-4 24 0" fill="none" stroke="#B8AB90" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="616" y="116" width="168" height="52" fill="#F3E7E4" stroke="#8E867D" stroke-width="1.5"/>
+<path d="M616 140H784M632 116V168M648 116V140M664 116V168M680 116V140M720 116V140M736 116V168M752 116V140M768 116V168M632 140L648 168M768 140L752 168" fill="none" stroke="#6E655D" stroke-width="1.5" stroke-linecap="round"/>
+<g fill="#F8F1EE" stroke="#6E655D" stroke-width="1.5"><rect x="684" y="122" width="14" height="14"/><rect x="740" y="146" width="12" height="14"/></g>
+<path d="M698 168V150a8 8 0 0 1 16 0V168Z" fill="#800000"/>
+<path d="M842 170V132M842 146L828 134M842 140L856 128" stroke="#8E867D" stroke-width="3" stroke-linecap="round"/>
+<circle cx="842" cy="112" r="30" fill="#A9B9A6"/>
+<g fill="#D8A9B5"><circle cx="826" cy="100" r="3"/><circle cx="846" cy="94" r="3"/><circle cx="860" cy="108" r="3"/><circle cx="834" cy="120" r="3"/><circle cx="852" cy="126" r="3"/><circle cx="822" cy="114" r="3"/></g>
+<rect x="580" y="170" width="30" height="13" rx="4" fill="#FFFFFF" stroke="#6E655D" stroke-width="1.5"/>
+<rect x="606" y="165" width="10" height="10" rx="3" fill="#FFFFFF" stroke="#6E655D" stroke-width="1.5"/>
+<g fill="#A8A097"><ellipse cx="590" cy="175" rx="6" ry="4"/><ellipse cx="602" cy="178" rx="4" ry="3"/><circle cx="611" cy="169" r="2"/></g>
+<path d="M584 183v7M590 183v7M600 183v7M606 183v7" stroke="#6E655D" stroke-width="2" stroke-linecap="round"/>
+<path d="M608 166q-2-4 1-6M614 166q2-4-1-6M580 172q-4 4-3 10" fill="none" stroke="#6E655D" stroke-width="1.5" stroke-linecap="round"/>
+<g fill="#8FA593"><ellipse cx="630" cy="168" rx="14" ry="5"/><ellipse cx="776" cy="168" rx="14" ry="5"/></g>
+<g fill="#A7BCD3"><circle cx="624" cy="164" r="4.5"/><circle cx="782" cy="164" r="4.5"/></g>
+<g fill="#D8A9B5"><circle cx="636" cy="165" r="4"/><circle cx="770" cy="165" r="4"/></g>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Elzas: wijngaarden voor de heuvels van de Vogezen, drie vakwerkhuizen met steile daken en bloembakken, en een ooievaar op zijn nest op de schoorsteen">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="500" cy="52" r="28" fill="#F1E0DB"/>
+<path d="M120 50q5-5 10 0q5-5 10 0M168 36q5-5 10 0q5-5 10 0M556 28q5-5 10 0q5-5 10 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M0 118C70 98 150 90 230 106C290 118 340 100 420 108C480 114 540 132 620 168V200H0Z" fill="#DDE3E4"/>
+<path d="M0 144C120 128 270 128 440 146C500 152 540 160 580 170V200H0Z" fill="#E6E1DB"/>
+<path d="M20 152C120 140 260 140 420 156M20 166C130 154 270 154 430 170M20 180C140 168 280 168 440 184M20 194C150 182 290 182 450 198" fill="none" stroke="#8FA593" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 9"/>
+<path d="M470 200C500 178 540 168 600 166H904V200Z" fill="#E6E1DB"/>
+<rect x="752" y="40" width="10" height="32" fill="#BDB6AE" stroke="#8E867D" stroke-width="1.5"/>
+<g stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round">
+<path d="M594 114L638 54L682 114Z" fill="#CDB4AA"/>
+<rect x="600" y="112" width="76" height="54" fill="#F3E7E4"/>
+<path d="M686 102L735 32L784 102Z" fill="#CDB4AA"/>
+<rect x="692" y="100" width="86" height="66" fill="#F3E7E4"/>
+<path d="M790 120L832 64L874 120Z" fill="#CDB4AA"/>
+<rect x="796" y="118" width="72" height="48" fill="#F3E7E4"/>
+</g>
+<path d="M600 138H676M619 112V166M657 112V166M600 112L619 138M676 112L657 138M600 166L619 138M676 166L657 138M616 114L638 84L660 114M638 84V114M692 134H778M710 100V166M760 100V166M692 100L710 134M778 100L760 134M692 166L710 134M778 166L760 134M708 102L735 64L762 102M796 142H868M814 118V166M850 118V166M796 118L814 142M868 118L850 142M796 166L814 142M868 166L850 142M810 120L832 92L854 120" fill="none" stroke="#6E655D" stroke-width="1.5" stroke-linecap="round"/>
+<g fill="#F8F1EE" stroke="#6E655D" stroke-width="1.5"><rect x="631" y="118" width="14" height="13"/><rect x="631" y="145" width="14" height="13"/><rect x="717" y="108" width="14" height="14"/><rect x="739" y="108" width="14" height="14"/><rect x="729" y="80" width="12" height="12"/><rect x="825" y="124" width="14" height="12"/><rect x="825" y="148" width="14" height="12"/></g>
+<path d="M727 166V150a8 8 0 0 1 16 0V166Z" fill="#800000"/>
+<g fill="#8E867D"><rect x="629" y="132" width="18" height="3"/><rect x="715" y="123" width="18" height="3"/><rect x="737" y="123" width="18" height="3"/><rect x="823" y="137" width="18" height="3"/></g>
+<g fill="#D8A9B5"><circle cx="632" cy="130" r="3"/><circle cx="638" cy="129" r="3"/><circle cx="644" cy="130" r="3"/><circle cx="718" cy="121" r="3"/><circle cx="724" cy="120" r="3"/><circle cx="730" cy="121" r="3"/><circle cx="740" cy="121" r="3"/><circle cx="746" cy="120" r="3"/><circle cx="752" cy="121" r="3"/><circle cx="826" cy="135" r="3"/><circle cx="832" cy="134" r="3"/><circle cx="838" cy="135" r="3"/></g>
+<ellipse cx="757" cy="40" rx="15" ry="5" fill="#BDB6AE" stroke="#8E867D" stroke-width="1.5"/>
+<path d="M744 38l6 3M770 38l-6 3" stroke="#8E867D" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M762 26C765 21 766 16 765 12" fill="none" stroke="#6E655D" stroke-width="6" stroke-linecap="round"/>
+<path d="M762 26C765 21 766 16 765 12" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+<ellipse cx="754" cy="29" rx="10" ry="6" fill="#FFFFFF" stroke="#6E655D" stroke-width="1.5"/>
+<path d="M745 27L737 31L749 33Z" fill="#231F1C"/>
+<circle cx="765" cy="11" r="3.5" fill="#FFFFFF" stroke="#6E655D" stroke-width="1.5"/>
+<path d="M768 12L779 16" stroke="#800000" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M888 166V142" stroke="#8E867D" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="888" cy="128" r="16" fill="#8FA593"/>
+<g fill="#8FA593"><ellipse cx="608" cy="166" rx="16" ry="6"/><ellipse cx="686" cy="167" rx="14" ry="5"/><ellipse cx="792" cy="167" rx="16" ry="6"/></g>
+<g fill="#A7BCD3"><circle cx="600" cy="162" r="5"/><circle cx="798" cy="162" r="5"/></g>
+<g fill="#D8A9B5"><circle cx="614" cy="162" r="5"/><circle cx="690" cy="163" r="4.5"/><circle cx="786" cy="163" r="4.5"/></g>
+</svg>

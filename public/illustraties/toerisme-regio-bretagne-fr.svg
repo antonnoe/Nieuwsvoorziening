@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Bretonse kust: menhirs op de heide, een zeilbootje, een granieten huisje met hortensia's en een vuurtoren op de rotsen">
+  <rect width="904" height="200" fill="#F8F1EE"/>
+  <circle cx="640" cy="54" r="30" fill="#F1E0DB"/>
+  <path d="M548 46q6-6 12 0q6-6 12 0M586 30q5-5 10 0q5-5 10 0M250 52q5-5 10 0q5-5 10 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+  <rect y="128" width="904" height="72" fill="#DCE7EA"/>
+  <path d="M0 128H904" stroke="#B9CCD2" stroke-width="1.5"/>
+  <path d="M452 140q10-4 20 0t20 0M600 138q10-4 20 0t20 0M410 176q12-5 24 0t24 0M430 190q12-5 24 0t24 0" fill="none" stroke="#A9C0C7" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M0 118C120 110 250 114 320 128C356 136 380 160 392 200H0Z" fill="#E6E1DB"/>
+  <path d="M0 150C90 146 200 150 300 160" fill="none" stroke="#D6D0C8" stroke-width="1.5"/>
+  <g fill="#D6D0C8"><ellipse cx="58" cy="150" rx="14" ry="3"/><ellipse cx="102" cy="146" rx="11" ry="3"/><ellipse cx="140" cy="142" rx="8" ry="2"/><ellipse cx="172" cy="139" rx="6" ry="2"/><ellipse cx="199" cy="136" rx="5" ry="2"/></g>
+  <g fill="#BDB6AE" stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round">
+  <path d="M48 150C45 128 49 108 57 98C66 106 70 128 68 150Z"/>
+  <path d="M93 146C91 126 94 112 101 105C108 112 111 128 110 146Z"/>
+  <path d="M133 142C132 128 135 118 140 113C145 118 147 130 146 142Z"/>
+  <path d="M166 139C165 129 168 122 172 119C176 122 178 131 177 139Z"/>
+  <path d="M194 136C194 129 196 125 199 123C202 125 203 131 203 136Z"/>
+  </g>
+  <path d="M398 154H446L440 162H404Z" fill="#6E655D"/>
+  <path d="M420 154V112" stroke="#231F1C" stroke-width="1.5"/>
+  <path d="M422 115V152H442Z" fill="#800000"/>
+  <path d="M418 120V152H402Z" fill="#F3E7E4" stroke="#B9A9A4" stroke-width="1"/>
+  <path d="M472 200C480 172 500 154 540 148C600 142 650 144 680 140L904 124V200Z" fill="#E6E1DB"/>
+  <path d="M486 182C520 170 570 166 620 168" fill="none" stroke="#D6D0C8" stroke-width="1.5"/>
+  <rect x="560" y="78" width="9" height="20" fill="#BDB6AE" stroke="#8E867D" stroke-width="1.5"/>
+  <rect x="619" y="78" width="9" height="20" fill="#BDB6AE" stroke="#8E867D" stroke-width="1.5"/>
+  <path d="M548 116L570 88H618L640 116Z" fill="#5E6870" stroke="#4A535A" stroke-width="1.5" stroke-linejoin="round"/>
+  <rect x="552" y="114" width="84" height="36" fill="#D3CCC4" stroke="#8E867D" stroke-width="1.5"/>
+  <path d="M556 122h10M572 128h8M556 140h7M624 122h8M616 132h10M626 142h6M600 120h8" stroke="#A9A198" stroke-width="1.2" stroke-linecap="round"/>
+  <rect x="562" y="124" width="14" height="14" fill="#F8F1EE" stroke="#6E655D" stroke-width="1.5"/>
+  <rect x="610" y="124" width="14" height="14" fill="#F8F1EE" stroke="#6E655D" stroke-width="1.5"/>
+  <path d="M588 150V132a6 6 0 0 1 12 0V150Z" fill="#800000"/>
+  <g fill="#8FA593"><ellipse cx="562" cy="150" rx="18" ry="7"/><ellipse cx="626" cy="150" rx="18" ry="7"/></g>
+  <g fill="#A7BCD3"><circle cx="552" cy="145" r="6"/><circle cx="566" cy="142" r="7"/><circle cx="632" cy="143" r="7"/></g>
+  <g fill="#D8A9B5"><circle cx="576" cy="147" r="5.5"/><circle cx="618" cy="145" r="6"/><circle cx="644" cy="148" r="5"/></g>
+  <path d="M664 152L690 130L714 134L738 114L770 120L790 102L846 100L874 112L904 106V200H652Z" fill="#A8A097"/>
+  <path d="M690 130L700 160M738 114L748 150M790 102L800 140M874 112L866 150" stroke="#8E867D" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M714 134L738 114L770 120M846 100L874 112" fill="none" stroke="#C2BBB3" stroke-width="2" stroke-linecap="round"/>
+  <path d="M656 166q14-6 28 0M676 178q14-6 28 0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <path d="M815 30L700 14V46Z" fill="#F3E3C6" opacity="0.6"/>
+  <rect x="838" y="90" width="26" height="12" fill="#FFFFFF" stroke="#6E655D" stroke-width="1.5"/>
+  <path d="M836 91L851 82L866 91Z" fill="#5E6870"/>
+  <path d="M808 102L814 40H830L836 102Z" fill="#FFFFFF" stroke="#6E655D" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M809.7 84L811.1 70H832.9L834.3 84Z" fill="#800000"/>
+  <path d="M812.3 58L813.2 48H830.8L831.7 58Z" fill="#800000"/>
+  <rect x="810" y="36" width="24" height="4" fill="#231F1C"/>
+  <rect x="815" y="24" width="14" height="12" fill="#F3E3C6" stroke="#231F1C" stroke-width="1.5"/>
+  <path d="M813 24L822 15L831 24Z" fill="#231F1C"/>
+</svg>

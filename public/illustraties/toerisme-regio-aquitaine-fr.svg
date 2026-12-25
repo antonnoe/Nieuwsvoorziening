@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Aquitaine: wijngaarden met een wijnschuur, dennenbossen, een hoge zandduin aan de oceaan en een zeilbootje op zee">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="790" cy="46" r="28" fill="#F1E0DB"/>
+<path d="M150 46q5-5 10 0q5-5 10 0M196 32q5-5 10 0q5-5 10 0M560 36q6-6 12 0q6-6 12 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<rect y="140" width="904" height="60" fill="#DCE7EA"/>
+<path d="M0 140H904" stroke="#B9CCD2" stroke-width="1.5"/>
+<path d="M0 130C120 120 280 122 420 128C500 132 560 136 600 150L620 200H0Z" fill="#E6E1DB"/>
+<path d="M30 146C130 136 270 138 400 150M30 160C140 150 280 152 410 164M30 174C150 164 290 166 420 178M30 188C160 178 300 180 430 192" fill="none" stroke="#8FA593" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 9"/>
+<path d="M218 136V112L246 98L274 112V136Z" fill="#E9DCC8" stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M212 114L246 94L280 114" fill="none" stroke="#8E867D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="240" y="118" width="12" height="18" fill="#8E867D"/>
+<g stroke="#8E867D" stroke-width="2" stroke-linecap="round"><path d="M452 140V104M486 136V96M520 132V100M552 124V92"/></g>
+<g fill="#8FA593"><ellipse cx="452" cy="102" rx="22" ry="9"/><ellipse cx="486" cy="94" rx="24" ry="10"/><ellipse cx="520" cy="98" rx="22" ry="9"/><ellipse cx="552" cy="90" rx="20" ry="9"/></g>
+<path d="M540 200C580 160 610 110 650 94C700 86 770 116 860 186L874 200Z" fill="#EADFCB" stroke="#D6CBB6" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M650 94C640 130 616 170 600 200M700 104C720 130 740 160 760 200" fill="none" stroke="#D6CBB6" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M600 160q8-3 16 0M690 150q8-3 16 0M720 176q8-3 16 0" fill="none" stroke="#D6CBB6" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M780 196q12-5 24 0t24 0M840 176q10-4 20 0t20 0M820 156q10-4 20 0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+<path d="M858 150H896L890 158H864Z" fill="#6E655D"/>
+<path d="M878 150V112" stroke="#231F1C" stroke-width="1.5"/>
+<path d="M880 115V148H896Z" fill="#800000"/>
+<path d="M876 120V148H862Z" fill="#F3E7E4" stroke="#B9A9A4" stroke-width="1"/>
+</svg>

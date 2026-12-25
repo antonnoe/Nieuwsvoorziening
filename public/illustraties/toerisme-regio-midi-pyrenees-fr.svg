@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Midi-Pyrénées: glooiende akkers, de Pyreneeën met sneeuw op de toppen, een veld met zonnebloemen en een oude duiventoren">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="420" cy="46" r="28" fill="#F1E0DB"/>
+<path d="M120 44q5-5 10 0q5-5 10 0M166 30q5-5 10 0q5-5 10 0M850 26q5-5 10 0q5-5 10 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M440 150L496 104L522 114L566 66L590 82L636 40L664 66L700 50L748 96L790 82L840 112L874 100L904 112V160H440Z" fill="#C3CBD0" stroke="#A8B3BA" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M624 52L636 40L664 66L650 68L640 58ZM690 58L700 50L716 64L704 66ZM558 74L566 66L578 74L566 78Z" fill="#FFFFFF"/>
+<path d="M0 124C100 110 220 112 320 124C420 134 520 146 620 166V200H0Z" fill="#E6E1DB"/>
+<path d="M0 150C120 138 260 140 400 154M140 120C150 150 154 180 156 200M300 128C304 156 306 180 308 200" fill="none" stroke="#D6D0C8" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M0 150C120 138 260 140 400 154C460 160 520 168 600 182V190C500 176 400 168 300 164C200 160 100 160 0 164Z" fill="#DDE3D6"/>
+<path d="M400 200C460 168 580 156 700 156C800 156 860 152 904 148V200Z" fill="#D7DFD0"/>
+<path d="M470 178C560 166 680 164 800 166M440 192C540 180 670 178 800 180M560 200C660 192 780 190 904 192M800 166C840 166 880 164 904 162M800 180C840 180 880 178 904 176" fill="none" stroke="#E3C77A" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 12"/>
+<path d="M470 178C560 166 680 164 800 166M440 192C540 180 670 178 800 180M560 200C660 192 780 190 904 192M800 166C840 166 880 164 904 162M800 180C840 180 880 178 904 176" fill="none" stroke="#8E867D" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 12"/>
+<g stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round">
+<rect x="776" y="110" width="30" height="50" fill="#F3E7E4"/>
+<path d="M770 112L791 86L812 112Z" fill="#CDB4AA"/>
+<path d="M772 132H810" fill="none"/>
+</g>
+<path d="M791 86V78" stroke="#8E867D" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="786" y="116" width="10" height="10" rx="5" fill="#6E655D"/>
+<path d="M786 160V146a5 5 0 0 1 10 0V160Z" fill="#800000"/>
+<path d="M760 58q4-4 8 0q4-4 8 0" fill="none" stroke="#6E655D" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

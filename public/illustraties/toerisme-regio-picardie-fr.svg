@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Picardie: kwelders met grazende schapen, een wijde baai bij eb met een vissersbootje, een laag dorpje aan de overkant en zeehonden op een zandbank">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="440" cy="48" r="28" fill="#F1E0DB"/>
+<path d="M140 44q5-5 10 0q5-5 10 0M186 30q5-5 10 0q5-5 10 0M660 40q5-5 10 0q5-5 10 0M700 30q5-5 10 0q5-5 10 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<rect y="124" width="904" height="76" fill="#DCE7EA"/>
+<path d="M500 124C560 118 600 114 640 116H904V124Z" fill="#D7DFD0"/>
+<g fill="#F3E7E4" stroke="#8E867D" stroke-width="1.2"><path d="M700 118V108L708 102L716 108V118Z"/><path d="M720 118V106L730 98L740 106V118Z"/><path d="M780 118V108L788 102L796 108V118Z"/></g>
+<path d="M752 118V96L756 84L760 96V118Z" fill="#F3E7E4" stroke="#8E867D" stroke-width="1.2"/>
+<path d="M0 124H904" stroke="#B9CCD2" stroke-width="1.5"/>
+<path d="M0 134C100 128 240 130 360 142C420 148 460 160 480 200H0Z" fill="#D7DFD0"/>
+<path d="M40 160C120 154 240 156 340 166M80 182C160 176 280 178 400 190" fill="none" stroke="#BAC7B4" stroke-width="1.5" stroke-linecap="round"/>
+<g fill="#FFFFFF" stroke="#8E867D" stroke-width="1.5"><ellipse cx="120" cy="150" rx="11" ry="7"/><ellipse cx="200" cy="164" rx="11" ry="7"/><ellipse cx="300" cy="154" rx="11" ry="7"/></g>
+<g fill="#6E655D"><circle cx="132" cy="148" r="3.5"/><circle cx="212" cy="162" r="3.5"/><circle cx="288" cy="152" r="3.5"/></g>
+<path d="M114 157v5M124 157v5M194 171v5M204 171v5M296 161v5M306 161v5" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<ellipse cx="760" cy="172" rx="180" ry="12" fill="#EADFCB" stroke="#D6CBB6" stroke-width="1.5"/>
+<path d="M512 142q10-4 20 0t20 0M600 190q12-5 24 0t24 0M840 140q10-4 20 0" fill="none" stroke="#A9C0C7" stroke-width="1.8" stroke-linecap="round"/>
+<g fill="#A8A097" stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round">
+<path d="M660 172C666 162 690 160 702 164C708 160 716 162 716 168C716 173 704 175 692 175C678 176 662 177 660 172Z"/>
+<path d="M740 170C748 158 774 156 786 162C792 158 800 160 800 166C800 172 786 174 774 174C760 175 742 176 740 170Z"/>
+<path d="M836 174C840 166 858 164 868 168C872 166 878 168 878 172C878 176 868 177 858 177C848 178 838 178 836 174Z"/>
+</g>
+<g fill="#231F1C"><circle cx="710" cy="166" r="1.3"/><circle cx="794" cy="163" r="1.3"/><circle cx="873" cy="170" r="1.3"/></g>
+<path d="M680 174l-6 4M762 173l-6 4" stroke="#8E867D" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M540 150H580L574 158H546Z" fill="#800000"/>
+<path d="M560 150V122" stroke="#231F1C" stroke-width="1.5"/>
+<path d="M562 126V148H576Z" fill="#F3E7E4" stroke="#B9A9A4" stroke-width="1"/>
+</svg>

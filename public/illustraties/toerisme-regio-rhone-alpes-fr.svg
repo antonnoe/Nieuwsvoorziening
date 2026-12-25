@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Rhône-Alpes: een bergmeer met een zeilbootje, hoge besneeuwde bergtoppen, sparren en een houten chalet met bloembakken op een alpenwei">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="420" cy="44" r="26" fill="#F1E0DB"/>
+<path d="M120 40q5-5 10 0q5-5 10 0M166 26q5-5 10 0q5-5 10 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M0 120L60 90L100 104L160 70L210 100L260 84L320 112L380 100L440 124L520 140H0Z" fill="#DDE3E4"/>
+<rect y="140" width="700" height="60" fill="#DCE7EA"/>
+<path d="M0 140H600" stroke="#B9CCD2" stroke-width="1.5"/>
+<path d="M60 166q10-4 20 0t20 0M300 180q10-4 20 0t20 0M140 190q10-4 20 0" fill="none" stroke="#A9C0C7" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M200 162H240L234 168H206Z" fill="#6E655D"/>
+<path d="M220 162V134" stroke="#231F1C" stroke-width="1.5"/>
+<path d="M222 137V160H236Z" fill="#FFFFFF" stroke="#B9A9A4" stroke-width="1"/>
+<path d="M440 160L540 76L572 96L640 26L690 78L724 62L790 118L840 96L904 124V160H440Z" fill="#A8B3BA" stroke="#8E9AA2" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M622 44L640 26L668 54L656 58L646 50L636 56ZM712 72L724 62L740 76L728 80ZM530 86L540 76L554 86L542 90Z" fill="#FFFFFF"/>
+<path d="M640 60L620 110M700 90L720 120" fill="none" stroke="#8E9AA2" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M420 200C480 168 580 152 700 152C800 152 860 148 904 146V200Z" fill="#D7DFD0"/>
+<g fill="#7F9683"><path d="M610 162L626 110L642 162Z"/><path d="M636 162L648 128L660 162Z"/><path d="M862 160L876 112L890 160Z"/><path d="M884 160L894 132L904 160Z"/></g>
+<rect x="724" y="122" width="96" height="42" fill="#D9C7AE" stroke="#8E867D" stroke-width="1.5"/>
+<path d="M724 132h96M724 142h96M724 152h96" stroke="#C4B095" stroke-width="1.2"/>
+<path d="M708 126L772 92L836 126" fill="none" stroke="#5E6870" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M742 114L772 98L802 114V122H742Z" fill="#D9C7AE" stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M730 140H814" stroke="#8E867D" stroke-width="2.5"/>
+<g fill="#F8F1EE" stroke="#6E655D" stroke-width="1.5"><rect x="742" y="126" width="12" height="12"/><rect x="790" y="126" width="12" height="12"/><rect x="766" y="104" width="12" height="10"/></g>
+<rect x="766" y="146" width="12" height="18" fill="#800000"/>
+<g fill="#D8A9B5"><circle cx="744" cy="139" r="3"/><circle cx="750" cy="138" r="3"/><circle cx="792" cy="139" r="3"/><circle cx="798" cy="138" r="3"/></g>
+<g fill="#A7BCD3"><circle cx="540" cy="180" r="3"/><circle cx="680" cy="186" r="3"/></g>
+<g fill="#D8A9B5"><circle cx="600" cy="184" r="3"/><circle cx="840" cy="180" r="3"/></g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Auvergne: een rij oude vulkanen, een grote vulkaankegel met krater, bergweiden met een stenen herdershut en een rode koe">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="430" cy="48" r="28" fill="#F1E0DB"/>
+<path d="M140 44q5-5 10 0q5-5 10 0M186 30q5-5 10 0q5-5 10 0M820 40q6-6 12 0q6-6 12 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M0 130C30 124 60 98 90 96C120 98 140 122 170 126C200 116 230 92 262 90C294 92 312 118 340 124C370 116 400 104 430 104C470 106 500 128 540 136V200H0Z" fill="#DDE3E4"/>
+<path d="M0 150C100 136 220 138 330 150C420 160 480 166 540 176V200H0Z" fill="#D7DFD0"/>
+<g stroke="#8E867D" stroke-width="2" stroke-linecap="round"><path d="M60 156V140M180 154V140M300 158V144"/></g>
+<g fill="#8FA593"><circle cx="60" cy="134" r="10"/><circle cx="180" cy="134" r="10"/><circle cx="300" cy="138" r="10"/></g>
+<path d="M460 170C510 150 540 104 576 96C612 104 640 150 690 170Z" fill="#B7C4B2" stroke="#9AAB97" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M560 172C620 150 662 72 702 56L714 64H726L738 56C778 72 820 150 880 172Z" fill="#9FB09C" stroke="#7F9683" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M702 56L714 64H726L738 56" fill="none" stroke="#6E8270" stroke-width="2" stroke-linejoin="round"/>
+<path d="M690 80C680 110 664 140 650 168M752 84C764 112 780 140 800 168" fill="none" stroke="#8DA08B" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M380 200C430 172 520 162 640 164C760 166 840 160 904 154V200Z" fill="#D7DFD0"/>
+<path d="M420 186C500 176 600 174 700 178M720 188C780 184 840 182 904 178" fill="none" stroke="#BAC7B4" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M792 164V140L820 124L848 140V164Z" fill="#D3CCC4" stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M786 142L820 120L854 142" fill="none" stroke="#5E6870" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M798 150h8M832 146h8M824 158h8" stroke="#A9A198" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="812" y="146" width="12" height="18" fill="#800000"/>
+<rect x="700" y="164" width="28" height="12" rx="4" fill="#9A5A44"/>
+<rect x="725" y="159" width="10" height="9" rx="3" fill="#9A5A44"/>
+<path d="M704 176v8M710 176v8M718 176v8M724 176v8" stroke="#231F1C" stroke-width="2" stroke-linecap="round"/>
+<path d="M727 160q-3-5 1-7M733 160q3-5-1-7M700 167q-4 4-3 10" fill="none" stroke="#6E655D" stroke-width="1.5" stroke-linecap="round"/>
+<g fill="#D8A9B5"><circle cx="452" cy="182" r="3"/><circle cx="560" cy="176" r="3"/><circle cx="660" cy="182" r="3"/></g>
+<g fill="#A7BCD3"><circle cx="500" cy="180" r="3"/><circle cx="612" cy="184" r="3"/><circle cx="870" cy="176" r="3"/></g>
+</svg>

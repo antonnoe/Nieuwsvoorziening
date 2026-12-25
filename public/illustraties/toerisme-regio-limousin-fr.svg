@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Limousin: groene glooiende heuvels met een vijver en bossen, een granieten schuur, twee roodbruine Limousin-koeien in de wei en een grote kastanjeboom">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="560" cy="46" r="28" fill="#F1E0DB"/>
+<path d="M120 44q5-5 10 0q5-5 10 0M166 30q5-5 10 0q5-5 10 0M640 32q5-5 10 0q5-5 10 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M0 108C80 92 160 92 240 104C300 112 360 100 440 106C560 114 680 130 800 164V200H0Z" fill="#DDE3E4"/>
+<path d="M0 132C80 118 180 118 280 130C360 138 440 128 520 136C600 144 680 154 760 168V200H0Z" fill="#C9D3C3"/>
+<g fill="#8FA593"><circle cx="40" cy="124" r="11"/><circle cx="58" cy="120" r="13"/><circle cx="76" cy="126" r="10"/><circle cx="330" cy="128" r="11"/><circle cx="348" cy="124" r="12"/></g>
+<path d="M120 160C160 152 260 152 300 160C260 168 160 168 120 160Z" fill="#DCE7EA" stroke="#B9CCD2" stroke-width="1.5"/>
+<path d="M170 160h20M230 162h24" stroke="#A9C0C7" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M380 200C440 172 540 164 660 164C760 164 840 160 904 156V200Z" fill="#D7DFD0"/>
+<path d="M560 164V128L600 106L640 128V164Z" fill="#D3CCC4" stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M552 130L600 102L648 130" fill="none" stroke="#5E6870" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M568 140h10M622 136h8M614 152h10M570 156h6" stroke="#A9A198" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M588 164V146a12 12 0 0 1 24 0V164Z" fill="#800000"/>
+<path d="M830 170V128M830 144L812 128M830 138L850 122" stroke="#8E867D" stroke-width="4" stroke-linecap="round"/>
+<g fill="#8FA593"><circle cx="810" cy="108" r="20"/><circle cx="840" cy="96" r="24"/><circle cx="864" cy="114" r="18"/><circle cx="828" cy="120" r="16"/></g>
+<rect x="680" y="166" width="32" height="14" rx="5" fill="#B97A5A"/>
+<rect x="708" y="161" width="11" height="10" rx="3" fill="#B97A5A"/>
+<path d="M684 180v8M690 180v8M702 180v8M708 180v8" stroke="#8E867D" stroke-width="2" stroke-linecap="round"/>
+<path d="M711 162q-3-4 0-6M717 162q3-4 0-6M680 169q-4 4-3 10" fill="none" stroke="#8E867D" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="750" y="174" width="32" height="14" rx="5" fill="#B97A5A"/>
+<rect x="744" y="176" width="10" height="10" rx="3" fill="#B97A5A"/>
+<path d="M756 188v7M762 188v7M772 188v7M778 188v7" stroke="#8E867D" stroke-width="2" stroke-linecap="round"/>
+<path d="M782 177q4 4 3 10" fill="none" stroke="#8E867D" stroke-width="1.5" stroke-linecap="round"/>
+<g fill="#D8A9B5"><circle cx="460" cy="184" r="3"/><circle cx="660" cy="190" r="3"/></g>
+<g fill="#A7BCD3"><circle cx="520" cy="188" r="3"/><circle cx="880" cy="180" r="3"/></g>
+</svg>

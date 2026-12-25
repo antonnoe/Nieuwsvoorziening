@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Loirestreek: een brede rivier met zandbanken, een platte houten boot met een vierkant zeil, populieren op de oever en een klein kasteel met torentjes tussen de bomen">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="520" cy="46" r="28" fill="#F1E0DB"/>
+<path d="M110 44q5-5 10 0q5-5 10 0M156 30q5-5 10 0q5-5 10 0M590 28q5-5 10 0q5-5 10 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<rect y="140" width="904" height="60" fill="#DCE7EA"/>
+<path d="M0 124C120 116 260 118 400 128C460 132 520 136 560 140H0Z" fill="#D7DFD0"/>
+<path d="M0 140H904" stroke="#B9CCD2" stroke-width="1.5"/>
+<g stroke="#8E867D" stroke-width="2" stroke-linecap="round"><path d="M60 136V112M90 134V108M300 134V110M330 136V112"/></g>
+<g fill="#8FA593"><ellipse cx="60" cy="100" rx="7" ry="20"/><ellipse cx="90" cy="96" rx="7" ry="20"/><ellipse cx="300" cy="98" rx="7" ry="20"/><ellipse cx="330" cy="100" rx="7" ry="20"/></g>
+<g fill="#E9DFCF"><ellipse cx="160" cy="176" rx="70" ry="6"/><ellipse cx="470" cy="190" rx="60" ry="5"/><ellipse cx="760" cy="182" rx="50" ry="4"/></g>
+<path d="M150 156q10-4 20 0t20 0M420 160q10-4 20 0t20 0M540 172q10-4 20 0t20 0M840 166q10-4 20 0" fill="none" stroke="#A9C0C7" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M346 158H426L418 166H354Z" fill="#8E867D"/>
+<path d="M386 158V116" stroke="#231F1C" stroke-width="1.5"/>
+<path d="M370 120H402V150H370Z" fill="#F3E3C6" stroke="#B9A9A4" stroke-width="1"/>
+<path d="M560 142C620 132 760 128 904 132V146H560Z" fill="#D7DFD0"/>
+<g fill="#8FA593"><circle cx="634" cy="112" r="20"/><circle cx="612" cy="124" r="16"/><circle cx="846" cy="110" r="20"/><circle cx="870" cy="122" r="18"/></g>
+<g stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round">
+<rect x="680" y="94" width="120" height="44" fill="#F3EDE4"/>
+<path d="M676 96L692 68H788L804 96Z" fill="#5E6870"/>
+<rect x="656" y="80" width="26" height="58" fill="#F3EDE4"/>
+<path d="M652 82L669 40L686 82Z" fill="#5E6870"/>
+<rect x="798" y="80" width="26" height="58" fill="#F3EDE4"/>
+<path d="M794 82L811 40L828 82Z" fill="#5E6870"/>
+<path d="M716 82V72H728V82M752 82V72H764V82" fill="#F3EDE4"/>
+</g>
+<g fill="#6E655D"><rect x="664" y="96" width="10" height="14" rx="5"/><rect x="806" y="96" width="10" height="14" rx="5"/><rect x="696" y="106" width="10" height="14"/><rect x="718" y="106" width="10" height="14"/><rect x="752" y="106" width="10" height="14"/><rect x="774" y="106" width="10" height="14"/></g>
+<path d="M734 138V122a6 6 0 0 1 12 0V138Z" fill="#6E655D"/>
+<path d="M811 40V28" stroke="#231F1C" stroke-width="1.5"/>
+<path d="M812 29L824 33L812 37Z" fill="#800000"/>
+<path d="M660 154q10-3 20 0M700 158q12-3 24 0M760 154q10-3 20 0" fill="none" stroke="#BFD0D5" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

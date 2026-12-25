@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Poitou-Charentes: een groen kanaal in het moeras met knotbomen en een platte boot, en een wit huisje met luiken en hoge roze stokrozen langs de muur">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="500" cy="46" r="28" fill="#F1E0DB"/>
+<path d="M120 44q5-5 10 0q5-5 10 0M166 30q5-5 10 0q5-5 10 0M580 30q5-5 10 0q5-5 10 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M0 132C120 124 300 126 440 136C520 142 600 156 680 176V200H0Z" fill="#C9D3C3"/>
+<path d="M0 160C140 154 300 156 460 166C520 172 580 182 640 196V200H0Z" fill="#C5D3CE"/>
+<path d="M0 160C140 154 300 156 460 166" fill="none" stroke="#A9B9A6" stroke-width="1.5"/>
+<g fill="#A9B9A6"><circle cx="40" cy="170" r="2"/><circle cx="120" cy="178" r="2"/><circle cx="200" cy="172" r="2"/><circle cx="290" cy="182" r="2"/><circle cx="380" cy="176" r="2"/><circle cx="160" cy="190" r="2"/><circle cx="340" cy="192" r="2"/></g>
+<g fill="#B7C4B2"><ellipse cx="60" cy="110" rx="20" ry="16"/><ellipse cx="150" cy="108" rx="20" ry="16"/><ellipse cx="240" cy="110" rx="20" ry="16"/><ellipse cx="330" cy="112" rx="20" ry="16"/><ellipse cx="420" cy="114" rx="20" ry="16"/><ellipse cx="520" cy="122" rx="20" ry="16"/></g>
+<path d="M60 156V126M150 154V124M240 156V126M330 158V128M420 160V130M520 168V138" stroke="#8E867D" stroke-width="7" stroke-linecap="round"/>
+<g fill="#8E867D"><ellipse cx="60" cy="125" rx="7" ry="4"/><ellipse cx="150" cy="123" rx="7" ry="4"/><ellipse cx="240" cy="125" rx="7" ry="4"/><ellipse cx="330" cy="127" rx="7" ry="4"/><ellipse cx="420" cy="129" rx="7" ry="4"/><ellipse cx="520" cy="137" rx="7" ry="4"/></g>
+<path d="M60 124L46 100M60 124L54 94M60 124L62 92M60 124L70 96M60 124L76 104M150 122L136 98M150 122L144 92M150 122L152 90M150 122L160 94M150 122L166 102M240 124L226 100M240 124L234 94M240 124L242 92M240 124L250 96M240 124L256 104M330 126L316 102M330 126L324 96M330 126L332 94M330 126L340 98M330 126L346 106M420 128L406 104M420 128L414 98M420 128L422 96M420 128L430 100M420 128L436 108M520 136L506 112M520 136L514 106M520 136L522 104M520 136L530 108M520 136L536 116" fill="none" stroke="#8FA593" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M400 180H480L472 188H408Z" fill="#6E655D"/>
+<path d="M420 180L460 162" stroke="#8E867D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M500 200C540 178 600 168 660 166H904V200Z" fill="#E6E1DB"/>
+<path d="M614 120L624 104H836L846 120Z" fill="#CDB4AA" stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M630 110h200" stroke="#B89C92" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="620" y="118" width="220" height="48" fill="#FFFFFF" stroke="#8E867D" stroke-width="1.5"/>
+<g fill="#F8F1EE" stroke="#6E655D" stroke-width="1.5"><rect x="660" y="128" width="16" height="18"/><rect x="780" y="128" width="16" height="18"/></g>
+<g fill="#8FA593"><rect x="650" y="128" width="8" height="18"/><rect x="678" y="128" width="8" height="18"/><rect x="770" y="128" width="8" height="18"/><rect x="798" y="128" width="8" height="18"/></g>
+<path d="M718 166V140a10 10 0 0 1 20 0V166Z" fill="#800000"/>
+<g stroke="#8FA593" stroke-width="2" stroke-linecap="round"><path d="M636 166V116M702 166V124M756 166V120M822 166V112M858 166V122"/></g>
+<g fill="#D8A9B5"><circle cx="636" cy="120" r="4"/><circle cx="636" cy="132" r="4.5"/><circle cx="636" cy="145" r="5"/><circle cx="702" cy="128" r="4"/><circle cx="702" cy="140" r="4.5"/><circle cx="756" cy="124" r="4"/><circle cx="756" cy="136" r="4.5"/><circle cx="822" cy="116" r="4"/><circle cx="822" cy="128" r="4.5"/><circle cx="822" cy="141" r="5"/><circle cx="858" cy="126" r="4"/><circle cx="858" cy="138" r="4.5"/></g>
+<g fill="#F3E7E4"><circle cx="636" cy="157" r="5"/><circle cx="702" cy="152" r="5"/><circle cx="822" cy="154" r="5"/></g>
+<g fill="#8FA593"><ellipse cx="640" cy="166" rx="12" ry="4"/><ellipse cx="760" cy="166" rx="10" ry="4"/><ellipse cx="860" cy="166" rx="12" ry="4"/></g>
+</svg>

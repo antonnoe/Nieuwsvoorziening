@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Languedoc-Roussillon: een lagune met roze flamingo's, een rotsige heuvel met een kasteelruïne, wijngaarden met een wijnhuisje en cipressen">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="500" cy="46" r="30" fill="#F1E0DB"/>
+<path d="M130 44q5-5 10 0q5-5 10 0M176 30q5-5 10 0q5-5 10 0M790 30q5-5 10 0q5-5 10 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M0 124C100 112 220 112 320 122C400 130 480 140 560 154V200H0Z" fill="#E6E1DB"/>
+<path d="M0 146C120 140 300 140 470 148C510 152 540 156 570 162V200H0Z" fill="#DCE7EA"/>
+<path d="M0 146C120 140 300 140 470 148" fill="none" stroke="#B9CCD2" stroke-width="1.5"/>
+<path d="M60 176q10-4 20 0t20 0M260 182q10-4 20 0t20 0M420 182q10-4 20 0" fill="none" stroke="#A9C0C7" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M402 170V154M406 170V154" fill="none" stroke="#D8A9B5" stroke-width="1.5" stroke-linecap="round"/>
+<ellipse cx="404" cy="150" rx="10" ry="6" fill="#D8A9B5"/>
+<path d="M412 148C420 142 414 132 420 126" fill="none" stroke="#D8A9B5" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M420 126l5 4" stroke="#231F1C" stroke-width="2" stroke-linecap="round"/>
+<path d="M456 174V158M460 174V158" fill="none" stroke="#D8A9B5" stroke-width="1.5" stroke-linecap="round"/>
+<ellipse cx="458" cy="154" rx="10" ry="6" fill="#D8A9B5"/>
+<path d="M466 152C474 146 468 136 474 130" fill="none" stroke="#D8A9B5" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M474 130l5 4" stroke="#231F1C" stroke-width="2" stroke-linecap="round"/>
+<path d="M504 168V152M508 168V152" fill="none" stroke="#D8A9B5" stroke-width="1.5" stroke-linecap="round"/>
+<ellipse cx="506" cy="148" rx="10" ry="6" fill="#D8A9B5"/>
+<path d="M498 146C490 140 496 130 490 124" fill="none" stroke="#D8A9B5" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M490 124l-5 4" stroke="#231F1C" stroke-width="2" stroke-linecap="round"/>
+<g transform="translate(40 0)">
+<path d="M440 200C480 172 540 124 600 96L640 82L684 90C724 106 780 140 840 158L904 164V200Z" fill="#C9C2B8" stroke="#A8A097" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M560 140L580 120M620 120L640 104M700 120L720 136" fill="none" stroke="#A8A097" stroke-width="1.5" stroke-linecap="round"/>
+<g fill="#8FA593"><ellipse cx="560" cy="150" rx="12" ry="6"/><ellipse cx="740" cy="140" rx="12" ry="6"/><ellipse cx="610" cy="124" rx="10" ry="5"/></g>
+<g fill="#D3CCC4" stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round">
+<path d="M610 96V74H622V68H628V74H636V96Z"/>
+<path d="M636 96V40H642V34H648V40H654V46H660V96Z"/>
+<path d="M660 96V66L670 72V62L680 70V96Z"/>
+</g>
+<rect x="644" y="56" width="6" height="10" rx="3" fill="#6E655D"/>
+</g>
+<path d="M520 200C580 184 660 176 760 178C820 180 870 182 904 184V200Z" fill="#E6E1DB"/>
+<path d="M540 196C600 186 680 182 780 186C840 188 880 190 904 191" fill="none" stroke="#8FA593" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 9"/>
+<path d="M780 180V166H804V180Z" fill="#D3CCC4" stroke="#8E867D" stroke-width="1.5"/>
+<path d="M776 167L792 158L808 167" fill="none" stroke="#CDB4AA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="788" y="170" width="8" height="10" fill="#800000"/>
+<g fill="#7F9683"><ellipse cx="850" cy="150" rx="7" ry="22"/><ellipse cx="872" cy="156" rx="6" ry="18"/></g>
+</svg>

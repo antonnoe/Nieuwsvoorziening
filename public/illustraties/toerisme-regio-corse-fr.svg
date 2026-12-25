@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekend Corsica: een blauwe zee met eilandjes en een zeilboot, hoge grillige bergen met sneeuw op de toppen en een groene kaap met een ronde wachttoren">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="420" cy="48" r="28" fill="#F1E0DB"/>
+<path d="M120 46q5-5 10 0q5-5 10 0M166 32q5-5 10 0q5-5 10 0M520 30q6-6 12 0q6-6 12 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<rect y="136" width="904" height="64" fill="#DCE7EA"/>
+<path d="M0 136H904" stroke="#B9CCD2" stroke-width="1.5"/>
+<g fill="#C3CBD0"><path d="M60 136C70 126 90 122 104 136Z"/><path d="M150 136C158 130 172 128 180 136Z"/></g>
+<path d="M460 140L520 104L544 114L590 66L612 80L652 30L676 52L700 42L736 82L764 72L810 108L846 98L904 124V140Z" fill="#C3CBD0" stroke="#A8B3BA" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M640 46L652 30L676 52L664 56L656 48ZM692 48L700 42L712 56L702 58ZM582 76L590 66L600 72L592 78Z" fill="#FFFFFF"/>
+<path d="M620 84L640 110M700 70L716 100M780 92L792 118" fill="none" stroke="#A8B3BA" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M500 200C520 170 560 152 620 148C690 144 742 156 792 172L818 200Z" fill="#9FB09C" stroke="#7F9683" stroke-width="1.5" stroke-linejoin="round"/>
+<g fill="#8FA593"><ellipse cx="700" cy="160" rx="12" ry="6"/><ellipse cx="730" cy="168" rx="10" ry="5"/><ellipse cx="590" cy="164" rx="10" ry="5"/><ellipse cx="760" cy="180" rx="12" ry="6"/></g>
+<g fill="#BDB6AE" stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round"><path d="M506 200L512 186L526 184L532 200Z"/><path d="M800 200L806 188L818 190L824 200Z"/></g>
+<path d="M630 152L634 108H654L658 152Z" fill="#D3CCC4" stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M630 102H658V109H630Z" fill="#D3CCC4" stroke="#8E867D" stroke-width="1.5"/>
+<path d="M634 102V98M641 102V98M648 102V98M655 102V98" stroke="#8E867D" stroke-width="2" stroke-linecap="round"/>
+<rect x="641" y="118" width="6" height="10" rx="3" fill="#6E655D"/>
+<path d="M840 186q10-4 20 0t20 0M440 176q10-4 20 0t20 0M220 168q10-4 20 0t20 0" fill="none" stroke="#A9C0C7" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M398 160H446L440 168H404Z" fill="#6E655D"/>
+<path d="M420 160V118" stroke="#231F1C" stroke-width="1.5"/>
+<path d="M422 121V158H442Z" fill="#800000"/>
+<path d="M418 126V158H402Z" fill="#F3E7E4" stroke="#B9A9A4" stroke-width="1"/>
+</svg>

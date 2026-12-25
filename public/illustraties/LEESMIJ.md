@@ -22,6 +22,7 @@ Bovenaan staat `afkomst` ("Illustratie door Communities Abroad") en daaronder `b
 - `trefwoorden`: lijst woorden en korte zinnen waar het beeld op aansluit.
 - `svg`: pad naar de SVG-versie (vectorbeeld).
 - `png`: pad naar de PNG-versie.
+- `formaat`: alleen aanwezig bij brede banden (waarde `band`, 904 x 200; PNG 1808 x 400). Toon een band altijd heel, nooit bijsnijden, en gebruik hem niet als nieuwsbeeld.
 
 ## Advies: zo kiest u een beeld
 

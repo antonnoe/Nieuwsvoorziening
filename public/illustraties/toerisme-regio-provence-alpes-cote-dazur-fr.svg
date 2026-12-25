@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Provence: blauwgrijze heuvels met cipressen, een stenen boerderij met lichtblauwe luiken, een olijfboom en rijen bloeiende lavendel">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="560" cy="48" r="32" fill="#F1E0DB"/>
+<path d="M120 44q5-5 10 0q5-5 10 0M166 30q5-5 10 0q5-5 10 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M0 116C80 96 170 92 260 104C340 114 400 98 480 102C560 106 640 118 720 128V200H0Z" fill="#DDE3E4"/>
+<path d="M0 138C100 124 220 124 340 134C420 140 480 148 540 160V200H0Z" fill="#E6E1DB"/>
+<g fill="#7F9683"><ellipse cx="80" cy="120" rx="6" ry="20"/><ellipse cx="96" cy="124" rx="5" ry="16"/><ellipse cx="300" cy="118" rx="6" ry="20"/></g>
+<path d="M30 150C120 142 240 142 340 150M40 166C140 158 260 158 380 168M60 182C160 174 280 176 420 186" fill="none" stroke="#8FA593" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 9"/>
+<g fill="#7F9683"><ellipse cx="610" cy="104" rx="7" ry="28"/></g>
+<rect x="630" y="104" width="120" height="40" fill="#EFE4D2" stroke="#8E867D" stroke-width="1.5"/>
+<path d="M622 106L636 90H744L758 106Z" fill="#CDB4AA" stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round"/>
+<g fill="#F8F1EE" stroke="#6E655D" stroke-width="1.5"><rect x="654" y="114" width="12" height="14"/><rect x="714" y="114" width="12" height="14"/></g>
+<g fill="#A7BCD3"><rect x="646" y="114" width="7" height="14"/><rect x="667" y="114" width="7" height="14"/><rect x="706" y="114" width="7" height="14"/><rect x="727" y="114" width="7" height="14"/></g>
+<path d="M684 144V128a6 6 0 0 1 12 0V144Z" fill="#800000"/>
+<path d="M420 200C500 164 620 146 760 144H904V200Z" fill="#D9DCCF"/>
+<g fill="none" stroke="#A4A6CC" stroke-width="8" stroke-linecap="round"><path d="M520 172C620 158 740 154 904 154"/><path d="M480 188C600 172 740 168 904 168"/><path d="M520 200C640 188 770 184 904 184"/></g>
+<g fill="none" stroke="#8A8CBA" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 10"><path d="M520 172C620 158 740 154 904 154"/><path d="M480 188C600 172 740 168 904 168"/><path d="M520 200C640 188 770 184 904 184"/></g>
+<path d="M850 150C846 136 856 128 850 116M850 128C842 124 836 118 836 110M850 124C860 120 866 114 868 106" fill="none" stroke="#8E867D" stroke-width="3.5" stroke-linecap="round"/>
+<g fill="#A9B5A3"><ellipse cx="830" cy="104" rx="16" ry="10"/><ellipse cx="854" cy="94" rx="20" ry="12"/><ellipse cx="876" cy="104" rx="16" ry="10"/><ellipse cx="850" cy="110" rx="14" ry="8"/></g>
+</svg>

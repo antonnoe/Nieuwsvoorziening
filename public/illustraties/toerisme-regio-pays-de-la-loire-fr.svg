@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Pays de la Loire: de oceaan met een vissersbootje, een stenen windmolen op een heuvel en zoutpannen met witte hoopjes zout en een klein zouthuisje">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="470" cy="44" r="28" fill="#F1E0DB"/>
+<path d="M130 42q5-5 10 0q5-5 10 0M176 28q5-5 10 0q5-5 10 0M640 30q6-6 12 0q6-6 12 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<rect y="138" width="904" height="62" fill="#DCE7EA"/>
+<path d="M0 138H904" stroke="#B9CCD2" stroke-width="1.5"/>
+<path d="M40 166q10-4 20 0t20 0M140 184q12-5 24 0t24 0M240 160q10-4 20 0" fill="none" stroke="#A9C0C7" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M150 158H198L192 166H156Z" fill="#6E655D"/>
+<path d="M172 158V120" stroke="#231F1C" stroke-width="1.5"/>
+<path d="M174 123V156H192Z" fill="#800000"/>
+<path d="M300 200C320 160 380 128 440 124C500 122 540 140 580 166V200Z" fill="#D7DFD0"/>
+<path d="M424 128L428 92H448L452 128Z" fill="#D3CCC4" stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M424 94Q438 78 452 94Z" fill="#5E6870"/>
+<g stroke="#8E867D" stroke-width="1.5" stroke-linecap="round"><path d="M438 90L414 66M438 90L462 66M438 90L414 114M438 90L462 114"/></g>
+<g fill="#F3E7E4" stroke="#8E867D" stroke-width="1.2"><path d="M414 66L420 60L432 76L426 82Z"/><path d="M462 66L456 60L444 76L450 82Z"/><path d="M414 114L408 108L424 96L430 102Z"/><path d="M462 114L468 108L452 96L446 102Z"/></g>
+<rect x="434" y="110" width="8" height="18" fill="#6E655D"/>
+<path d="M440 200C490 172 560 152 640 146H904V200Z" fill="#E6E1DB"/>
+<g fill="#DCE7EA" stroke="#C9C2B8" stroke-width="1.5">
+<path d="M600 156H650L646 164H594Z"/><path d="M660 156H710L708 164H656Z"/><path d="M720 156H770L770 164H718Z"/><path d="M780 156H830L832 164H780Z"/><path d="M840 156H890L894 164H842Z"/>
+<path d="M560 172H624L618 184H550Z"/><path d="M636 172H700L696 184H630Z"/><path d="M712 172H776L774 184H708Z"/><path d="M788 172H852L852 184H786Z"/><path d="M864 172H904V184H864Z"/>
+</g>
+<g fill="#FFFFFF" stroke="#BDB6AE" stroke-width="1.5" stroke-linejoin="round"><path d="M640 170L652 152L664 170Z"/><path d="M748 170L762 150L776 170Z"/><path d="M858 170L870 154L882 170Z"/><path d="M700 152L708 140L716 152Z"/></g>
+<rect x="800" y="122" width="40" height="26" fill="#FFFFFF" stroke="#8E867D" stroke-width="1.5"/>
+<path d="M796 124L820 108L844 124Z" fill="#5E6870" stroke="#4A535A" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="814" y="132" width="12" height="16" fill="#A7BCD3"/>
+<path d="M620 196q10-3 20 0M740 194q10-3 20 0" fill="none" stroke="#C9C2B8" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

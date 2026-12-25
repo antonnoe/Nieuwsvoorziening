@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Champagne-Ardenne: beboste heuvels met een kronkelende rivier, glooiende kalkhellingen met rijen wijnstokken en vooraan een wijnrank met druiventrossen">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="600" cy="46" r="28" fill="#F1E0DB"/>
+<path d="M200 40q5-5 10 0q5-5 10 0M246 28q5-5 10 0q5-5 10 0M690 30q5-5 10 0q5-5 10 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M0 116C10 104 26 100 36 108C44 96 62 94 70 104C80 92 98 92 106 102C116 92 134 94 140 104C152 94 170 96 176 106C188 96 206 98 212 108C224 100 240 102 246 110C258 104 274 106 280 114C300 110 330 114 360 124C400 136 440 150 480 170V200H0Z" fill="#A9B9A6"/>
+<path d="M60 200C90 180 150 176 140 160C130 146 200 140 230 134" fill="none" stroke="#DCE7EA" stroke-width="8" stroke-linecap="round"/>
+<path d="M360 200C420 150 520 118 650 110C760 104 840 112 904 120V200Z" fill="#ECE7DE"/>
+<path d="M440 156C520 130 600 120 700 118C780 116 850 120 904 126M420 172C510 146 610 136 720 134C800 133 860 136 904 140M410 188C510 162 620 152 740 150" fill="none" stroke="#8FA593" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 9"/>
+<g transform="translate(80 4)"><g stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round">
+<path d="M520 112V100L530 92L540 100V112Z" fill="#F3E7E4"/>
+<rect x="540" y="90" width="10" height="22" fill="#F3E7E4"/>
+<path d="M538 92L545 74L552 92Z" fill="#5E6870"/>
+<path d="M552 112V102L562 94L572 102V112Z" fill="#F3E7E4"/>
+</g></g>
+<path d="M700 160H904M720 160V200M880 160V200" fill="none" stroke="#8E867D" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M800 200C798 186 796 172 800 160C820 150 850 152 870 158M800 160C780 150 752 152 736 158" fill="none" stroke="#8E867D" stroke-width="3" stroke-linecap="round"/>
+<g fill="#8FA593"><circle cx="760" cy="148" r="11"/><circle cx="776" cy="142" r="9"/><circle cx="822" cy="146" r="11"/><circle cx="848" cy="144" r="12"/><circle cx="866" cy="150" r="9"/><circle cx="744" cy="152" r="8"/></g>
+<path d="M760 148l-6-5M848 144l6-6M822 146l-2-7" stroke="#6E8270" stroke-width="1.2" stroke-linecap="round"/>
+<g fill="#C9CFA8" stroke="#A3AA83" stroke-width="1"><circle cx="830" cy="162" r="3.4"/><circle cx="837" cy="162" r="3.4"/><circle cx="844" cy="162" r="3.4"/><circle cx="833.5" cy="168" r="3.4"/><circle cx="840.5" cy="168" r="3.4"/><circle cx="837" cy="174" r="3.4"/><circle cx="752" cy="162" r="3.4"/><circle cx="759" cy="162" r="3.4"/><circle cx="755.5" cy="168" r="3.4"/></g>
+<g fill="#800000"><circle cx="776" cy="160" r="3.4"/><circle cx="783" cy="160" r="3.4"/><circle cx="790" cy="160" r="3.4"/><circle cx="779.5" cy="166" r="3.4"/><circle cx="786.5" cy="166" r="3.4"/><circle cx="783" cy="172" r="3.4"/></g>
+</svg>

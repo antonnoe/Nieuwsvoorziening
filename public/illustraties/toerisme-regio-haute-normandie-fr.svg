@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Haute-Normandie: een boomgaard met bloeiende appelbomen, de zee met een losse rotsnaald en hoge witte krijtkliffen met een appelboom op de groene rand">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="470" cy="46" r="28" fill="#F1E0DB"/>
+<path d="M120 44q5-5 10 0q5-5 10 0M166 30q5-5 10 0q5-5 10 0M540 34q6-6 12 0q6-6 12 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<rect y="140" width="904" height="60" fill="#DCE7EA"/>
+<path d="M0 140H904" stroke="#B9CCD2" stroke-width="1.5"/>
+<path d="M0 126C100 116 240 118 340 128C380 132 400 150 410 200H0Z" fill="#D7DFD0"/>
+<g stroke="#8E867D" stroke-width="2.5" stroke-linecap="round"><path d="M70 150V126M170 146V122M270 150V126"/></g>
+<g fill="#A9B9A6"><circle cx="70" cy="114" r="16"/><circle cx="170" cy="110" r="16"/><circle cx="270" cy="114" r="16"/></g>
+<g fill="#D8A9B5"><circle cx="62" cy="110" r="2.5"/><circle cx="76" cy="106" r="2.5"/><circle cx="74" cy="120" r="2.5"/><circle cx="162" cy="106" r="2.5"/><circle cx="176" cy="102" r="2.5"/><circle cx="172" cy="116" r="2.5"/><circle cx="262" cy="110" r="2.5"/><circle cx="278" cy="108" r="2.5"/><circle cx="270" cy="122" r="2.5"/></g>
+<path d="M440 160q10-4 20 0t20 0M470 186q12-5 24 0t24 0M80 176q12-5 24 0" fill="none" stroke="#A9C0C7" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M540 200L546 132L556 112L566 108L572 128L578 200Z" fill="#FFFFFF" stroke="#BDB6AE" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M548 150h10M550 172h12" stroke="#D6D0C8" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M610 200L614 150L608 120L618 84C660 78 780 74 904 72V200Z" fill="#FFFFFF" stroke="#BDB6AE" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M618 84C660 78 780 74 904 72V82C780 84 660 88 620 94Z" fill="#A9B9A6"/>
+<path d="M630 110H700M720 104H800M816 100H890M622 130H690M710 126H780M800 122H880M628 152H710M730 148H820M836 146H900M640 176H730M760 172H860" fill="none" stroke="#E4DED6" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M596 200C620 190 640 194 660 200Z" fill="#BDB6AE"/>
+<path d="M640 196q8-4 16 0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+<path d="M800 74V50M800 60L790 52M800 56L810 48" stroke="#8E867D" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="800" cy="38" r="18" fill="#A9B9A6"/>
+<g fill="#D8A9B5"><circle cx="790" cy="34" r="2.5"/><circle cx="806" cy="30" r="2.5"/><circle cx="810" cy="42" r="2.5"/></g>
+<g fill="#800000"><circle cx="796" cy="44" r="3"/><circle cx="804" cy="36" r="3"/></g>
+</svg>

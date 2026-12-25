@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekend Nord-Pas-de-Calais: een breed strand met duinen en een zeilwagen, een begroeide mijnberg en een rij bakstenen mijnwerkershuisjes met schoorstenen">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="480" cy="44" r="28" fill="#F1E0DB"/>
+<path d="M120 42q5-5 10 0q5-5 10 0M166 28q5-5 10 0q5-5 10 0M560 30q6-6 12 0q6-6 12 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<rect y="132" width="904" height="22" fill="#DCE7EA"/>
+<path d="M0 132H904" stroke="#B9CCD2" stroke-width="1.5"/>
+<path d="M40 144q10-4 20 0t20 0M240 146q10-4 20 0t20 0" fill="none" stroke="#A9C0C7" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M0 154H904V200H0Z" fill="#EADFCB"/>
+<path d="M0 154H904" stroke="#FFFFFF" stroke-width="2"/>
+<path d="M300 200C320 180 360 166 400 164C440 164 470 176 490 200Z" fill="#E6DCC6" stroke="#D6CBB6" stroke-width="1.5"/>
+<path d="M360 168l-4-10M380 166l2-12M420 168l4-10" stroke="#8FA593" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M150 178H190" stroke="#6E655D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="154" cy="182" r="3.5" fill="#6E655D"/><circle cx="186" cy="182" r="3.5" fill="#6E655D"/>
+<path d="M172 178V136" stroke="#231F1C" stroke-width="1.5"/>
+<path d="M174 140L196 174H174Z" fill="#800000"/>
+<path d="M590 162C640 140 712 64 740 44C768 64 840 140 900 160V170H590Z" fill="#A8A097" stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M610 160C650 142 690 118 706 104C724 120 764 134 804 142C844 148 880 156 904 160V170H610Z" fill="#9FB09C"/>
+<g fill="#8FA593"><circle cx="660" cy="130" r="7"/><circle cx="700" cy="118" r="6"/><circle cx="790" cy="130" r="7"/></g>
+<rect x="540" y="160" width="364" height="10" fill="#EADFCB"/>
+<g fill="#BDB6AE" stroke="#8E867D" stroke-width="1.5"><rect x="596" y="118" width="8" height="14"/><rect x="656" y="118" width="8" height="14"/><rect x="716" y="118" width="8" height="14"/><rect x="776" y="118" width="8" height="14"/><rect x="836" y="118" width="8" height="14"/></g>
+<path d="M564 146L576 128H904V146Z" fill="#5E6870" stroke="#4A535A" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="570" y="144" width="334" height="32" fill="#D8B4A8" stroke="#8E867D" stroke-width="1.5"/>
+<path d="M630 144V176M690 144V176M750 144V176M810 144V176M870 144V176" stroke="#8E867D" stroke-width="1.5"/>
+<path d="M576 152h8M640 160h6M700 152h8M760 164h6M820 152h8M880 160h6" stroke="#C49A8C" stroke-width="1.2" stroke-linecap="round"/>
+<g fill="#F8F1EE" stroke="#6E655D" stroke-width="1.5"><rect x="580" y="150" width="12" height="12"/><rect x="640" y="150" width="12" height="12"/><rect x="700" y="150" width="12" height="12"/><rect x="760" y="150" width="12" height="12"/><rect x="820" y="150" width="12" height="12"/><rect x="880" y="150" width="12" height="12"/></g>
+<g fill="#5E6870"><rect x="604" y="156" width="10" height="20"/><rect x="664" y="156" width="10" height="20"/><rect x="784" y="156" width="10" height="20"/><rect x="844" y="156" width="10" height="20"/></g>
+<rect x="724" y="156" width="10" height="20" fill="#800000"/>
+<path d="M540 176H904V200H540Z" fill="#E6E1DB"/>
+<g fill="#8FA593"><ellipse cx="560" cy="177" rx="12" ry="5"/><ellipse cx="740" cy="178" rx="10" ry="4"/></g>
+<g fill="#D8A9B5"><circle cx="556" cy="174" r="4"/><circle cx="744" cy="175" r="3.5"/></g>
+</svg>

@@ -16,6 +16,8 @@ export interface Illustratie {
   /** Eén zin: wat staat erop en waar past het bij. Optioneel. */
   beschrijving?: string;
   binding: "fr" | "nl";
+  /** "band" is een brede strook (904 x 200), bijvoorbeeld een regioband. Nooit een nieuwsbeeld. */
+  formaat?: "band";
   trefwoorden: string[];
   svg: string;
   png: string;
@@ -41,6 +43,7 @@ export function leesIllustraties(ruw: unknown): IllustratieLijst {
         ...(typeof b.groep === "string" && b.groep ? { groep: b.groep } : {}),
         ...(typeof b.beschrijving === "string" && b.beschrijving ? { beschrijving: b.beschrijving } : {}),
         binding: b.binding === "nl" ? "nl" : "fr",
+        ...(b.formaat === "band" ? { formaat: "band" as const } : {}),
         trefwoorden: Array.isArray(b.trefwoorden) ? b.trefwoorden.filter((t): t is string => typeof t === "string") : [],
         svg: b.svg, png: b.png,
       });
@@ -91,8 +94,9 @@ function maakKandidaten(b: IllustratieInvoer, recent: string[], lijst: Illustrat
   // Harde uitsluiting: de illustraties van de 13 nieuwste zichtbare berichten (`recent[0..12]`, of de expliciete lijst `uitsluit`).
   // Blijft er niets over (kleine set), dan vervalt de uitsluiting: liever een herhaling dan geen beeld.
   const uit = new Set((uitsluit ?? recent.slice(0, HARDE_UITSLUITING)).map(pad));
-  const vrij = lijst.beelden.filter((i) => !uit.has(pad(i.svg)));
-  const alle = vrij.length ? vrij : lijst.beelden;
+  const bruikbaar = lijst.beelden.filter((i) => i.formaat !== "band");
+  const vrij = bruikbaar.filter((i) => !uit.has(pad(i.svg)));
+  const alle = vrij.length ? vrij : bruikbaar;
   const tekst = `${b.kop || ""} ${b.samenvatting || ""}`;
   const voorkeur = gaatOverNederland(tekst) ? "nl" : "fr";
   const schoon = (t: string) => ` ${normaal(t).replace(/[^a-z0-9]+/g, " ")} `;
@@ -236,9 +240,9 @@ export function illustratieKeuzeRedactie(i: Illustratie): { url: string; credit:
   return { url: `${basis}${i.svg}`, credit: { bron: "Illustratie", maker: "Communities Abroad", categorie: i.categorie, naam: i.naam, png: `${basis}${i.png}`, keuze: "redactie" } };
 }
 
-/** Zoekt een beeld uit de beeldbank op id (voor de redactie); null als het niet bestaat. */
+/** Zoekt een nieuwsbeeld uit de beeldbank op id (voor de redactie); null als het niet bestaat of een band is. */
 export function illustratieMetId(id: string, lijst: IllustratieLijst = ILLUSTRATIES): Illustratie | null {
-  return lijst.beelden.find((i) => i.id === id) ?? null;
+  return lijst.beelden.find((i) => i.id === id && i.formaat !== "band") ?? null;
 }
 
 /**

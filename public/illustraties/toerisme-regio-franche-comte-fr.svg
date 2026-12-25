@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 200" width="904" height="200" role="img" aria-label="Getekende Franche-Comté: zachte beboste bergruggen van de Jura met een meer, sparren, een grote boerderij met een laag doorlopend dak en een brede schoorsteen, en een roodbonte koe in de wei">
+<rect width="904" height="200" fill="#F8F1EE"/>
+<circle cx="480" cy="46" r="28" fill="#F1E0DB"/>
+<path d="M120 44q5-5 10 0q5-5 10 0M166 30q5-5 10 0q5-5 10 0M580 30q5-5 10 0q5-5 10 0" fill="none" stroke="#6E655D" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M0 104C80 86 180 84 280 96C360 106 440 96 540 104C600 110 640 116 680 124V200H0Z" fill="#DDE3E4"/>
+<path d="M0 132C90 116 200 116 300 128C400 138 500 150 600 172V200H0Z" fill="#B7C4B2"/>
+<path d="M60 152C120 146 260 146 360 156C300 164 140 166 60 160Z" fill="#DCE7EA" stroke="#B9CCD2" stroke-width="1.5"/>
+<g fill="#7F9683"><path d="M30 140L40 110L50 140Z"/><path d="M90 132L100 104L110 132Z"/><path d="M380 146L390 118L400 146Z"/><path d="M412 150L422 124L432 150Z"/></g>
+<path d="M400 200C460 172 560 162 660 162H904V200Z" fill="#D7DFD0"/>
+<path d="M733 74L737 52H753L757 74Z" fill="#8E867D" stroke="#6E655D" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M604 128L660 74H830L886 128Z" fill="#BDB6AE" stroke="#8E867D" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M636 104H854M618 118H872" stroke="#A9A198" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="616" y="126" width="256" height="38" fill="#F3E7E4" stroke="#8E867D" stroke-width="1.5"/>
+<path d="M702 164V146a22 18 0 0 1 44 0V164Z" fill="#C9B8A4" stroke="#8E867D" stroke-width="1.5"/>
+<path d="M724 128V164" stroke="#8E867D" stroke-width="1.5"/>
+<g fill="#F8F1EE" stroke="#6E655D" stroke-width="1.5"><rect x="642" y="136" width="14" height="14"/><rect x="782" y="136" width="14" height="14"/><rect x="836" y="136" width="14" height="14"/></g>
+<g fill="#800000"><rect x="634" y="136" width="6" height="14"/><rect x="658" y="136" width="6" height="14"/></g>
+<g fill="#7F9683"><path d="M560 164L576 112L592 164Z"/><path d="M584 164L596 128L608 164Z"/></g>
+<path d="M576 164V170" stroke="#8E867D" stroke-width="2"/>
+<rect x="800" y="172" width="30" height="13" rx="4" fill="#FFFFFF" stroke="#6E655D" stroke-width="1.5"/>
+<rect x="826" y="167" width="10" height="10" rx="3" fill="#FFFFFF" stroke="#6E655D" stroke-width="1.5"/>
+<g fill="#C49A8A"><ellipse cx="810" cy="177" rx="7" ry="5"/><ellipse cx="822" cy="176" rx="4" ry="3.5"/><circle cx="831" cy="170" r="2.5"/></g>
+<path d="M804 185v7M810 185v7M820 185v7M826 185v7" stroke="#6E655D" stroke-width="2" stroke-linecap="round"/>
+<path d="M828 168q-2-4 1-6M834 168q2-4-1-6M800 174q-4 4-3 10" fill="none" stroke="#6E655D" stroke-width="1.5" stroke-linecap="round"/>
+<g fill="#D8A9B5"><circle cx="500" cy="184" r="3"/><circle cx="700" cy="180" r="3"/></g>
+<g fill="#A7BCD3"><circle cx="560" cy="186" r="3"/><circle cx="760" cy="188" r="3"/></g>
+</svg>
