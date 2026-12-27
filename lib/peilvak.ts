@@ -30,12 +30,14 @@ export interface Aankondiging {
   nieuws: { id: string; kop: string }[];
   /** Nog in politieke discussie, zonder datum. */
   inDiscussie: boolean;
+  /** Al ingegaan en vastgesteld (alleen in het wisselende blok, lib/peil-rouleren.ts). */
+  ingegaan?: boolean;
 }
 
 export type NieuwsPerParameter = Map<string, { id: string; kop: string }[]>;
 const DISCUSSIE = /discussie|voorstel|nog geen besluit|wetsvoorstel|amendement/i;
 
-type Ruw = { id?: string; naam?: string; tools?: { naam?: string; url?: string }[]; aangekondigd?: { datum?: string | null; omschrijving?: string } | null };
+export type Ruw = { geldig_van?: string | null; status?: string; waarde_weergave?: string; id?: string; naam?: string; tools?: { naam?: string; url?: string }[]; aangekondigd?: { datum?: string | null; omschrijving?: string; status?: string; definitief?: boolean | null } | null };
 
 /** Maakt de omschrijving leesbaar: "(raming)" wordt een label, lange tekst wordt bij een zinsgrens ingekort. */
 export function netjes(omschrijving: string, max = 240): { tekst: string; voorlopig: boolean } {
@@ -53,6 +55,23 @@ export function netjes(omschrijving: string, max = 240): { tekst: string; voorlo
   return { tekst: t ? t[0].toUpperCase() + t.slice(1) : t, voorlopig };
 }
 
+/** Eén PEIL-parameter met aankondiging als regel voor de lezer, of null als er geen geldige leesbare zin en titel is. */
+export function naarAankondiging(p: Ruw, zinnen: Map<string, { hash: string; zin: string; titel?: string }>, nieuws: NieuwsPerParameter): Aankondiging | null {
+  const om = p.aangekondigd!.omschrijving!;
+  const { voorlopig } = netjes(om);
+  // Alleen een geldige leesbare zin die bij de huidige omschrijving hoort; nooit de ruwe PEIL-tekst, nooit "GEEN".
+  const z = zinnen.get(String(p.id));
+  if (!z || z.hash !== hashOmschrijving(om) || !z.zin || z.zin.trim().toUpperCase() === GEEN_ZIN) return null;
+  // Zonder korte titel geen regel: nooit de PEIL-naam met jargon tonen.
+  const titel = String(z.titel || "").trim();
+  if (!titel) return null;
+  const tekst = netjes(z.zin, 400).tekst;
+  const datum = /^\d{4}-\d{2}-\d{2}$/.test(String(p.aangekondigd!.datum || "")) ? String(p.aangekondigd!.datum) : null;
+  const tools = (p.tools || []).filter((t) => t && t.naam).map((t) => ({ naam: String(t.naam), url: t.url ? veiligeUrl(toolPagina(t.url)) : null }));
+  const inDiscussie = datum === null && DISCUSSIE.test(om);
+  return { id: String(p.id), naam: titel, peilNaam: String(p.naam), datum, omschrijving: tekst, voorlopig: voorlopig || inDiscussie, tools, nieuws: (nieuws.get(String(p.id)) || []).slice(0, 2), inDiscussie };
+}
+
 /**
  * Volgorde in het vak (besluit 23-11-2026): eerst wijzigingen waarover nieuws is verschenen, dan hooguit twee
  * die nog in politieke discussie zijn (zonder datum, zoals de 10%-aftrek op pensioenen), dan de eerstvolgende
@@ -62,21 +81,7 @@ export function kiesAankondigingen(parameters: Ruw[], vandaag: string, max = 4, 
   // Nederlandse items alleen als ze Nederlanders in Frankrijk raken (lib/peil-nl-filter.ts); daarna vult het vak aan met het volgende geschikte item.
   const alle = parameters.filter((p) => p && p.id && p.naam && p.aangekondigd && p.aangekondigd.omschrijving && peilRaaktNlInFrankrijk(String(p.id)));
   const lijst = alle
-    .flatMap((p): Aankondiging[] => {
-      const om = p.aangekondigd!.omschrijving!;
-      const { voorlopig } = netjes(om);
-      // Alleen een geldige leesbare zin die bij de huidige omschrijving hoort; nooit de ruwe PEIL-tekst, nooit "GEEN".
-      const z = zinnen.get(String(p.id));
-      if (!z || z.hash !== hashOmschrijving(om) || !z.zin || z.zin.trim().toUpperCase() === GEEN_ZIN) return [];
-      // Zonder korte titel geen regel: nooit de PEIL-naam met jargon tonen.
-      const titel = String(z.titel || "").trim();
-      if (!titel) return [];
-      const tekst = netjes(z.zin, 400).tekst;
-      const datum = /^\d{4}-\d{2}-\d{2}$/.test(String(p.aangekondigd!.datum || "")) ? String(p.aangekondigd!.datum) : null;
-      const tools = (p.tools || []).filter((t) => t && t.naam).map((t) => ({ naam: String(t.naam), url: t.url ? veiligeUrl(toolPagina(t.url)) : null }));
-      const inDiscussie = datum === null && DISCUSSIE.test(om);
-      return [{ id: String(p.id), naam: titel, peilNaam: String(p.naam), datum, omschrijving: tekst, voorlopig: voorlopig || inDiscussie, tools, nieuws: (nieuws.get(String(p.id)) || []).slice(0, 2), inDiscussie }];
-    })
+    .flatMap((p) => naarAankondiging(p, zinnen, nieuws) ?? [])
     .filter((a) => a.omschrijving && (a.datum === null || a.datum >= vandaag));
   const rang = (a: Aankondiging) => (a.nieuws.length ? 0 : a.inDiscussie ? 1 : a.datum ? 2 : 3);
   lijst.sort((a, b) => rang(a) - rang(b) || (a.datum && b.datum ? a.datum.localeCompare(b.datum) : 0) || a.naam.localeCompare(b.naam));
@@ -95,12 +100,13 @@ export function kiesAankondigingen(parameters: Ruw[], vandaag: string, max = 4, 
   return { lijst: gekozen, totaal: alle.length };
 }
 
-export async function laadAankondigingen(max = 4): Promise<{ lijst: Aankondiging[]; totaal: number }> {
+/** Export, zinnen en nieuws voor het vak en het wisselende blok; null bij een storing. */
+export async function laadPeilBron(): Promise<{ parameters: Ruw[]; vandaag: string; zinnen: Map<string, { hash: string; zin: string; titel?: string }> | undefined; nieuws: NieuwsPerParameter; versNieuws: Set<string> } | null> {
   try {
     // Hooguit een uur oud (was zes uur): een correctie in PEIL moet dezelfde ochtend in het vak en de nieuwsbrief staan (26-11-2026,
     // AOW-leeftijd). Zonder verse export past de bewaarde zin niet bij de oude omschrijving en valt het item weg.
     const r = await fetch(EXPORT, { headers: { accept: "application/json" }, next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) return { lijst: [], totaal: 0 };
+    if (!r.ok) return null;
     const d = (await r.json()) as { parameters?: Ruw[] };
     const vandaag = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
     const opslag = leesOpslag();
@@ -109,8 +115,22 @@ export async function laadAankondigingen(max = 4): Promise<{ lijst: Aankondiging
       opslag?.berichten({ limiet: 60, peil: true }).catch(() => []) ?? Promise.resolve([]),
     ]);
     const nieuws: NieuwsPerParameter = new Map();
-    for (const b of berichten || []) for (const r of groenePeil(b.peil?.raakt)) nieuws.set(r.id, [...(nieuws.get(r.id) || []), { id: b.id, kop: b.kop }]);
-    return kiesAankondigingen(Array.isArray(d.parameters) ? d.parameters : [], vandaag, max, zinnen, nieuws);
+    const versNieuws = new Set<string>();
+    const week = new Date(Date.now() - 7 * 86400000).toISOString();
+    for (const b of berichten || []) for (const r of groenePeil(b.peil?.raakt)) {
+      nieuws.set(r.id, [...(nieuws.get(r.id) || []), { id: b.id, kop: b.kop }]);
+      if (b.gepubliceerdOp >= week) versNieuws.add(r.id);
+    }
+    return { parameters: Array.isArray(d.parameters) ? d.parameters : [], vandaag, zinnen, nieuws, versNieuws };
+  } catch {
+    return null;
+  }
+}
+
+export async function laadAankondigingen(max = 4): Promise<{ lijst: Aankondiging[]; totaal: number }> {
+  try {
+    const b = await laadPeilBron();
+    return b ? kiesAankondigingen(b.parameters, b.vandaag, max, b.zinnen, b.nieuws) : { lijst: [], totaal: 0 };
   } catch {
     return { lijst: [], totaal: 0 };
   }

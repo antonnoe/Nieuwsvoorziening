@@ -71,7 +71,7 @@ test("PEIL-chip alleen bij een groene koppeling met lezerstitel; oranje of zonde
 
 const aank = (n: number): Aankondiging => ({ id: `a${n}`, naam: `Titel ${n}`, peilNaam: "x", datum: n === 2 ? null : `2027-0${n}-01`, omschrijving: `Zin ${n}.`, voorlopig: false, tools: n === 1 ? [{ naam: "Financieel Kompas", url: "https://www.infofrankrijk.com/kompas" }] : [], nieuws: [], inDiscussie: n === 2 });
 
-test("PEIL-blok Belangrijk voor u?: standaard 4 tegels die openklappen, titel boven de status, zin en keuzes (tool eerst, Infofrankrijk, PEIL), en Alle wijzigingen; bij storing (leeg of null) geen blok maar wel de rest", async () => {
+test("PEIL-blok Belangrijk voor jou?: standaard 4 tegels die openklappen, titel boven de status, zin en keuzes (tool eerst, Infofrankrijk, PEIL), en Alle wijzigingen; bij storing (leeg of null) geen blok maar wel de rest", async () => {
   assert.equal(ZIJBALK_PEIL, 4);
   const regels = peilRegels([1, 2, 3, 4, 5, 6].map(aank));
   assert.equal(regels.length, 4);
@@ -80,7 +80,7 @@ test("PEIL-blok Belangrijk voor u?: standaard 4 tegels die openklappen, titel bo
   const items = (await laadZijbalkItems(o, "zijbalk", naam))!;
   const html = renderToStaticMarkup(React.createElement(Zijbalk, { items, peil: regels, bijgewerkt: "Bijgewerkt vandaag 14.46 uur" }));
   assert.match(html, /Nieuws over Frankrijk/);
-  assert.match(html, /Belangrijk voor u\?/);
+  assert.match(html, /Belangrijk voor jou\?/);
   assert.match(html, /In discussie/);
   assert.match(html, /<details class="gx-tegel"><summary><b>Titel 1<\/b><span class="gx-status">/, "titel boven de status, tegel klapt open");
   assert.match(html, /<a class="gx-keuze gx-eerst" href="https:\/\/www\.infofrankrijk\.com\/kompas"[^>]*>Reken het uit in Financieel Kompas<\/a>/);
@@ -93,7 +93,7 @@ test("PEIL-blok Belangrijk voor u?: standaard 4 tegels die openklappen, titel bo
   assert.match(html, /Bijgewerkt vandaag 14\.46 uur/);
   for (const peil of [[], null]) {
     const h = renderToStaticMarkup(React.createElement(Zijbalk, { items, peil, bijgewerkt: null }));
-    assert.ok(!/Belangrijk voor u|Alle wijzigingen/.test(h));
+    assert.ok(!/Belangrijk voor jou|Alle wijzigingen/.test(h));
     assert.match(h, /Kop 1/);
     assert.match(h, /Lees meer nieuws/);
   }
@@ -111,7 +111,7 @@ test("geen perslink in de HTML: alleen eigen sites en PEIL; lege staat en onderl
   for (const h of hrefs) for (const b of bronnen) assert.ok(!h.endsWith(b.domein) || ["infofrankrijk.com"].includes(b.domein), `bron ${b.domein}`);
   assert.ok(!/Le Monde|lemonde/i.test(html));
   assert.ok(html.includes(`href="${MEER_NIEUWS_URL}"`));
-  assert.ok(html.indexOf("Lees meer nieuws") < html.indexOf("Belangrijk voor u"), "Lees meer staat vóór het PEIL-blok");
+  assert.ok(html.indexOf("Lees meer nieuws") < html.indexOf("Belangrijk voor jou"), "Lees meer staat vóór het PEIL-blok");
   const leeg = renderToStaticMarkup(React.createElement(Zijbalk, { items: [], peil: null, bijgewerkt: null }));
   assert.ok(leeg.includes(ZIJBALK_LEEG) && ZIJBALK_LEEG === "Er is nu geen nieuws.");
 });

@@ -40,7 +40,7 @@ export default function Zijbalk({ items, peil, bijgewerkt }: { items: ZijbalkIte
         </Schuiflijst>
       )}
       <p className="zb-meer"><a href={MEER_NIEUWS_URL} target="_blank" rel="noopener">Lees meer nieuws →</a></p>
-      {peil && peil.length > 0 && <PeilBlok regels={peil} />}
+      {peil && peil.length > 0 && <PeilBlok regels={peil} vorm="je" />}
     </>
   );
 }

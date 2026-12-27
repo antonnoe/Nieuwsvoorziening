@@ -25,7 +25,7 @@ Aandachtspunten
 
 ## Zijbalk (vervangt nlfr-menu /sidebar-nieuws)
 
-`https://nieuws.infofrankrijk.com/inbed/zijbalk` is ontworpen voor precies 173 px breed (160 tot 200 px werkt ook, geen horizontale scroll): kleine kop met "Bijgewerkt <tijd>" eronder, standaard de 10 nieuwste berichten (beeld 16:9 bovenaan, kop, datum · categorie, chip "PEIL: <titel>" of "€ raakt uw portemonnee"), de berichten in een eigen schuifvak (3 berichten plus de helft van het vierde zichtbaar, dunne schuifbalk), direct daarna "Lees meer nieuws →", daaronder het blok "Belangrijk voor u?" (kopbalk in maroon, standaard 4 kaarten met datumlabel of "In discussie", titel, korte zin, knop "Reken het uit →" naar de tool of "Lees in PEIL →", onderaan "Alle wijzigingen →").
+`https://nieuws.infofrankrijk.com/inbed/zijbalk` is ontworpen voor precies 173 px breed (160 tot 200 px werkt ook, geen horizontale scroll): kleine kop met "Bijgewerkt <tijd>" eronder, standaard de 10 nieuwste berichten (beeld 16:9 bovenaan, kop, datum · categorie, chip "PEIL: <titel>" of "€ raakt je portemonnee"), de berichten in een eigen schuifvak (3 berichten plus de helft van het vierde zichtbaar, dunne schuifbalk), direct daarna "Lees meer nieuws →", daaronder het blok "Belangrijk voor jou?" (kopbalk in maroon, standaard 4 kaarten met datumlabel of "In discussie", titel, korte zin, knop "Reken het uit →" naar de tool of "Lees in PEIL →", onderaan "Alle wijzigingen →").
 
 Instelbaar in de URL: `?aantal=` (berichten, 1 tot 20, standaard 10), `?peil=` (aankondigingen, 0 tot 8, standaard 4; 0 laat het blok weg), `?kanaal=infofrankrijk` (kanaal voor Infofrankrijk). Voorbeeld: `/inbed/zijbalk?aantal=6&peil=2`. Bij minder berichten past de starthoogte hieronder ook (een te ruime hoogte geeft alleen witruimte onderaan, geen scrollbalk).
 
@@ -66,8 +66,10 @@ window.addEventListener("message", function (e) {
 Dezelfde frame-ancestors als `/inbed`, plus de proefadressen v2.nederlanders.fr en nlfr-v2.vercel.app (17-12-2026; mogen eruit als het nieuwe forum op www.nederlanders.fr staat).
 
 
-## Blok "Belangrijk voor u?" (04-12-2026)
+## Blok "Belangrijk voor jou?" (04-12-2026, wisselend sinds 27-12-2026)
 
-Onder het nieuws in de zijbalk staat het blok in sterrenhemelstijl: per wijziging een tegel (titel, daaronder datum of "In discussie") die openklapt met de leesbare zin en de keuzes: "Reken het uit in <tool>" (als er een tool is), "Uw scenario via Café Claude" (alleen als de parameter aan Café Claude gekoppeld is, `data/cafeclaude-peil.json`), "Lees meer in Infofrankrijk" (zoekpagina met de titel) en "Verificatie in PEIL". Alle keuzes openen in een nieuw tabblad. Openklappen werkt zonder JavaScript (`<details>`).
+Onder het nieuws in de zijbalk staat het blok in sterrenhemelstijl: per wijziging een tegel (titel, daaronder datum of "In discussie") die openklapt met de leesbare zin en de keuzes: "Reken het uit in <tool>" (als er een tool is), "Jouw scenario via Café Claude" (alleen als de parameter aan Café Claude gekoppeld is, `data/cafeclaude-peil.json`), en "Verificatie in PEIL". Alle keuzes openen in een nieuw tabblad. Openklappen werkt zonder JavaScript (`<details>`).
 
 Los blok voor Infopoche: `https://nieuws.infofrankrijk.com/inbed/peil?vorm=je` (`vorm=je` spreekt de lezer met je aan, `aantal=` 1 tot 8, standaard 4). De pagina stuurt `{type:"nv-hoogte", hoogte}` naar de ouder bij laden en bij elke hoogtewijziging (ook bij openklappen); frame-ancestors staat infopoche.fr en www.infopoche.fr toe.
+
+De onderwerpen wisselen elke dag; een vastgestelde wijziging blijft na de ingangsdatum nog 30 dagen staan met "Geldt sinds".
