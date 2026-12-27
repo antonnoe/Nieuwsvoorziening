@@ -14,38 +14,58 @@ type Zinnen = Map<string, { hash: string; zin: string; titel?: string }>;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const dagNr = (iso: string) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86400000);
 const ONZEKER = /verwacht|voorgesteld|voorstel|nog niet|\bwil\b|\bwillen\b|van plan|plannen|zou(den)? |mogelijk|waarschijnlijk|raming|\bcirca\b|ongeveer|discussie/i;
+const GELIJK = /ongewijzigd|\bgelijk\b|\bblijft\b|\bblijven\b|verander(t|en) (er )?(niet|niets)/i;
 const MAANDEN = "januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december";
 
-/** Datums, jaartallen en de oude waarde ("in plaats van X", "was X") tellen niet mee bij het vergelijken. */
-const zonderDatumsEnOud = (t: string) =>
-  t.replace(new RegExp(`\\b\\d{1,2} (${MAANDEN})\\b`, "gi"), " ")
-    .replace(/\b20\d\d\b/g, " ")
-    .replace(/(in plaats van|\bwas|\btegen|\beerder|\(\s*:)\s+(€\s*)?\d[\d.,]*/gi, " ")
-    .replace(/\d[\d.,]*( euro| procent|%)? eerder\b/gi, " ");
+const MAANDLIJST = MAANDEN.split("|");
+const BEDRAG = "(?:€\\s*)?\\d[\\d.,]*(?:\\s*(?:euro|procent|%))?";
 
-/** PEIL haalt de aankondiging weg zodra de wijziging definitief is ingevoerd. De bewaarde zin mag dan alleen blijven staan als hij
- *  niets onzekers zegt en de waarde die nu geldt er letterlijk in staat (bij "van X naar Y": in Y). Anders niet tonen. */
-export function zinKloptNog(zin: string, titel: string, waarde: string): boolean {
-  const alles = `${titel}. ${zin}`;
-  if (ONZEKER.test(alles)) return false;
-  const nu = new Set(getallenIn(zonderDatumsEnOud(waarde)));
-  if (!nu.size) return false;
-  const bevat = (t: string) => [...getallenIn(zonderDatumsEnOud(t))].some((g) => nu.has(g));
-  // Een punt tussen cijfers (4.439) is geen zinseinde. "tot en met" is een einddatum, geen nieuwe waarde.
-  const naar = [...alles.matchAll(/\bvan\b(?:[^.]|\.(?=\d))*?\d(?:[^.]|\.(?=\d))*?\b(?:naar|tot(?! en met))\b((?:[^.]|\.(?=\d))*)/gi)];
-  return naar.length ? naar.some((m) => bevat(m[1])) : bevat(alles);
+/** Haalt datums, jaartallen en uitdrukkelijk oude waarden weg; wat overblijft aan getallen geldt als nieuw. */
+const nieuweTekst = (t: string) =>
+  t.replace(/\(\s*20\d\d\s*:[^)]*\)/g, " ")
+    .replace(new RegExp(`\\b\\d{1,2} (${MAANDEN})\\b`, "gi"), " ")
+    .replace(/\b20\d\d\b/g, " ")
+    .replace(new RegExp(`\\bvan\\s+${BEDRAG}(?:\\s+(?:tot|en)\\s+${BEDRAG})*\\s+(?=naar\\b)`, "gi"), " ")
+    .replace(new RegExp(`(?:\\bin plaats van|\\bwas|\\beerder|\\btegen(?=[^.]*\\beerder\\b))\\s+${BEDRAG}`, "gi"), " ")
+    .replace(new RegExp(`${BEDRAG}\\s+eerder\\b`, "gi"), " ");
+
+/** Elke genoemde maand, dag en het jaar erbij moet die van de ingangsdatum zijn. */
+function datumsKloppen(t: string, van: string): boolean {
+  const [jaar, maand, dag] = van.split("-").map(Number);
+  return [...t.matchAll(new RegExp(`(?:\\b(\\d{1,2}) )?\\b(${MAANDEN})\\b(?: (20\\d\\d))?`, "gi"))].every(
+    (m) => MAANDLIJST.indexOf(m[2].toLowerCase()) + 1 === maand && (!m[1] || Number(m[1]) === dag) && (!m[3] || Number(m[3]) === jaar),
+  );
 }
 
-/** Een zin die alleen oudere jaren noemt dan de ingangsdatum hoort bij een eerdere wijziging. */
-const vanDitJaar = (zin: string, datum: string) => {
-  const jaren = (zin.match(/\b20\d\d\b/g) || []).map(Number);
-  return !jaren.length || Math.max(...jaren) >= Number(datum.slice(0, 4));
+/**
+ * PEIL haalt de aankondiging weg zodra de wijziging is ingevoerd. De bewaarde zin mag dan alleen blijven staan als elk nieuw
+ * getal in titel en zin in de nu geldende waarde staat, elke datum bij `geldig_van` past en niets onzekers of "blijft gelijk"
+ * wordt gezegd. Bij twijfel niet.
+ */
+export function zinKloptNog(zin: string, titel: string, waarde: string, van: string): boolean {
+  const alles = `${titel}. ${zin}`;
+  if (ONZEKER.test(alles) || GELIJK.test(alles) || !datumsKloppen(alles, van)) return false;
+  const jaren = (alles.match(/\b20\d\d\b/g) || []).map(Number);
+  if (jaren.length && Math.max(...jaren) < Number(van.slice(0, 4))) return false; // zin van een eerdere wijziging
+  const nu = new Set(getallenIn(nieuweTekst(waarde)));
+  const genoemd = [...getallenIn(nieuweTekst(alles))];
+  return genoemd.length > 0 && genoemd.every((g) => nu.has(g));
+}
+
+/** Uitgesloten van dit blok, met reden. PEIL en de bewaarde zinnen blijven ongemoeid. */
+export const UITGESLOTEN: Record<string, string> = {
+  "p.fr.don.voorwaarden_geldschenking": "titel zegt 'vrijstelling', PEIL beschrijft een tijdelijk vlak tarief van 6 procent (27-12-2026)",
 };
+
+/** PEIL zegt dat er niets verandert of dat de bron nog niet gelezen is. */
+const nietsNieuws = (p: Ruw) => p.aangekondigd?.ongewijzigd === true || /ongewijzigd/i.test(String(p.aangekondigd?.status || ""));
+const ongelezen = (p: Ruw) => /bron nog niet gelezen/i.test(String(p.aangekondigd?.status || ""));
 
 /** Ingegaan in de laatste 30 dagen en vastgesteld, of null. */
 export function ingegaanUit(p: Ruw, vandaag: string, zinnen: Zinnen, nieuws: NieuwsPerParameter): Aankondiging | null {
   const recent = (d: string) => ISO.test(d) && d <= vandaag && dagNr(vandaag) - dagNr(d) < DAGEN_NA_INGANG;
   const a = p.aangekondigd;
+  if (UITGESLOTEN[String(p.id)] || nietsNieuws(p)) return null;
   if (a?.omschrijving) {
     // Nog niet door PEIL verwerkt: alleen als de tekst officieel is vastgesteld, nooit een voorstel of verwachting.
     // "Vastgesteld in de officiële tekst; controle door Peil loopt" (definitief: false) telt niet: liever niets dan iets onjuists.
@@ -58,7 +78,7 @@ export function ingegaanUit(p: Ruw, vandaag: string, zinnen: Zinnen, nieuws: Nie
   if (!recent(van)) return null;
   const z = zinnen.get(String(p.id));
   const titel = String(z?.titel || "").trim();
-  if (!z?.zin || !titel || z.zin.trim().toUpperCase() === GEEN_ZIN || !vanDitJaar(`${titel} ${z.zin}`, van) || !zinKloptNog(z.zin, titel, String(p.waarde_weergave || ""))) return null;
+  if (!z?.zin || !titel || z.zin.trim().toUpperCase() === GEEN_ZIN || !zinKloptNog(z.zin, titel, String(p.waarde_weergave || ""), van)) return null;
   const tools = (p.tools || []).filter((t) => t && t.naam).map((t) => ({ naam: String(t.naam), url: t.url ? veiligeUrl(toolPagina(t.url)) : null }));
   return { id: String(p.id), naam: titel, peilNaam: String(p.naam), datum: van, omschrijving: netjes(z.zin, 400).tekst, voorlopig: false, tools, nieuws: (nieuws.get(String(p.id)) || []).slice(0, 2), inDiscussie: false, ingegaan: true };
 }
@@ -76,11 +96,14 @@ const zelfdeTool = (a: Aankondiging, rij: Aankondiging[]) => rij.some((b) => b.t
 function voorraadOp(parameters: Ruw[], d: string, zinnen: Zinnen, nieuws: NieuwsPerParameter): Aankondiging[] {
   return parameters.flatMap((p) => {
     try {
+      if (UITGESLOTEN[String(p.id)] || ongelezen(p)) return [];
       const al = ingegaanUit(p, d, zinnen, nieuws);
       if (al) return [al];
       const a = p.aangekondigd?.omschrijving ? naarAankondiging(p, zinnen, nieuws) : null;
       // Vanaf de ingangsdatum zelf is het niet meer "toekomstig".
-      return a && a.omschrijving && (a.datum === null || a.datum > d) ? [a] : [];
+      if (!a || !a.omschrijving || (a.datum !== null && a.datum <= d)) return [];
+      // Eerlijk datumlabel: een verwachting is nog geen vaste datum.
+      return [p.aangekondigd!.verwacht === true && p.aangekondigd!.definitief !== true ? { ...a, verwacht: true } : a];
     } catch {
       return []; // een kapot item laat de rest staan
     }

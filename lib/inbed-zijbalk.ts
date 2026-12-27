@@ -31,7 +31,7 @@ export const zijbalkKanaal = (k?: string | null): Kanaal => (k === "infofrankrij
 
 export interface ZijbalkChip { soort: "peil" | "portemonnee"; tekst: string; url: string | null }
 export interface ZijbalkItem { id: string; titel: string; url: string; datum: string; label: string; beeld: string | null; chips: ZijbalkChip[]; /** uitlegblok op de berichtpagina: "· met uitleg" in de grijze regel */ metUitleg?: boolean }
-export interface ZijbalkPeilRegel { id: string; titel: string; datum: string | null; inDiscussie: boolean; ingegaan?: boolean; zin: string; tool: { naam: string; url: string | null } | null; keuzes: Keuze[] }
+export interface ZijbalkPeilRegel { id: string; titel: string; datum: string | null; inDiscussie: boolean; ingegaan?: boolean; verwacht?: boolean; zin: string; tool: { naam: string; url: string | null } | null; keuzes: Keuze[] }
 
 /** Chips van één bericht: PEIL alleen bij een groene koppeling met een lezerstitel (nooit de PEIL-naam), anders eventueel "€ raakt je portemonnee". */
 export function chipsVan(b: OpgeslagenBericht, titels: Map<string, { titel?: string }>): ZijbalkChip[] {
@@ -71,6 +71,6 @@ export async function laadZijbalkItems(opslag: Opslag | null, kanaal: Kanaal, ca
 export function peilRegels(lijst: Aankondiging[] | null | undefined, aantal: number = ZIJBALK_PEIL, vorm: Vorm = "u"): ZijbalkPeilRegel[] {
   return (lijst || []).slice(0, aantal).map((a) => {
     const tool = a.tools[0] ? { naam: a.tools[0].naam, url: a.tools[0].url } : null;
-    return { id: a.id, titel: a.naam, datum: a.datum, inDiscussie: a.inDiscussie || a.datum === null, ...(a.ingegaan ? { ingegaan: true } : {}), zin: a.omschrijving, tool, keuzes: keuzesVoor({ id: a.id, titel: a.naam, tool }, vorm) };
+    return { id: a.id, titel: a.naam, datum: a.datum, inDiscussie: a.inDiscussie || a.datum === null, ...(a.ingegaan ? { ingegaan: true } : {}), ...(a.verwacht ? { verwacht: true } : {}), zin: a.omschrijving, tool, keuzes: keuzesVoor({ id: a.id, titel: a.naam, tool }, vorm) };
   });
 }

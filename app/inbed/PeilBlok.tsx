@@ -2,11 +2,11 @@ import type { Keuze, Vorm } from "@/lib/peil-keuzes";
 import { PEIL_URL } from "@/lib/site";
 import GxSluit from "./GxSluit";
 
-export interface PeilBlokRegel { id: string; titel: string; datum: string | null; inDiscussie: boolean; ingegaan?: boolean; zin: string; keuzes: Keuze[] }
+export interface PeilBlokRegel { id: string; titel: string; datum: string | null; inDiscussie: boolean; ingegaan?: boolean; verwacht?: boolean; zin: string; keuzes: Keuze[] }
 
 const fmt = new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "short", year: "numeric" });
-export const peilStatus = (r: { datum: string | null; inDiscussie: boolean; ingegaan?: boolean }) =>
-  r.inDiscussie || !r.datum ? "In discussie" : `${r.ingegaan ? "Geldt sinds " : ""}${fmt.format(new Date(`${r.datum}T12:00:00Z`))}`;
+export const peilStatus = (r: { datum: string | null; inDiscussie: boolean; ingegaan?: boolean; verwacht?: boolean }) =>
+  r.inDiscussie || !r.datum ? "In discussie" : `${r.ingegaan ? "Geldt sinds " : r.verwacht ? "Verwacht " : ""}${fmt.format(new Date(`${r.datum}T12:00:00Z`))}`;
 
 export const peilKop = (vorm: Vorm) => (vorm === "je" ? "Belangrijk voor jou?" : "Belangrijk voor u?");
 

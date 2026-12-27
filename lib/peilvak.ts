@@ -32,12 +32,14 @@ export interface Aankondiging {
   inDiscussie: boolean;
   /** Al ingegaan en vastgesteld (alleen in het wisselende blok, lib/peil-rouleren.ts). */
   ingegaan?: boolean;
+  /** PEIL verwacht dit, niet definitief (alleen in het wisselende blok). */
+  verwacht?: boolean;
 }
 
 export type NieuwsPerParameter = Map<string, { id: string; kop: string }[]>;
 const DISCUSSIE = /discussie|voorstel|nog geen besluit|wetsvoorstel|amendement/i;
 
-export type Ruw = { geldig_van?: string | null; status?: string; waarde_weergave?: string; id?: string; naam?: string; tools?: { naam?: string; url?: string }[]; aangekondigd?: { datum?: string | null; omschrijving?: string; status?: string; definitief?: boolean | null } | null };
+export type Ruw = { geldig_van?: string | null; status?: string; waarde_weergave?: string; id?: string; naam?: string; tools?: { naam?: string; url?: string }[]; aangekondigd?: { datum?: string | null; omschrijving?: string; status?: string; definitief?: boolean | null; verwacht?: boolean; ongewijzigd?: boolean } | null };
 
 /** Maakt de omschrijving leesbaar: "(raming)" wordt een label, lange tekst wordt bij een zinsgrens ingekort. */
 export function netjes(omschrijving: string, max = 240): { tekst: string; voorlopig: boolean } {

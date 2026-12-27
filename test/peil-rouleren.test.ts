@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { DAGEN_NA_INGANG, ingegaanUit, kiesWisselend, zinKloptNog } from "../lib/peil-rouleren";
+import { DAGEN_NA_INGANG, UITGESLOTEN, ingegaanUit, kiesWisselend, zinKloptNog } from "../lib/peil-rouleren";
 import { kiesAankondigingen, type Ruw } from "../lib/peilvak";
 import { peilStatus } from "../app/inbed/PeilBlok";
 import { hashOmschrijving } from "../lib/motor/lezerszin";
@@ -34,7 +34,7 @@ for (const [naam, inNieuws] of [["zonder nieuws", []], ["één nieuwsonderwerp",
   test(`60 dagen vanaf 27-12-2026, ${naam}: vol, wisselend, iedereen aan de beurt, helft Geldt sinds, ver alleen als nodig`, () => {
     // Het nieuws blijft in deze toets de hele periode actueel.
     const nieuws = new Map<string, string[]>(inNieuws.map((i) => [i, Array.from({ length: 70 }, (_, n) => dagNa(START, n))]));
-    const geschiktOp = (d: string) => echt.parameters.filter((x) => ingegaanUit(x, d, echteZinnen, new Map()) || (x.aangekondigd && (x.aangekondigd.datum == null || x.aangekondigd.datum > d))).map((x) => x.id!);
+    const geschiktOp = (d: string) => echt.parameters.filter((x) => !UITGESLOTEN[x.id!] && !/bron nog niet gelezen/.test(x.aangekondigd?.status || "")).filter((x) => ingegaanUit(x, d, echteZinnen, new Map()) || (x.aangekondigd && (x.aangekondigd.datum == null || x.aangekondigd.datum > d))).map((x) => x.id!);
     const laatst = new Map<string, number>();
     let vorige: string[] = [];
     for (let n = 0; n < 60; n++) {
@@ -44,7 +44,10 @@ for (const [naam, inNieuws] of [["zonder nieuws", []], ["één nieuwsonderwerp",
       assert.equal(l.length, 4, d);
       assert.equal(new Set(l.map((a) => familie(a.id))).size, 4, d);
       assert.ok(l.filter((a) => a.datum === null).length <= 1, d);
-      if (geschikt.length >= 8) assert.ok(ids(l).filter((i) => vorige.includes(i)).length <= 1, `${d}: ${ids(l)} na ${vorige}`);
+      // Wisselen kan alleen met dichtbije onderwerpen; van die zonder datum past er één per dag.
+      const gegevens = geschikt.map((i) => echt.parameters.find((x) => x.id === i)!);
+      const metDatum = gegevens.filter((x) => { const dt = x.aangekondigd?.datum; return !x.aangekondigd || (dt && Date.parse(dt) - Date.parse(d) <= 365 * 86400000); }).length;
+      if (metDatum + (gegevens.some((x) => x.aangekondigd && !x.aangekondigd.datum) ? 1 : 0) >= 8) assert.ok(ids(l).filter((i) => vorige.includes(i)).length <= 1, `${d}: ${ids(l)} na ${vorige}`);
       const sinds = geschikt.filter((i) => ingegaanUit(echt.parameters.find((x) => x.id === i)!, d, echteZinnen, new Map()));
       if (sinds.length >= 4) assert.ok(l.filter((a) => a.ingegaan).length >= 2, `${d}: te weinig Geldt sinds`);
       assert.ok(l.every((a) => !a.datum || Date.parse(a.datum) - Date.parse(d) <= 365 * 86400000), `${d}: verder dan een jaar`);
@@ -110,14 +113,51 @@ test("aankondiging weg uit PEIL: bewaarde zin alleen als de nu geldende waarde e
   assert.equal(ingegaanUit(na, "2027-02-01", zinnen(goed), new Map()), null, "ouder dan 30 dagen");
   assert.equal(ingegaanUit(na, "2027-01-02", zinnen("De regering wil de factor van 1,9 naar 1,7 brengen."), new Map()), null);
   assert.equal(ingegaanUit(na, "2027-01-02", zinnen("De factor werd in 2025 1,7."), new Map()), null, "zin van een eerdere wijziging");
-  assert.equal(zinKloptNog("Het plafond gaat van 4.439 naar 1.000 euro.", "Plafond", "4.439 euro"), false);
-  assert.equal(zinKloptNog("Het plafond gaat van 4.439 naar 1.000 euro.", "Plafond", "1.000 euro"), true);
-  assert.equal(zinKloptNog("Het wordt 50.000 euro in plaats van 31.865 euro.", "Vrijstelling", "31.865 euro"), false);
-  assert.equal(zinKloptNog("De grens is 119.122 euro, eerder 146.011 euro.", "Grens", "146.011 euro"), false);
-  assert.equal(zinKloptNog("De factor is 0,8148 (2026: 0,8304).", "Factor", "0,8304"), false);
-  assert.equal(zinKloptNog("De factor is 0,8148 (2026: 0,8304).", "Factor", "0,8148"), true);
-  assert.equal(zinKloptNog("De grens is 158.748 euro, tegen 184.633 euro eerder.", "Grens", "184.633 euro"), false);
-  assert.equal(zinKloptNog("Op 1 januari verandert de regeling.", "Regeling", "1 maand"), false, "een datum is geen waarde");
+  const ok = (zin: string, waarde: string) => zinKloptNog(zin, "Titel", waarde, "2027-01-01");
+  assert.equal(ok("Het plafond gaat van 4.439 naar 1.000 euro.", "4.439 euro"), false);
+  assert.equal(ok("Het plafond gaat van 4.439 naar 1.000 euro.", "1.000 euro"), true);
+  assert.equal(ok("Het wordt 50.000 euro in plaats van 31.865 euro.", "31.865 euro"), false);
+  assert.equal(ok("De grens is 119.122 euro, eerder 146.011 euro.", "146.011 euro"), false);
+  assert.equal(ok("De factor voor 2027 is 0,8148 (2026: 0,8304).", "0,8304"), false);
+  assert.equal(ok("De factor voor 2027 is 0,8148 (2026: 0,8304).", "0,8148"), true);
+  assert.equal(ok("De grens is 158.748 euro, tegen 184.633 euro eerder.", "184.633 euro"), false);
+  assert.equal(ok("Op 1 januari verandert de regeling.", "1 maand"), false, "een datum is geen waarde");
+});
+
+test("streng: twee van vier schijfgrenzen anders vastgesteld, dan niets", () => {
+  const zin = "Voor inkomsten 2027 zijn de schijfgrenzen 11.844, 30.200, 86.353 en 185.737 euro.";
+  assert.equal(zinKloptNog(zin, "Nieuwe schijfgrenzen", "11.844, 30.200, 86.353 en 185.737 euro", "2027-01-01"), true);
+  assert.equal(zinKloptNog(zin, "Nieuwe schijfgrenzen", "11.844, 30.150, 86.353 en 185.000 euro", "2027-01-01"), false);
+});
+
+test("streng: nieuwe gasprijs in februari met gelijk abonnement geeft geen 'januari'-zin; procent van verandering niet in de waarde", () => {
+  const zin = "De prijs in januari 2027 is 0,17708 euro per kWh, plus 360,79 euro abonnement. Dat is 4,8 procent hoger.";
+  assert.equal(zinKloptNog(zin, "Gasprijs januari stijgt met 4,8%", "0,18 euro per kWh; abonnement 360,79 euro", "2027-02-01"), false);
+  assert.equal(zinKloptNog(zin, "Gasprijs januari", "0,17708 euro per kWh; abonnement 360,79 euro", "2027-01-01"), false, "4,8 staat niet in de waarde");
+  assert.equal(zinKloptNog("Per 1 januari 2027 is het 0,17708 euro.", "Gasprijs", "0,17708 euro", "2027-02-01"), false, "datum past niet");
+});
+
+test("energielabel A0 (niets verandert, bron niet gelezen): niet in het blok en nooit Geldt sinds", () => {
+  const id = "p.fr.dpe.klassegrenzen_klein_en_hoog";
+  const x = echt.parameters.find((y) => y.id === id)!;
+  for (const d of [START, "2027-01-02"]) assert.deepEqual(kiesWisselend([x], d, 4, echteZinnen), []);
+  const na: Ruw = { ...x, aangekondigd: null, geldig_van: "2027-01-01" };
+  assert.deepEqual(kiesWisselend([na], "2027-01-02", 4, echteZinnen), []);
+  assert.deepEqual(kiesWisselend([{ ...x, aangekondigd: { ...x.aangekondigd!, status: "Vastgesteld", definitief: true } }], "2027-01-02", 4, echteZinnen), [], "ongewijzigd");
+});
+
+test("label 'Verwacht' vooraf alleen bij verwacht zonder definitief, niet in het vak voor /api/peil", () => {
+  const x = p("v", "2027-03-01");
+  x.aangekondigd!.verwacht = true;
+  assert.equal(peilStatus(kies([x], START)[0]), "Verwacht 1 mrt 2027");
+  x.aangekondigd!.definitief = true;
+  assert.equal(peilStatus(kies([x], START)[0]), "1 mrt 2027");
+  assert.equal("verwacht" in kiesAankondigingen([x], START, 4, zinnenVoor([x])).lijst[0], false);
+});
+
+test("geldschenking met 6%-tarief heet in de bewaarde titel 'vrijstelling': uitgesloten", () => {
+  const x = echt.parameters.find((y) => y.id === "p.fr.don.voorwaarden_geldschenking")!;
+  assert.deepEqual(kiesWisselend([x], START, 4, echteZinnen), []);
 });
 
 test("lege of kapotte gegevens geven een leeg blok zonder fout", () => {
