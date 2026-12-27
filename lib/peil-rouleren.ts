@@ -67,52 +67,74 @@ export function ingegaanUit(p: Ruw, vandaag: string, zinnen: Zinnen, nieuws: Nie
 const familie = (id: string) => id.slice(0, id.lastIndexOf(".")) || id;
 const discussie = (a: Aankondiging) => a.inDiscussie || a.datum === null;
 
-/** Past `a` naast wat er al staat: geen dubbel onderwerp, geen twee keer dezelfde tool, hooguit één "In discussie". */
-const past = (a: Aankondiging, rij: Aankondiging[]) =>
-  !rij.some((b) => familie(b.id) === familie(a.id) || b.tools.some((t) => a.tools.some((u) => u.naam === t.naam)) || (discussie(b) && discussie(a)));
+/** Hard: geen dubbel onderwerp, geen twee uit dezelfde familie, hooguit één "In discussie". */
+const past = (a: Aankondiging, rij: Aankondiging[]) => !rij.some((b) => familie(b.id) === familie(a.id) || (discussie(b) && discussie(a)));
+/** Voorkeur, geen verbod: liefst niet twee keer dezelfde tool op een dag. */
+const zelfdeTool = (a: Aankondiging, rij: Aankondiging[]) => rij.some((b) => b.tools.some((t) => a.tools.some((u) => u.naam === t.naam)));
 
-/** Verdeelt de voorraad over dagen; elk onderwerp komt precies één keer per ronde aan de beurt (de laatste dag wordt aangevuld). */
-export function dagen(voorraad: Aankondiging[], perDag: number): Aankondiging[][] {
-  const over = [...voorraad];
-  const uit: Aankondiging[][] = [];
-  while (over.length) {
-    const dag: Aankondiging[] = [];
-    for (let i = 0; i < over.length && dag.length < perDag; ) (past(over[i], dag) ? dag.push(...over.splice(i, 1)) : i++);
-    uit.push(dag);
-  }
-  // Aanvullen van achter naar voren, zodat de volgende dag (het begin van de ronde) niet hetzelfde toont.
-  for (const dag of uit) for (let i = voorraad.length - 1; i >= 0 && dag.length < perDag; i--) if (past(voorraad[i], dag)) dag.push(voorraad[i]);
-  return uit;
-}
-
-export function kiesWisselend(parameters: Ruw[], vandaag: string, max: number, zinnen: Zinnen = new Map(), nieuws: NieuwsPerParameter = new Map(), versNieuws: Set<string> = new Set()): Aankondiging[] {
-  if (max < 1 || !Array.isArray(parameters)) return [];
-  const alle = parameters.filter((p) => p && p.id && p.naam && peilRaaktNlInFrankrijk(String(p.id))).flatMap((p) => {
+/** Wat op dag `d` getoond kan worden: ingegaan (30 dagen) of nog toekomstig. */
+function voorraadOp(parameters: Ruw[], d: string, zinnen: Zinnen, nieuws: NieuwsPerParameter): Aankondiging[] {
+  return parameters.flatMap((p) => {
     try {
-      const al = ingegaanUit(p, vandaag, zinnen, nieuws);
+      const al = ingegaanUit(p, d, zinnen, nieuws);
       if (al) return [al];
       const a = p.aangekondigd?.omschrijving ? naarAankondiging(p, zinnen, nieuws) : null;
       // Vanaf de ingangsdatum zelf is het niet meer "toekomstig".
-      return a && a.omschrijving && (a.datum === null || a.datum > vandaag) ? [a] : [];
+      return a && a.omschrijving && (a.datum === null || a.datum > d) ? [a] : [];
     } catch {
       return []; // een kapot item laat de rest staan
     }
-  });
-  alle.sort((a, b) => (a.datum || "9999").localeCompare(b.datum || "9999") || a.id.localeCompare(b.id));
-  const dichtbij = alle.filter((a) => a.inDiscussie || (a.datum !== null && dagNr(a.datum) - dagNr(vandaag) <= DAGEN_VOORUIT));
+  }).sort((a, b) => (a.datum || "9999").localeCompare(b.datum || "9999") || a.id.localeCompare(b.id));
+}
+
+/** Eén dag: wat het langst niet getoond is komt eerst. `gezien` = per onderwerp de laatste dag dat het er stond. */
+function kiesDag(alle: Aankondiging[], dag: number, max: number, gezien: Map<string, number>, inNieuws: Aankondiging[]): Aankondiging[] {
+  const eerst = inNieuws.length ? inNieuws[dag % inNieuws.length] : undefined;
+  const uit: Aankondiging[] = eerst ? [eerst] : [];
+  const gisteren = (a: Aankondiging) => gezien.get(a.id) === dag - 1;
+  const wacht = (l: Aankondiging[]) => l.filter((a) => !inNieuws.includes(a)).sort((a, b) => (gezien.get(a.id) ?? -1) - (gezien.get(b.id) ?? -1));
+  /** Vult `uit` aan uit `lijst` tot `tot` regels uit die lijst. Gisteren getoond mag hooguit één keer, tenzij `altijd`. */
+  const vul = (lijst: Aankondiging[], tot: number, altijd = false) => {
+    let n = uit.filter((a) => lijst.includes(a)).length;
+    for (let kop = true; uit.length < max && n < tot; kop = false, n++) {
+      const kan = wacht(lijst).filter((a) => !uit.includes(a) && past(a, uit));
+      const vers = kan.filter((a) => !gisteren(a));
+      // De voorste van de rij gaat altijd mee, zodat niets blijft liggen vanwege zijn tool.
+      const a = (kop ? vers[0] : vers.find((x) => !zelfdeTool(x, uit)) ?? vers[0]) ?? (altijd || !uit.some(gisteren) ? kan[0] : undefined);
+      if (!a) return;
+      uit.push(a);
+    }
+  };
+  const dichtbij = alle.filter((a) => discussie(a) || dagNr(a.datum!) - dag <= DAGEN_VOORUIT);
   const ver = alle.filter((a) => !dichtbij.includes(a));
-  const dag = dagNr(vandaag);
-  // Eerste plek: een onderwerp waarover de laatste 7 dagen nieuws was (bij meer dan één wisselt ook dat).
-  const inNieuws = dichtbij.filter((a) => versNieuws.has(a.id));
-  const eerst = inNieuws.length ? [inNieuws[dag % inNieuws.length]] : [];
-  // De ronde hangt niet af van welk nieuwsonderwerp vandaag voorop staat.
-  const rest = dichtbij.filter((a) => !inNieuws.includes(a) && (!inNieuws.length || inNieuws.some((n) => past(a, [n]))));
-  const perDag = max - eerst.length;
-  const ronde = perDag > 0 ? dagen(rest, perDag) : [];
-  const uit = [...eerst];
-  for (const a of ronde.length ? ronde[dag % ronde.length] : []) if (past(a, uit)) uit.push(a);
-  // Viel er iets af naast het nieuwsonderwerp, dan aanvullen; daarna pas verder weg liggende wijzigingen.
-  for (const a of [...[...rest].reverse(), ...ver]) if (uit.length < max && !uit.includes(a) && past(a, uit)) uit.push(a);
+  // Minstens de helft "Geldt sinds", zolang daar genoeg van zijn om te kunnen wisselen (bij twee: om en om).
+  const ingegaan = dichtbij.filter((a) => a.ingegaan);
+  if (ingegaan.length > 1) vul(ingegaan, ingegaan.length > 2 ? Math.ceil(max / 2) : 1);
+  vul(ingegaan.length > 2 ? dichtbij.filter((a) => !a.ingegaan) : dichtbij, max);
+  vul(dichtbij, max);
+  // Verder dan een jaar vooruit alleen als er dichterbij echt niet genoeg is.
+  vul(dichtbij, max, true);
+  vul(ver, max);
+  vul(ver, max, true);
+  for (const a of uit) gezien.set(a.id, dag);
+  return uit;
+}
+
+/** Eerste dag van de ronde. De keuze van vandaag volgt uit de dagen sindsdien, zonder iets te bewaren. */
+const RONDE_VANAF = "2026-12-27";
+
+/** `versNieuws`: per onderwerp de dagen waarop er nieuws over was; 7 dagen lang krijgt het de eerste plek. */
+export function kiesWisselend(parameters: Ruw[], vandaag: string, max: number, zinnen: Zinnen = new Map(), nieuws: NieuwsPerParameter = new Map(), versNieuws: Map<string, string[]> = new Map()): Aankondiging[] {
+  if (max < 1 || !Array.isArray(parameters)) return [];
+  const bruikbaar = parameters.filter((p) => p && p.id && p.naam && zinnen.has(String(p.id)) && peilRaaktNlInFrankrijk(String(p.id)));
+  const gezien = new Map<string, number>();
+  const eind = dagNr(vandaag);
+  let uit: Aankondiging[] = [];
+  for (let dag = Math.min(eind, dagNr(RONDE_VANAF)); dag <= eind; dag++) {
+    const alle = voorraadOp(bruikbaar, new Date(dag * 86400000).toISOString().slice(0, 10), zinnen, nieuws);
+    const inNieuws = alle.filter((a) => versNieuws.get(a.id)?.some((d) => dag - dagNr(d) >= 0 && dag - dagNr(d) < 7));
+    uit = kiesDag(alle, dag, max, gezien, inNieuws);
+  }
   return uit;
 }
 

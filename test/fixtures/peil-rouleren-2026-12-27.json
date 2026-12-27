@@ -1,0 +1,928 @@
+{
+"parameters": [
+{
+"id": "p.fr.av.abattements",
+"naam": "Assurance vie, abattements",
+"waarde_weergave": "990 I: 152.500 euro per begunstigde, daarna 20 procent tot 700.000 en 31,25 procent daarboven; 757 B: 30.500 euro globaal voor premies na 70 jaar; 125-0 A: 4.600 of 9.200 euro per jaar na 8 jaar",
+"geldig_van": null,
+"aangekondigd": {
+"datum": "2027-07-01",
+"omschrijving": "Verwacht: PLF 2027 art. 6: de gunstregeling van 990 I en 757 B geldt alleen nog als premies in geld worden betaald, de eenheden aan de wettelijke lijst voldoen en een fonds dédié geen activa van betrokkenen bevat; anders gewone successierechten (nieuw 757 B II bis). De bedragen 152.500, 30.500, 700.000, 4.600 en 9.200 wijzigen niet.",
+"bron": "https://www.assemblee-nationale.fr/dyn/17/textes/l17b3210_projet-loi.pdf",
+"waarde": null,
+"ongewijzigd": true,
+"status": "Volgens Peil ongewijzigd."
+},
+"tools": []
+},
+{
+"id": "p.fr.cvae.drempel",
+"naam": "CVAE-drempel",
+"waarde_weergave": "Aangifte 1330-CVAE vanaf 152.500 euro omzet; CVAE verschuldigd vanaf 500.000 euro omzet (minimum 63 euro)",
+"geldig_van": null,
+"aangekondigd": {
+"datum": "2030-01-01",
+"omschrijving": "Afschaffing CVAE in 2030, met afbouw van de tarieven in 2028 en 2029 (loi de finances 2025).",
+"bron": "https://entreprendre.service-public.gouv.fr/actualites/A18078",
+"status": "Wettelijk vastgesteld volgens de toelichting; de officiële tekst is nog niet nagelezen door Peil.",
+"waarde": null,
+"ongewijzigd": false
+},
+"tools": []
+},
+{
+"id": "p.fr.don.voorwaarden_geldschenking",
+"naam": "Voorwaarden extra vrijstelling geldschenking",
+"waarde_weergave": "Schenker jonger dan 80 jaar; ontvanger 18 jaar of ouder (of geëmancipeerd) én kind, kleinkind of achterkleinkind van de schenker, of bij ontbreken van afstammelingen neef of nicht (bij plaatsvervulling achterneef of achternicht); alleen een geldsom in volle eigendom; aangifte door de ontvanger binnen één maand; buiten de rappel van art. 784; cumuleerbaar met de abattements van art. 779, 790 B en 790 D.",
+"geldig_van": null,
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Verwacht: PLF 2027, artikel 4 I en II: tijdelijk regime voor geldschenkingen van 1 januari tot en met 30 juni 2027 (projet de loi, nog niet aangenomen).",
+"bron": "https://www.assemblee-nationale.fr/dyn/17/textes/l17b3210_projet-loi.pdf",
+"status": "Aangekondigd",
+"waarde": "Tijdelijk, voor giften van 1 januari tot en met 30 juni 2027: ontvanger van 18 jaar of ouder (of geëmancipeerd) en jonger dan 50 jaar, vlak tarief van 6 procent (5 procent bij een gift van ten minste 1,1 procent aan een erkend goed doel) tot 100.000 euro per schenker en ontvanger, aangifte binnen één maand",
+"definitief": false,
+"verwacht": true,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "Erf- en schenkingsrecht NL/FR",
+"url": "https://antonnoe.github.io/erf-en-schenkingsrecht-nl-fr/"
+}
+]
+},
+{
+"id": "p.fr.don.vrijstelling_geldschenking",
+"naam": "Extra vrijstelling geldschenking",
+"waarde_weergave": "31.865 euro per schenker per ontvanger per 15 jaar, alleen geld in volle eigendom",
+"geldig_van": null,
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Verwacht: PLF 2027, artikel 4 IV: tijdelijk plafond van 50.000 euro in plaats van 31.865 euro voor geldschenkingen van 1 januari tot en met 30 juni 2027 (projet de loi, nog niet aangenomen).",
+"bron": "https://www.assemblee-nationale.fr/dyn/17/textes/l17b3210_projet-loi.pdf",
+"status": "Aangekondigd",
+"waarde": "Tijdelijk 50.000 euro voor geldschenkingen van 1 januari tot en met 30 juni 2027; daarnaast 6 procent (5 procent) tot 100.000 euro",
+"definitief": false,
+"verwacht": true,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "Erf- en schenkingsrecht NL/FR",
+"url": "https://antonnoe.github.io/erf-en-schenkingsrecht-nl-fr/"
+}
+]
+},
+{
+"id": "p.fr.don.vrijstelling_nieuwbouw_renovatie",
+"naam": "Tijdelijke vrijstelling geldschenking voor nieuwbouw of energierenovatie",
+"waarde_weergave": "100.000 euro per schenker en ontvanger, 300.000 euro per ontvanger, voor giften van 15 februari 2025 tot en met 31 december 2026",
+"geldig_van": "2025-02-15",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "De regeling loopt af op 31 december 2026; het PLF 2027 (n° 3210, ingediend 1 oktober 2026) verlengt de vrijstelling voor giften voor nieuwbouw en energierenovatie niet.",
+"bron": "https://www.assemblee-nationale.fr/dyn/17/textes/l17b3210_projet-loi.pdf",
+"status": "Aangekondigd",
+"waarde": "Geen verlenging in het PLF 2027: de regeling geldt voor giften tot en met 31 december 2026",
+"definitief": false,
+"verwacht": true,
+"ongewijzigd": false
+},
+"tools": []
+},
+{
+"id": "p.fr.dpe.klassegrenzen_klein_en_hoog",
+"naam": "DPE-klassegrenzen voor woningen tot en met 40 m² en op meer dan 800 meter hoogte",
+"waarde_weergave": "Woningen tot en met 40 m²: hogere grenzen per m² (bij 20 m²: A tot 88, B 128, C 230, D 300, E 385, F 476 kWh per m²; CO2 8, 13, 34, 54, 74, 104), lineair geïnterpoleerd; boven 800 m in H1b, H1c en H2d: E tot 390 en F tot 500 kWh, CO2 E tot 80 en F tot 110; voor woningen tot en met 40 m² boven 800 m een eigen tabel voor E en F (bij 20 m²: E tot 445 kWh en 84 kg, F tot 556 kWh en 114 kg); waarden eerst naar beneden afgerond",
+"geldig_van": "2024-07-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Volgens Peil veranderen de DPE-klassegrenzen niet; de arrêté du 11 juni 2026 voegt per 1 januari 2027 de vermelding A0 toe. De officiële tekst is nog niet nagelezen.",
+"bron": "https://www.legifrance.gouv.fr/eli/arrete/2026/6/11/VLOL2607636A/jo/texte",
+"waarde": null,
+"ongewijzigd": true,
+"status": "Volgens Peil ongewijzigd, bron nog niet gelezen."
+},
+"tools": [
+{
+"naam": "EnergiePortaal",
+"url": "https://energieportaal-pbuv.vercel.app/"
+}
+]
+},
+{
+"id": "p.fr.dpe.primaire_energiefactor_elektriciteit",
+"naam": "Primaire-energiefactor elektriciteit",
+"waarde_weergave": "1,9 (eindenergie naar primaire energie, elektriciteit)",
+"geldig_van": "2026-01-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Factor 1,9 wordt 1,7 in DPE en energie-audits (arrêté du 19 août 2026 JORF 26 augustus 2026, art. 1 en 6; art. 5 heft de arrêté van 13 augustus 2025 op); gratis attestatie van nieuwe klasse via ADEME-observatoire; de attesten van de arrêté 13 augustus 2025 vervallen.",
+"bron": "https://www.legifrance.gouv.fr/eli/arrete/2026/8/19/VLOL2617030A/jo/texte",
+"status": "Aangekondigd",
+"waarde": "1,7 (was 1,9)",
+"definitief": false,
+"verwacht": true,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "EnergiePortaal",
+"url": "https://energieportaal-pbuv.vercel.app/"
+}
+]
+},
+{
+"id": "p.fr.efact.datum_uitgifteplicht_pme",
+"naam": "Invoeringsdatum uitgifteplicht e-facturatie voor PME en micro-entreprises",
+"waarde_weergave": "1 september 2027",
+"geldig_van": "2027-09-01",
+"aangekondigd": {
+"datum": "2027-09-01",
+"omschrijving": "Uitgifteplicht gaat gelden voor PME en micro-entreprises.",
+"bron": "https://entreprendre.service-public.gouv.fr/actualites/A15683",
+"status": "Aangekondigd",
+"waarde": null,
+"datum_staat_vast": true,
+"ongewijzigd": false
+},
+"tools": []
+},
+{
+"id": "p.fr.elec.accijns",
+"naam": "Accijns op elektriciteit voor huishoudens",
+"waarde_weergave": "Accijns op stroom voor huishoudens: 30,62 euro per MWh (3,062 cent per kWh, zonder btw), van 1 augustus 2026 tot en met 31 januari 2027. Dat is het normale tarief van 24,69 euro plus een toeslag van 5,93 euro voor de stroomvoorziening in gebieden zonder aansluiting op het vasteland.",
+"geldig_van": "2026-08-01",
+"aangekondigd": {
+"datum": "2027-02-01",
+"omschrijving": "Het normale tarief voor huishoudens wordt 24,38 euro per MWh vóór indexering; de nieuwe toeslag is nog niet vastgesteld.",
+"bron": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000053593023",
+"status": "Aangekondigd",
+"waarde": null,
+"ongewijzigd": false
+},
+"tools": []
+},
+{
+"id": "p.fr.elec.trve_heures_creuses",
+"naam": "Gereguleerd stroomtarief, optie met daluren (huishoudens)",
+"waarde_weergave": "Gereguleerd stroomtarief met daluren, vanaf 1 augustus 2026, inclusief belastingen: 0,2142 euro per kWh in de piekuren en 0,1589 euro per kWh in de daluren (zonder belastingen 0,1479 en 0,1018 euro). Abonnement per jaar: 6 kVA 190,81 euro; 9 kVA 239,84 euro; 12 kVA 286,86 euro; 15 kVA 330,57 euro; 18 kVA 375,80 euro; 24 kVA 473,16 euro; 30 kVA 561,43 euro; 36 kVA 650,69 euro. De prijs per kWh is bij elk vermogen gelijk, alleen het abonnement verschilt.",
+"geldig_van": "2026-08-01",
+"aangekondigd": {
+"datum": "2027-02-01",
+"omschrijving": "Volgende halfjaarlijkse herziening van het tarief réglementé (normaal per 1 februari 2027); bedragen nog niet bekend.",
+"bron": "https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260715_2026-147_TRVE.pdf",
+"status": "Aangekondigd",
+"waarde": null,
+"ongewijzigd": false
+},
+"tools": []
+},
+{
+"id": "p.fr.energie.prijs_elektriciteit_trve",
+"naam": "Elektriciteitsprijs, tarief réglementé (TRVE)",
+"waarde_weergave": "0,2001 euro per kWh TTC bij 3 en 6 kVA en 0,1985 bij 9 tot 15 kVA (option Base, Bleu résidentiel); abonnement per jaar TTC: 3 kVA 145,76 euro, 6 kVA 190,81, 9 kVA 239,84, 12 kVA 286,86, 15 kVA 330,57; geldig vanaf 1 augustus 2026",
+"geldig_van": "2026-08-01",
+"aangekondigd": {
+"datum": "2027-02-01",
+"omschrijving": "Volgende halfjaarlijkse herziening van het tarief réglementé (normaal per 1 februari 2027).",
+"bron": "https://www.cre.fr/consommateurs/comprendre-les-tarifs-reglementes-de-vente-delectricite-trve.html",
+"status": "Aangekondigd",
+"waarde": null,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "EnergiePortaal",
+"url": "https://energieportaal-pbuv.vercel.app/"
+}
+]
+},
+{
+"id": "p.fr.energie.prijs_gas_prix_repere",
+"naam": "Gasprijs, prix repère van de CRE (variabel deel, verwarmingsprofiel)",
+"waarde_weergave": "0,16896 euro per kWh PCS TTC, variabel deel voor het verwarmingsprofiel (prix repère december 2026; bandbreedte 0,15934 tot 0,18775; januari 2027 is al gepubliceerd: 0,17708); het abonnement van 360,79 euro per jaar TTC komt er los bij",
+"geldig_van": "2026-12-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Prix repère januari 2027 al gepubliceerd: 0,17708 euro per kWh PCS TTC, variabel deel (177,08 euro per MWh), abonnement 360,79 euro per jaar; 4,8 procent hoger dan december 2026.",
+"bron": "https://www.cre.fr/fileadmin/Documents/Open_data/Marches_de_detail/OPEN_DATA_GRDF.xlsx",
+"status": "Aangekondigd",
+"waarde": null,
+"ongewijzigd": false
+},
+"tools": []
+},
+{
+"id": "p.fr.gite.minimumheffing_niet_residenten",
+"naam": "Minimumheffing niet-residenten, bandbreedte",
+"waarde_weergave": "20 procent tot 29.579 euro netto belastbaar inkomen, 30 procent daarboven (inkomsten 2025)",
+"geldig_van": null,
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Verwacht: PLF 2027, artikel 2, H: de grens van de tweede schijf van art. 197 I 1 CGI gaat van 29.579 naar 30.200 euro. Dat de 20/30-procentsgrens van de minimumheffing voor niet-ingezetenen daarmee meeschuift staat niet in de PLF-tekst zelf.",
+"bron": "https://www.assemblee-nationale.fr/dyn/17/textes/l17b3210_projet-loi.pdf",
+"status": "Aangekondigd",
+"waarde": "20 procent tot 30.200 euro netto belastbaar inkomen, 30 procent daarboven (inkomsten 2026)",
+"definitief": false,
+"verwacht": true,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "GîteKompas FR",
+"url": "https://infofrankrijk.com/gitekompas/"
+}
+]
+},
+{
+"id": "p.fr.ir.abattement_65plus",
+"naam": "Abattement voor 65-plussers en invaliden (inkomstenjaar 2025, aangifte 2026)",
+"waarde_weergave": "2.822 euro bij netto inkomen tot 17.670 euro; 1.411 euro tussen 17.670 en 28.430 euro (inkomsten 2025); verdubbeld als beide partners 65+ of invalide",
+"geldig_van": null,
+"aangekondigd": {
+"datum": null,
+"omschrijving": "De bedragen voor inkomsten 2026 zijn nog niet vastgesteld; ze komen met de loi de finances pour 2027 (jaarlijkse indexatie volgens het laatste lid van art. 157 bis CGI).",
+"bron": "https://bofip.impots.gouv.fr/bofip/2036-PGP.html/identifiant%3DBOI-IR-BASE-40-20260407",
+"status": "Aangekondigd",
+"waarde": null,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "Financieel Kompas",
+"url": "https://infofrankrijk.com/financieel-kompas/"
+}
+]
+},
+{
+"id": "p.fr.ir.abattement_pensioen",
+"naam": "Abattement 10 procent op pensioen: minimum en maximum (inkomstenjaar 2025, aangifte 2026)",
+"waarde_weergave": "10 procent, minimaal 454 euro per persoon en maximaal 4.439 euro per huishouden",
+"geldig_van": null,
+"aangekondigd": {
+"datum": null,
+"omschrijving": "Politieke discussie, nog geen besluit. De regering heeft op 8 december 2026 artikel 49.3 ingezet voor de begroting van de sociale zekerheid 2027. Volgens de minister van Werk worden daarin alle pensioenen in 2027 aan de inflatie gekoppeld en wordt het plafond van de aftrek van 10 procent op pensioen verlaagd van 4.439 naar 1.000 euro, het standpunt van de Senaat (het oorspronkelijke regeringsvoorstel noemde 3.000 euro). De wet is nog niet aangenomen; pas daarna staat vast wat er verandert en vanaf welk inkomstenjaar. Tot dan blijft de huidige waarde gelden.",
+"bron": "https://www.publicsenat.fr/actualites/politique/niveau-des-retraites-en-2027-le-gouvernement-retient-la-position-adoptee-par-le-senat",
+"status": "Aangekondigd",
+"waarde": null,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "Financieel Kompas",
+"url": "https://infofrankrijk.com/financieel-kompas/"
+}
+]
+},
+{
+"id": "p.fr.ir.schijven",
+"naam": "Schijven en tarieven impôt sur le revenu, per part (inkomstenjaar 2025, aangifte 2026)",
+"waarde_weergave": "0 procent tot 11.600, 11 procent tot 29.579, 30 procent tot 84.577, 41 procent tot 181.917, 45 procent daarboven (per part, inkomsten 2025)",
+"geldig_van": null,
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Verwacht: barème inkomstenbelasting voor inkomsten 2026: schijfgrenzen 11.844, 30.200, 86.353 en 185.737 euro (PLF 2027, artikel 2, H); percentages ongewijzigd.",
+"bron": "https://www.budget.gouv.fr/documentation/documents-budgetaires/exercice-2027/PLF2027",
+"status": "Aangekondigd",
+"waarde": "Schijfgrenzen per part voor inkomsten 2026: 11.844, 30.200, 86.353 en 185.737 euro; de tariefpercentages blijven ongewijzigd",
+"definitief": false,
+"verwacht": true,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "Financieel Kompas",
+"url": "https://infofrankrijk.com/financieel-kompas/"
+},
+{
+"naam": "GîteKompas FR",
+"url": "https://infofrankrijk.com/gitekompas/"
+}
+]
+},
+{
+"id": "p.fr.renov.maprimerenov_ouderdom_woning",
+"naam": "MaPrimeRénov', minimale ouderdom van de woning",
+"waarde_weergave": "Europees Frankrijk: ten minste 15 jaar voltooid op de datum van kennisgeving van de toekenning; meer dan 2 jaar als een warmtepomp (geen lucht-lucht) of een aansluiting op een warmtenet samengaat met het verwijderen van een stookolietank; overzeese departementen: meer dan 2 jaar",
+"geldig_van": "2026-09-01",
+"aangekondigd": {
+"datum": null,
+"omschrijving": "het loket per maatregel (par geste) is volgens de Anah via de pers sinds 9 december 2026 gesloten voor nieuwe aanvragen; de Anah meldt zelf dat de steun per maatregel in 2027 via de CEE loopt. Daarmee vervalt in de praktijk de uitzondering van 2 jaar. Het wijzigingsdecreet was op 16 december 2026 niet gepubliceerd.",
+"bron": "https://www.anah.gouv.fr/presse/budget-2027-anah",
+"status": "Aangekondigd",
+"waarde": null,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "Subsidie-routeplanner energierenovatie",
+"url": "https://antonnoe.github.io/energiebesparing-subsidie-en-fiscale-regelingen/"
+}
+]
+},
+{
+"id": "p.fr.renov.maprimerenov_per_maatregel",
+"naam": "MaPrimeRénov' per maatregel, bedragen per werk en inkomenscategorie",
+"waarde_weergave": "MaPrimeRénov' per maatregel in Europees Frankrijk, voor aanvragen vanaf 1 september 2026. Vast bedrag voor zeer bescheiden / bescheiden / middeninkomens, met tussen haakjes het plafond van de uitgave inclusief btw: warmtepomp op de bodem of solarothermie 11.000 / 9.000 / 6.000 euro (18.000 euro); warmtepomp lucht/water 5.000 / 4.000 / 3.000 euro (12.000 euro); aansluiting op een warmte- of koudenet 1.200 / 800 / 400 euro (1.800 euro); verwijderen van een stookolietank 1.200 / 800 / 400 euro (4.000 euro); energieaudit 500 / 400 / 300 euro (800 euro). Hoge inkomens krijgen voor deze werken niets. Per woning hoogstens 20.000 euro aan premies per maatregel in vijf jaar.",
+"geldig_van": "2026-09-01",
+"aangekondigd": {
+"datum": "2028-01-01",
+"omschrijving": "Voor aanvragen vanaf 1 januari 2028 moet de woning voor deze werken energieklasse A tot en met E hebben, en in een eengezinswoning telt het verwijderen van een stookolietank alleen nog samen met een warmtepomp of een aansluiting op een warmtenet (décret n° 2020-26, art. 1 en 2). Een wijziging van de bedragen is niet aangekondigd.",
+"bron": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054751685",
+"status": "Aangekondigd",
+"waarde": null,
+"ongewijzigd": false
+},
+"tools": []
+},
+{
+"id": "p.fr.rga.departementen_fonds",
+"naam": "Fonds de prévention argile: departementen en aanvraagtermijn",
+"waarde_weergave": "11 departementen (03, 04, 24, 32, 36, 47, 54, 59, 63, 81, 82); aanvragen uiterlijk 31 december 2028",
+"geldig_van": null,
+"aangekondigd": {
+"datum": "2028-12-31",
+"omschrijving": "Laatste dag om een aanvraag in te dienen (arrêté 6 september 2025, art. 1 IV); evaluatie uiterlijk zes maanden ervoor.",
+"bron": "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000052201370/",
+"status": "Aangekondigd",
+"waarde": null,
+"ongewijzigd": false
+},
+"tools": []
+},
+{
+"id": "p.fr.secu.franchise_medicale",
+"naam": "Franchise médicale (medicijnen en paramedische handelingen)",
+"waarde_weergave": "1 euro per doosje medicijnen en per paramedische handeling (max 4 euro per dag); jaarplafond 70 euro per persoon (was 50 euro tot 30 september 2026)",
+"geldig_van": "2026-10-01",
+"aangekondigd": {
+"datum": "2028-01-01",
+"omschrijving": "Jaarplafonds van franchises en participations forfaitaires worden jaarlijks met de inflatie geïndexeerd.",
+"bron": "https://www.service-public.gouv.fr/particuliers/actualites/A17166",
+"status": "Aangekondigd",
+"waarde": null,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "ZorgKompas Frankrijk",
+"url": "https://zorgkompas-frankrijk.vercel.app/"
+}
+]
+},
+{
+"id": "p.fr.secu.franchise_transport",
+"naam": "Franchise medisch transport",
+"waarde_weergave": "4 euro per sanitair vervoer, maximaal 8 euro per dag; valt onder het jaarplafond van 70 euro",
+"geldig_van": null,
+"aangekondigd": {
+"datum": null,
+"omschrijving": "Per 2027: PLFSS 2027 kondigt verlaging van de vergoeding voor sanitair vervoer aan (thans 55 procent); percentage nog niet bekend.",
+"bron": "https://www.vidal.fr/actualites/38384-plfss-quelles-mesures-prevues-pour-2027.html",
+"status": "Aangekondigd",
+"waarde": null,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "ZorgKompas Frankrijk",
+"url": "https://zorgkompas-frankrijk.vercel.app/"
+}
+]
+},
+{
+"id": "p.fr.secu.participation_forfaitaire",
+"naam": "Participation forfaitaire per consult",
+"waarde_weergave": "2 euro per consult, handeling, röntgen of labonderzoek; maximaal 8 euro per dag bij dezelfde zorgverlener; jaarplafond 70 euro (35 keer), was 50 euro tot 30 september 2026",
+"geldig_van": "2026-10-01",
+"aangekondigd": {
+"datum": "2028-01-01",
+"omschrijving": "Jaarplafond wordt jaarlijks met de inflatie geïndexeerd.",
+"bron": "https://www.service-public.gouv.fr/particuliers/actualites/A17166",
+"status": "Aangekondigd",
+"waarde": null,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "ZorgKompas Frankrijk",
+"url": "https://zorgkompas-frankrijk.vercel.app/"
+}
+]
+},
+{
+"id": "p.fr.secu.vergoeding_kine_en_medicatie",
+"naam": "Vergoeding kinesitherapie en medicatie",
+"waarde_weergave": "kiné 60 procent; medicijnen 65 procent (SMR majeur of important), 30 procent (modéré), 15 procent (faible), 100 procent (onvervangbaar en duur)",
+"geldig_van": null,
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Verwacht: per 1 januari 2027 verhoogt het décret n° 2026-811 van 21 augustus 2026 (artikelen 1 en 2, wijziging van artikel R160-5, 6° en 14°, van de Code de la sécurité sociale) de eigen bijdrage voor geneesmiddelen met een matig en een zwak geneeskundig effect. Bij een matig effect gaat de bandbreedte van 70 tot 75 naar 85 tot 95 procent, bij een zwak effect van 80 tot 90 naar 93 tot 97 procent. De huidige vergoedingen van 30 en 15 procent vallen daarbuiten en veranderen dus; het percentage binnen de bandbreedte kiest de UNCAM, en dat besluit is nog. Kiné, geneesmiddelen met een groot of belangrijk effect en de volledige vergoeding vallen buiten deze wijziging.",
+"bron": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054733601",
+"waarde": "kiné 60 procent, medicijnen 65 procent (SMR majeur of important) en 100 procent ongewijzigd; SMR modéré: eigen bijdrage 85 tot 95 procent, vergoeding dus binnen 5 tot 15 procent; SMR faible: eigen bijdrage 93 tot 97 procent, vergoeding dus binnen 3 tot 7 procent (vergoeding afgeleid als 100 procent min de eigen bijdrage); het gekozen percentage van de UNCAM volgt",
+"ongewijzigd": false,
+"status": "Vastgesteld in de officiële tekst; controle door Peil loopt.",
+"definitief": false,
+"verwacht": false
+},
+"tools": [
+{
+"naam": "ZorgKompas Frankrijk",
+"url": "https://zorgkompas-frankrijk.vercel.app/"
+}
+]
+},
+{
+"id": "p.fr.sociaal.pass",
+"naam": "Plafond annuel de la sécurité sociale",
+"waarde_weergave": "48.060 euro per jaar, 4.005 euro per maand",
+"geldig_van": "2026-01-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Vastgesteld in de officiële tekst: PASS 2027 48.900 euro per jaar, 4.075 euro per maand (arrêté van 18 november 2026, JORF 28 november 2026, waarde per maand; jaarbedrag twaalf maal).",
+"bron": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055159295",
+"status": "Vastgesteld in de officiële tekst; controle door Peil loopt.",
+"waarde": "48.900 euro per jaar, 4.075 euro per maand",
+"definitief": false,
+"verwacht": false,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "Financieel Kompas",
+"url": "https://infofrankrijk.com/financieel-kompas/"
+}
+]
+},
+{
+"id": "p.fr.sociaal.smic",
+"naam": "SMIC, wettelijk minimumloon",
+"waarde_weergave": "12,51 euro bruto per uur; 1.897,35 euro bruto per maand en 22.768,20 euro per jaar (afgeleid, 35 uur per week)",
+"geldig_van": "2026-12-01",
+"aangekondigd": null,
+"tools": []
+},
+{
+"id": "p.fr.succ.hernieuwingstermijn",
+"naam": "Hernieuwingstermijn van de schenkingsvrijstelling",
+"waarde_weergave": "15 jaar: eerdere schenkingen van dezelfde persoon tellen mee voor aftrek en schijven, tenzij langer dan 15 jaar geleden",
+"geldig_van": null,
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "PLF 2027 art. 4 III: ook de nieuwe 6-procentsgeldschenkingen van 1 januari tot 30 juni 2027 tellen niet mee voor art. 784.",
+"bron": "https://www.assemblee-nationale.fr/dyn/17/textes/l17b3210_projet-loi.pdf",
+"status": "Aangekondigd",
+"waarde": "Geldschenkingen onder het tijdelijke 6-procentsregime van 1 januari tot en met 30 juni 2027 tellen niet mee voor art. 784",
+"definitief": false,
+"verwacht": true,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "Erf- en schenkingsrecht NL/FR",
+"url": "https://antonnoe.github.io/erf-en-schenkingsrecht-nl-fr/"
+}
+]
+},
+{
+"id": "p.fr.tf.revalorisation_valeurs_locatives",
+"naam": "Jaarlijkse herwaardering valeur locative (woningen en industriële panden)",
+"waarde_weergave": "1,008 (+0,8 procent) voor het belastingjaar 2026",
+"geldig_van": null,
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Verwacht: de coëfficiënt voor 2027 is circa 1,031. De definitieve IPCH van november 2026 ligt 3,1 procent boven november 2025 (INSEE, 11 december 2026). De Franse belastingdienst moet de coëfficiënt nog publiceren.",
+"bron": "https://www.insee.fr/fr/statistiques/9189458",
+"status": "Aangekondigd",
+"waarde": "circa 1,031 (+3,1 procent) voor het belastingjaar 2027",
+"definitief": false,
+"verwacht": true,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "Lokale belastingen",
+"url": "https://lokale-belastingen-fr.vercel.app"
+}
+]
+},
+{
+"id": "p.fr.tva.regime_drempels",
+"naam": "Btw, drempels van het régime simplifié (RSD)",
+"waarde_weergave": "Bovengrens van het régime simplifié de déclaration (RSD) voor de btw, daarboven réel normal. Voor 2026: 945.000 euro (verhoogd 1.040.000) voor handel, verkoop ter plaatse en logies, en 286.000 euro (verhoogd 323.000) voor overige diensten. In 2023 tot en met 2025: 840.000 euro (verhoogd 925.000) en 254.000 euro (verhoogd 287.000).",
+"geldig_van": "2026-01-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Afschaffing van het régime simplifié voor de btw per 1 januari 2027 (art. 38 loi de finances 2025, actualité van impots.gouv.fr van 22 september 2026); daarna geldt het régime réel normal.",
+"bron": "https://www.impots.gouv.fr/actualite/le-regime-simplifie-dimposition-la-tva-est-supprime-compter-du-1er-janvier-2027",
+"status": "Vastgesteld in de officiële tekst; controle door Peil loopt.",
+"waarde": "Régime simplifié de déclaration voor de btw vervallen (bij een afwijkend boekjaar dat 31 december 2026 omvat: na afloop van dat boekjaar); de drempels van dit regime gelden daarna niet meer. Daarna aangifte volgens het régime réel normal; de grenzen voor kwartaalaangifte staan nog niet in een gelezen primaire tekst",
+"definitief": false,
+"verwacht": false,
+"ongewijzigd": false
+},
+"tools": []
+},
+{
+"id": "p.nl.aow.bruto_alleenstaand",
+"naam": "AOW bruto per maand, alleenstaand",
+"waarde_weergave": "1.637,57 euro per maand (1 januari 2026), 1.662,16 euro per maand (1 juli 2026), plus vakantiegeld 104,78 euro per maand vanaf 1 juli; kalenderjaar 2026 zonder vakantiegeld 19.798,38 euro",
+"geldig_van": "2026-01-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "1.697,79 euro bruto per maand (alleenstaand) per 1 januari 2027, vastgesteld in Stcrt. 2026, 43045; volgende aanpassing per 1 juli 2027.",
+"bron": "https://zoek.officielebekendmakingen.nl/stcrt-2026-43045.html",
+"status": "Vastgesteld",
+"waarde": "1.697,79 euro per maand (1 januari 2027), zonder vakantiegeld",
+"definitief": true,
+"verwacht": false,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "Financieel Kompas",
+"url": "https://infofrankrijk.com/financieel-kompas/"
+}
+]
+},
+{
+"id": "p.nl.aow.bruto_partner",
+"naam": "AOW bruto per maand, per partner",
+"waarde_weergave": "1.122,12 euro per maand per persoon (1 januari 2026), 1.139,39 euro (1 juli 2026), plus vakantiegeld 74,85 euro per maand vanaf 1 juli; kalenderjaar 2026 zonder vakantiegeld 13.569,06 euro per persoon",
+"geldig_van": "2026-01-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "1.163,36 euro bruto per maand (per persoon, gehuwd of samenwonend) per 1 januari 2027, vastgesteld in Stcrt. 2026, 43045; volgende aanpassing per 1 juli 2027.",
+"bron": "https://zoek.officielebekendmakingen.nl/stcrt-2026-43045.html",
+"status": "Vastgesteld",
+"waarde": "1.163,36 euro per maand per persoon (1 januari 2027), zonder vakantiegeld",
+"definitief": true,
+"verwacht": false,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "Financieel Kompas",
+"url": "https://infofrankrijk.com/financieel-kompas/"
+}
+]
+},
+{
+"id": "p.nl.aow.vakantiegeld_per_maand",
+"naam": "AOW-vakantiegeld per maand (vakantie-uitkering)",
+"waarde_weergave": "104,78 euro bruto per maand (alleenstaand) en 74,85 euro bruto per maand per persoon (gehuwd of samenwonend), vanaf 1 juli 2026; uitbetaald in mei",
+"geldig_van": "2026-07-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Verwacht: 111,81 euro bruto per maand (alleenstaand) en 79,87 euro bruto per maand per persoon (gehuwd of samenwonend) vanaf 1 januari 2027, volgens persberichten met de SVB als bron. De Staatscourant noemt deze bedragen niet.",
+"bron": "https://www.welingelichtekringen.nl/economie/aow-januari-2027-netto-met-en-zonder-loonheffingskorting",
+"status": "Aangekondigd",
+"waarde": "111,81 euro bruto per maand (alleenstaand) en 79,87 euro bruto per maand per persoon (gehuwd of samenwonend)",
+"definitief": false,
+"verwacht": true,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "Financieel Kompas",
+"url": "https://infofrankrijk.com/financieel-kompas/"
+}
+]
+},
+{
+"id": "p.nl.ib.aow_leeftijd",
+"naam": "AOW-leeftijd",
+"waarde_weergave": "67 jaar",
+"geldig_van": "2026-01-01",
+"aangekondigd": {
+"datum": "2028-01-01",
+"omschrijving": "Officieel vastgesteld: de AOW-leeftijd is 67 jaar tot en met 2027 en 67 jaar en 3 maanden van 2028 tot en met 2032. De verhoging per 2028 is al sinds november 2022 bekend.",
+"bron": "https://www.rijksoverheid.nl/actueel/nieuws/2026/11/13/aow-leeftijd-stijgt-niet-in-2032",
+"status": "Vastgesteld",
+"waarde": "67 jaar en 3 maanden",
+"definitief": true,
+"verwacht": false,
+"ongewijzigd": false
+},
+"tools": []
+},
+{
+"id": "p.nl.zorg.eigen_risico",
+"naam": "Verplicht eigen risico Zvw",
+"waarde_weergave": "385 euro per jaar (2026)",
+"geldig_van": "2026-01-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Verplicht eigen risico 400 euro in 2027 (Regeling VWS 25 september 2026, Stcrt. 2026, 34372). Daarnaast ligt wetsvoorstel 36943 (verhoging met 60 euro tot 460 euro) bij de Tweede Kamer; de uitkomst daarvan is onzeker.",
+"bron": "https://zoek.officielebekendmakingen.nl/stcrt-2026-34372.html",
+"status": "Vastgesteld",
+"waarde": "400 euro per jaar (2027)",
+"definitief": true,
+"verwacht": false,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "Financieel Kompas",
+"url": "https://infofrankrijk.com/financieel-kompas/"
+}
+]
+},
+{
+"id": "p.nl.zorg.nominale_premie",
+"naam": "Standaardpremie zorgtoeslag 2026",
+"waarde_weergave": "Standaardpremie zorgtoeslag 2026: 2.119 euro per jaar",
+"geldig_van": "2026-01-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Standaardpremie zorgtoeslag voor het berekeningsjaar 2027 vastgesteld op 2.286 euro per jaar (Regeling vaststelling standaardpremie en bestuursrechtelijke premies 2027, in werking per 1 januari 2027). Vaststelling, geen raming; de raming 2.277 is hiermee achterhaald. Geen registerwaarde gewijzigd.",
+"bron": "https://zoek.officielebekendmakingen.nl/stcrt-2026-41699.html",
+"waarde": "Standaardpremie zorgtoeslag 2027: 2.286 euro per jaar",
+"ongewijzigd": false,
+"status": "Vastgesteld",
+"definitief": true,
+"verwacht": false
+},
+"tools": [
+{
+"naam": "Financieel Kompas",
+"url": "https://infofrankrijk.com/financieel-kompas/"
+}
+]
+},
+{
+"id": "p.nl.zorgtoeslag.vermogensgrens_met_partner",
+"naam": "Vermogensgrens zorgtoeslag met partner",
+"waarde_weergave": "184.633 euro",
+"geldig_van": "2026-01-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Vermogensgrens zorgtoeslag met partner per 1 januari 2027: 158.748 euro (was 184.633). De daling van ruim 18 procent komt door de Wet vereenvoudiging partnerbegrip toeslagen (verlaging op prijspeil 2026, daarna indexatie met 1,026) en valt binnen de bandbreedte van 25 procent; geen fout. Geen registerwaarde gewijzigd.",
+"bron": "https://zoek.officielebekendmakingen.nl/stcrt-2026-40523.html",
+"waarde": "158.748 euro",
+"ongewijzigd": false,
+"status": "Vastgesteld",
+"definitief": true,
+"verwacht": false
+},
+"tools": [
+{
+"naam": "Financieel Kompas",
+"url": "https://infofrankrijk.com/financieel-kompas/"
+}
+]
+},
+{
+"id": "p.nl.zorgtoeslag.vermogensgrens_zonder_partner",
+"naam": "Vermogensgrens zorgtoeslag zonder partner",
+"waarde_weergave": "146.011 euro",
+"geldig_van": "2026-01-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Vermogensgrens zorgtoeslag zonder partner per 1 januari 2027: 119.122 euro (was 146.011). De daling van ruim 18 procent komt door de Wet vereenvoudiging partnerbegrip toeslagen (verlaging met 29.908 euro op prijspeil 2026, daarna indexatie met 1,026) en valt binnen de bandbreedte van 25 procent; geen fout. Geen registerwaarde gewijzigd.",
+"bron": "https://zoek.officielebekendmakingen.nl/stcrt-2026-40523.html",
+"waarde": "119.122 euro",
+"ongewijzigd": false,
+"status": "Vastgesteld",
+"definitief": true,
+"verwacht": false
+},
+"tools": [
+{
+"naam": "Financieel Kompas",
+"url": "https://infofrankrijk.com/financieel-kompas/"
+}
+]
+},
+{
+"id": "p.nl.zvw.max_bijdrage_inkomen",
+"naam": "Maximumbijdrage-inkomen Zvw",
+"waarde_weergave": "79.409 euro per jaar",
+"geldig_van": "2026-01-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Maximum bijdrage-inkomen Zvw per 1 januari 2027: 82.543 euro per jaar (was 79.409). Geen registerwaarde gewijzigd.",
+"bron": "https://zoek.officielebekendmakingen.nl/stcrt-2026-39593.html",
+"waarde": "82.543 euro per jaar",
+"ongewijzigd": false,
+"status": "Vastgesteld",
+"definitief": true,
+"verwacht": false
+},
+"tools": [
+{
+"naam": "Financieel Kompas",
+"url": "https://infofrankrijk.com/financieel-kompas/"
+}
+]
+},
+{
+"id": "p.nl.zvw.percentage_laag",
+"naam": "Zvw inkomensafhankelijke bijdrage, lage percentage",
+"waarde_weergave": "4,85 procent",
+"geldig_van": "2026-01-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Lage percentage van de inkomensafhankelijke bijdrage Zvw per 1 januari 2027: 5,02 procent (was 4,85). Geen registerwaarde gewijzigd.",
+"bron": "https://zoek.officielebekendmakingen.nl/stcrt-2026-39593.html",
+"waarde": "5,02 procent",
+"ongewijzigd": false,
+"status": "Vastgesteld",
+"definitief": true,
+"verwacht": false
+},
+"tools": [
+{
+"naam": "Financieel Kompas",
+"url": "https://infofrankrijk.com/financieel-kompas/"
+}
+]
+},
+{
+"id": "p.xb.cak.woonlandfactor_fr",
+"naam": "Woonlandfactor Frankrijk",
+"waarde_weergave": "0,8304",
+"geldig_van": "2026-01-01",
+"aangekondigd": {
+"datum": "2027-01-01",
+"omschrijving": "Woonlandfactor Frankrijk 2027 vastgesteld op 0,8148 (2026: 0,8304), Staatscourant 2026, 37141 van 29 oktober 2026, bijlage 4, in werking met ingang van 1 januari 2027. De waarde staat als tweede periode in het register; tools gaan ermee rekenen op het wisselmoment (ijkmoment 15 december), niet eerder.",
+"bron": "https://zoek.officielebekendmakingen.nl/stcrt-2026-37141.html",
+"status": "Vastgesteld",
+"waarde": "0,8148",
+"definitief": true,
+"verwacht": false,
+"ongewijzigd": false
+},
+"tools": [
+{
+"naam": "Financieel Kompas",
+"url": "https://infofrankrijk.com/financieel-kompas/"
+}
+]
+}
+],
+"zinnen": {
+"p.fr.av.abattements": {
+"titel": "Strengere voorwaarden voor levensverzekering bij erfenis",
+"zin": "Verwacht in de begroting voor 2027: bij een assurance vie geldt de gunstregeling alleen nog bij premies in geld, eenheden op de wettelijke lijst en een speciaal fonds zonder activa van betrokkenen; anders gewone successierechten. De bedragen blijven gelijk."
+},
+"p.fr.cvae.drempel": {
+"titel": "Bijdrage over toegevoegde waarde bedrijven verdwijnt",
+"zin": "Volgens de begroting voor 2025 wordt de bijdrage over de toegevoegde waarde van bedrijven in 2030 afgeschaft. De tarieven worden in 2028 en 2029 afgebouwd."
+},
+"p.fr.don.voorwaarden_geldschenking": {
+"titel": "Tijdelijke vrijstelling voor geldschenkingen in 2027",
+"zin": "Zin over Tijdelijke vrijstelling voor geldschenkingen in 2027."
+},
+"p.fr.don.vrijstelling_geldschenking": {
+"titel": "Tijdelijk hogere vrijstelling voor geldschenkingen",
+"zin": "Zin over Tijdelijk hogere vrijstelling voor geldschenkingen."
+},
+"p.fr.don.vrijstelling_nieuwbouw_renovatie": {
+"titel": "Schenkingsvrijstelling voor nieuwbouw en renovatie loopt af",
+"zin": "De tijdelijke vrijstelling voor geldschenkingen voor nieuwbouw en energierenovatie loopt af op 31 december 2026. De begroting voor 2027, ingediend op 1 oktober 2026, verlengt de vrijstelling niet."
+},
+"p.fr.dpe.klassegrenzen_klein_en_hoog": {
+"titel": "Energielabel krijgt vanaf 2027 vermelding A0",
+"zin": "Zin over Energielabel krijgt vanaf 2027 vermelding A0."
+},
+"p.fr.dpe.primaire_energiefactor_elektriciteit": {
+"titel": "Energiefactor elektriciteit gaat van 1,9 naar 1,7",
+"zin": "De factor voor primaire energie van elektriciteit gaat in de energieprestatiediagnose en energie-audits van 1,9 naar 1,7. Dit is officieel bekendgemaakt. Een attest van de nieuwe klasse is gratis; attesten van het besluit van 13 augustus 2025 vervallen."
+},
+"p.fr.efact.datum_uitgifteplicht_pme": {
+"titel": "Verplichte e-facturen ook voor kleine bedrijven",
+"zin": "Voor kleine en middelgrote bedrijven en micro-ondernemers gaat de plicht gelden om elektronische facturen uit te geven (e-facturatie)."
+},
+"p.fr.elec.accijns": {
+"titel": "Accijns op elektriciteit voor huishoudens",
+"zin": "Het normale accijnstarief op elektriciteit voor huishoudens wordt 24,38 euro per MWh, vóór indexering. De nieuwe toeslag is nog niet vastgesteld."
+},
+"p.fr.elec.trve_heures_creuses": {
+"titel": "Stroomtarief met daluren wordt herzien",
+"zin": "Het gereguleerde stroomtarief met daluren voor huishoudens wordt normaal per 1 februari 2027 herzien, zoals elk halfjaar. De nieuwe bedragen zijn nog niet bekend."
+},
+"p.fr.energie.prijs_elektriciteit_trve": {
+"titel": "Gereguleerd elektriciteitstarief wordt herzien",
+"zin": "Zin over Gereguleerd elektriciteitstarief wordt herzien."
+},
+"p.fr.energie.prijs_gas_prix_repere": {
+"titel": "Gasprijs januari 2027 stijgt met 4,8%",
+"zin": "De referentieprijs voor gas in januari 2027 is al gepubliceerd: 0,17708 euro per kWh inclusief btw voor het variabele deel, plus 360,79 euro abonnement per jaar. Dat is 4,8 procent hoger dan in december 2026."
+},
+"p.fr.gite.minimumheffing_niet_residenten": {
+"titel": "Grens tweede belastingschijf stijgt naar 30.200 euro",
+"zin": "Naar verwachting gaat in de begroting voor 2027 de grens van de tweede schijf van 29.579 naar 30.200 euro. Voor niet-ingezetenen schuift de 20/30-procentsgrens van de minimumheffing daarmee mee, al staat dat niet in de tekst zelf."
+},
+"p.fr.ir.abattement_65plus": {
+"titel": "Bedragen aftrek 65-plussers 2026 nog niet vastgesteld",
+"zin": "Zin over Bedragen aftrek 65-plussers 2026 nog niet vastgesteld."
+},
+"p.fr.ir.abattement_pensioen": {
+"titel": "10%-aftrek op pensioen mogelijk lager",
+"zin": "Voor gepensioneerden wil de regering het plafond van de aftrek van 10% op pensioen verlagen van 4.439 naar 1.000 euro. De wet is nog niet aangenomen; tot dan blijft de huidige waarde gelden."
+},
+"p.fr.ir.schijven": {
+"titel": "Nieuwe schijfgrenzen inkomstenbelasting voor 2026",
+"zin": "In de begroting voor 2027 staan voor inkomsten 2026 de schijfgrenzen 11.844, 30.200, 86.353 en 185.737 euro per part. De percentages blijven ongewijzigd."
+},
+"p.fr.renov.maprimerenov_ouderdom_woning": {
+"titel": "MaPrimeRénov': steun per maatregel gesloten",
+"zin": "Volgens de Anah is het loket voor steun per maatregel sinds 9 december 2026 gesloten voor nieuwe aanvragen; in 2027 loopt die steun via de CEE. Het wijzigingsbesluit was op 16 december 2026 nog niet gepubliceerd."
+},
+"p.fr.renov.maprimerenov_per_maatregel": {
+"titel": "Strengere voorwaarden voor MaPrimeRénov' per 2028",
+"zin": "Voor aanvragen vanaf 1 januari 2028 moet de woning energieklasse A tot en met E hebben. In een eengezinswoning telt het verwijderen van een stookolietank alleen nog samen met een warmtepomp of een warmtenetaansluiting."
+},
+"p.fr.rga.departementen_fonds": {
+"titel": "Aanvraagtermijn preventiefonds kleigrond loopt af 2028",
+"zin": "Voor het preventiefonds voor kleigrond is 31 december 2028 de laatste dag om een aanvraag in te dienen; de evaluatie volgt uiterlijk zes maanden eerder. Dit is officieel vastgesteld."
+},
+"p.fr.secu.franchise_medicale": {
+"titel": "Plafond eigen bijdragen medicijnen volgt inflatie",
+"zin": "Zin over Plafond eigen bijdragen medicijnen volgt inflatie."
+},
+"p.fr.secu.franchise_transport": {
+"titel": "Lagere vergoeding voor medisch vervoer in 2027",
+"zin": "Zin over Lagere vergoeding voor medisch vervoer in 2027."
+},
+"p.fr.secu.participation_forfaitaire": {
+"titel": "Jaarplafond vaste bijdrage per consult wordt geïndexeerd",
+"zin": "Zin over Jaarplafond vaste bijdrage per consult wordt geïndexeerd."
+},
+"p.fr.secu.vergoeding_kine_en_medicatie": {
+"titel": "Hogere eigen bijdrage voor sommige geneesmiddelen",
+"zin": "Verwacht per 1 januari 2027: de eigen bijdrage voor geneesmiddelen met een matig effect gaat van 70 tot 75 naar 85 tot 95 procent, bij een zwak effect van 80 tot 90 naar 93 tot 97 procent."
+},
+"p.fr.sociaal.pass": {
+"titel": "Sociale-zekerheidsplafond 2027 vastgesteld",
+"zin": "Zin over Sociale-zekerheidsplafond 2027 vastgesteld."
+},
+"p.fr.succ.hernieuwingstermijn": {
+"titel": "Nieuwe geldschenkingen tellen niet mee voor hernieuwing",
+"zin": "Volgens de begroting voor 2027 tellen ook de nieuwe 6-procentsgeldschenkingen van 1 januari tot 30 juni 2027 niet mee voor de hernieuwingstermijn van de schenkingsvrijstelling."
+},
+"p.fr.tf.revalorisation_valeurs_locatives": {
+"titel": "Verwachte herwaardering woningen 2027: 1,031",
+"zin": "De coëfficiënt voor de jaarlijkse herwaardering van de huurwaarde van woningen en industriële panden is voor 2027 circa 1,031, omdat de prijsindex in november 2026 3,1 procent hoger lag dan een jaar eerder. De Franse belastingdienst moet de coëfficiënt nog publiceren."
+},
+"p.fr.tva.regime_drempels": {
+"titel": "Vereenvoudigd btw-stelsel verdwijnt",
+"zin": "Het vereenvoudigde btw-stelsel wordt per 1 januari 2027 afgeschaft. Daarna geldt het normale reële btw-stelsel."
+},
+"p.nl.aow.vakantiegeld_per_maand": {
+"titel": "AOW-vakantiegeld per maand in 2027",
+"zin": "Zin over AOW-vakantiegeld per maand in 2027."
+},
+"p.nl.ib.aow_leeftijd": {
+"titel": "AOW-leeftijd wordt 67 jaar en 3 maanden",
+"zin": "Dit is officieel vastgesteld: de AOW-leeftijd is 67 jaar tot en met 2027 en 67 jaar en 3 maanden van 2028 tot en met 2032. Deze verhoging per 2028 is al sinds november 2022 bekend."
+},
+"p.nl.zorg.nominale_premie_gemiddeld": {
+"titel": "Gemiddelde zorgpremie 2026 vastgesteld",
+"zin": "Zin over Gemiddelde zorgpremie 2026 vastgesteld."
+},
+"p.fr.sociaal.smic": {
+"titel": "Wettelijk minimumloon gaat per 1 december omhoog",
+"zin": "Het wettelijk minimumloon (SMIC) is per 1 december 2026 vastgesteld op 12,51 euro per uur in Frankrijk en de overzeese gebieden, behalve Mayotte, waar 9,71 euro per uur geldt. Dit is officieel vastgesteld."
+},
+"p.nl.aow.bruto_alleenstaand": {
+"titel": "AOW alleenstaand per 1 januari 2027",
+"zin": "Voor alleenstaanden is de AOW per 1 januari 2027 vastgesteld op 1.697,79 euro bruto per maand. De volgende aanpassing volgt per 1 juli 2027."
+},
+"p.nl.aow.bruto_partner": {
+"titel": "AOW voor partners per 1 januari 2027",
+"zin": "Per 1 januari 2027 bedraagt de AOW 1.163,36 euro bruto per maand per persoon, gehuwd of samenwonend. Dit is officieel vastgesteld. De volgende aanpassing volgt per 1 juli 2027."
+},
+"p.nl.zorg.eigen_risico": {
+"titel": "Verplicht eigen risico 2027 is 400 euro",
+"zin": "Het verplicht eigen risico is in 2027 400 euro. Dit is officieel vastgesteld. Een wetsvoorstel voor een verhoging met 60 euro tot 460 euro ligt bij de Tweede Kamer; de uitkomst is onzeker."
+},
+"p.nl.zorg.nominale_premie": {
+"titel": "Standaardpremie zorgtoeslag 2027 vastgesteld",
+"zin": "De standaardpremie voor de zorgtoeslag is voor 2027 vastgesteld op 2.286 euro per jaar. Dit is officieel vastgesteld en geldt vanaf 1 januari 2027."
+},
+"p.nl.zorgtoeslag.vermogensgrens_met_partner": {
+"titel": "Lagere vermogensgrens zorgtoeslag met partner",
+"zin": "Voor wie zorgtoeslag met een partner ontvangt, is de vermogensgrens per 1 januari 2027 158.748 euro, tegen 184.633 euro eerder. Die daling van ruim 18 procent komt door een gewijzigde wet over het partnerbegrip."
+},
+"p.nl.zorgtoeslag.vermogensgrens_zonder_partner": {
+"titel": "Lagere vermogensgrens zorgtoeslag zonder partner",
+"zin": "Voor wie zorgtoeslag ontvangt zonder partner, ligt de vermogensgrens per 1 januari 2027 op 119.122 euro, eerder 146.011 euro. Dat komt door een wetswijziging over het partnerbegrip bij toeslagen."
+},
+"p.nl.zvw.max_bijdrage_inkomen": {
+"titel": "Maximumbijdrage-inkomen Zvw stijgt in 2027",
+"zin": "Per 1 januari 2027 is het maximale bijdrage-inkomen voor de Zorgverzekeringswet in Nederland 82.543 euro per jaar. Dat was 79.409 euro."
+},
+"p.nl.zvw.percentage_laag": {
+"titel": "Lage percentage zorgbijdrage stijgt naar 5,02%",
+"zin": "Het lage percentage van de inkomensafhankelijke bijdrage voor de Nederlandse zorgverzekering is per 1 januari 2027 5,02 procent. Het was 4,85 procent."
+},
+"p.xb.cak.woonlandfactor_fr": {
+"titel": "Woonlandfactor Frankrijk voor 2027 vastgesteld",
+"zin": "De woonlandfactor voor Frankrijk is voor 2027 vastgesteld op 0,8148 (2026: 0,8304). Dit is officieel vastgesteld en geldt vanaf 1 januari 2027."
+}
+}
+}

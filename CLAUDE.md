@@ -250,7 +250,7 @@ Besluit opdrachtgever: alles wat richting PEIL gaat krijgt een sterrenhemel (don
 
 ## Wisselend blok "Belangrijk voor jou?" (27-12-2026, akkoord eigenaar)
 Alleen `/inbed/zijbalk` en `/inbed/peil` (`lib/peil-rouleren.ts`, `laadWisselend`); de voorpagina en `/api/peil` (nieuwsbrief) houden `kiesAankondigingen` en de u-vorm. Kop "Belangrijk voor jou?" en chip "€ raakt je portemonnee" (`/inbed/peil?vorm=u` kan nog).
-- Elke dag wisselen: eerste plek voor een onderwerp met nieuws van de laatste 7 dagen, de rest rouleert in een ronde. Per dag nooit twee keer dezelfde tool of PEIL-familie, hooguit één "In discussie". Meer dan 365 dagen vooruit alleen als aanvulling.
+- Elke dag wisselen: eerste plek voor een onderwerp met nieuws van de laatste 7 dagen, de rest rouleert: wat het langst niet getoond is komt eerst (berekend vanaf 27-12-2026, niets bewaard). Hard: per dag geen twee uit dezelfde PEIL-familie, hooguit één "In discussie"; dezelfde tool is alleen een voorkeur. Meer dan 365 dagen vooruit alleen als er niet genoeg dichterbij is. Bij 3 of meer "Geldt sinds" minstens de helft van de plekken daaruit.
 - 30 dagen na de ingangsdatum "Geldt sinds": met aankondiging alleen als `definitief` true is (of status precies "Vastgesteld"), nooit een raming of onzekere zin. Haalt PEIL de aankondiging weg, dan telt `geldig_van` en de bewaarde zin uit `nv_peil_lezerszin` (wordt niet opgeruimd), alleen als de nu geldende waarde erin staat en niets onzekers (`zinKloptNog`). Bij twijfel niets.
 - Tests: `test/peil-rouleren.test.ts`.
 

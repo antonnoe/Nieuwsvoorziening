@@ -14,7 +14,8 @@ const p = (id: string, datum: string | null, o: Partial<Ruw> & { tool?: string; 
 });
 const zinnenVoor = (ps: Ruw[], zin = (id: string) => `Leesbare zin over ${id}.`) =>
   new Map(ps.map((x) => [x.id!, { hash: hashOmschrijving(x.aangekondigd?.omschrijving || ""), zin: zin(x.id!), titel: `Titel ${x.id}` }]));
-const kies = (ps: Ruw[], vandaag: string, max = 4, vers: string[] = [], zinnen = zinnenVoor(ps)) => kiesWisselend(ps, vandaag, max, zinnen, new Map(), new Set(vers));
+const nieuwsOp = (vers: string[], vandaag: string) => new Map(vers.map((i) => [i, [vandaag]]));
+const kies = (ps: Ruw[], vandaag: string, max = 4, vers: string[] = [], zinnen = zinnenVoor(ps)) => kiesWisselend(ps, vandaag, max, zinnen, new Map(), nieuwsOp(vers, vandaag));
 const ids = (l: { id: string }[]) => l.map((a) => a.id);
 
 const START = "2026-12-27";
@@ -24,33 +25,56 @@ const voorraad = [
   p("d1", null, { om: "Nog in discussie" }), p("d2", null, { om: "Een voorstel" }),
 ];
 
-test("alle onderwerpen komen binnen een ronde aan de beurt; opeenvolgende dagen verschillen; nooit dubbele tool of twee in discussie", () => {
-  const gezien = new Set<string>();
-  let vorige = "";
-  for (let n = 0; n < 40; n++) {
-    const l = kies(voorraad, dagNa(START, n));
-    assert.equal(l.length, 4);
-    assert.equal(new Set(ids(l)).size, 4);
-    assert.ok(l.filter((a) => a.inDiscussie).length <= 1);
-    assert.ok(l.filter((a) => a.tools.some((t) => t.naam === "Kompas")).length <= 1);
-    const nu = ids(l).join();
-    assert.notEqual(nu, vorige);
-    vorige = nu;
-    if (n < voorraad.length) ids(l).forEach((i) => gezien.add(i));
-  }
-  assert.equal(gezien.size, voorraad.length);
+// Momentopname 27-12-2026: echte PEIL-export en de zinnen uit nv_peil_lezerszin (deels ingekort).
+const echt = JSON.parse(readFileSync("test/fixtures/peil-rouleren-2026-12-27.json", "utf8")) as { parameters: Ruw[]; zinnen: Record<string, { zin: string; titel: string }> };
+const echteZinnen = new Map(echt.parameters.map((x) => [x.id!, { hash: hashOmschrijving(x.aangekondigd?.omschrijving || ""), ...echt.zinnen[x.id!] }]));
+const familie = (i: string) => i.slice(0, i.lastIndexOf("."));
+
+for (const [naam, inNieuws] of [["zonder nieuws", []], ["één nieuwsonderwerp", ["p.fr.ir.schijven"]], ["drie nieuwsonderwerpen", ["p.fr.ir.schijven", "p.fr.tva.regime_drempels", "p.nl.zvw.percentage_laag"]]] as const) {
+  test(`60 dagen vanaf 27-12-2026, ${naam}: vol, wisselend, iedereen aan de beurt, helft Geldt sinds, ver alleen als nodig`, () => {
+    // Het nieuws blijft in deze toets de hele periode actueel.
+    const nieuws = new Map<string, string[]>(inNieuws.map((i) => [i, Array.from({ length: 70 }, (_, n) => dagNa(START, n))]));
+    const geschiktOp = (d: string) => echt.parameters.filter((x) => ingegaanUit(x, d, echteZinnen, new Map()) || (x.aangekondigd && (x.aangekondigd.datum == null || x.aangekondigd.datum > d))).map((x) => x.id!);
+    const laatst = new Map<string, number>();
+    let vorige: string[] = [];
+    for (let n = 0; n < 60; n++) {
+      const d = dagNa(START, n);
+      const l = kiesWisselend(echt.parameters, d, 4, echteZinnen, new Map(), nieuws);
+      const geschikt = geschiktOp(d);
+      assert.equal(l.length, 4, d);
+      assert.equal(new Set(l.map((a) => familie(a.id))).size, 4, d);
+      assert.ok(l.filter((a) => a.datum === null).length <= 1, d);
+      if (geschikt.length >= 8) assert.ok(ids(l).filter((i) => vorige.includes(i)).length <= 1, `${d}: ${ids(l)} na ${vorige}`);
+      const sinds = geschikt.filter((i) => ingegaanUit(echt.parameters.find((x) => x.id === i)!, d, echteZinnen, new Map()));
+      if (sinds.length >= 4) assert.ok(l.filter((a) => a.ingegaan).length >= 2, `${d}: te weinig Geldt sinds`);
+      assert.ok(l.every((a) => !a.datum || Date.parse(a.datum) - Date.parse(d) <= 365 * 86400000), `${d}: verder dan een jaar`);
+      // Iedereen die dichtbij en geschikt is komt binnen een ronde voorbij (broers van het nieuwsonderwerp wachten).
+      // "In discussie" heeft hooguit één plek per dag, dus die rij is zo lang als het aantal zulke onderwerpen.
+      const zonderDatum = geschikt.filter((i) => !echt.parameters.find((x) => x.id === i)!.aangekondigd?.datum && echt.parameters.find((x) => x.id === i)!.aangekondigd).length;
+      const ronde = Math.max(Math.ceil(geschikt.length / 2), zonderDatum) + 2;
+      const bezet = new Set(inNieuws.map(familie));
+      for (const i of geschikt) {
+        const x = echt.parameters.find((y) => y.id === i)!;
+        const datum = x.aangekondigd?.datum;
+        if ((bezet.has(familie(i)) && !inNieuws.includes(i as never)) || (datum && Date.parse(datum) - Date.parse(d) > 365 * 86400000)) continue;
+        if (!laatst.has(i) || !geschikt.includes(i)) laatst.set(i, laatst.get(i) ?? n);
+        if (ids(l).includes(i)) laatst.set(i, n);
+        assert.ok(n - laatst.get(i)! <= ronde, `${d}: ${i} al ${n - laatst.get(i)!} dagen niet getoond`);
+      }
+      vorige = ids(l);
+    }
+  });
+}
+
+test("dezelfde tool is een voorkeur: liever een volle dag dan een lege plek", () => {
+  const ps = ["a", "b", "c", "d"].map((i) => p(i, "2027-03-01", { tool: "Kompas" }));
+  assert.equal(kies(ps, START).length, 4);
 });
 
-test("nieuwsonderwerp staat voorop, de rest rouleert volledig; zelfde onderwerp (familie) nooit twee keer op een dag", () => {
-  const vers = [voorraad[3].id!];
-  const gezien = new Set<string>();
-  for (let n = 0; n < voorraad.length; n++) {
-    const l = kies(voorraad, dagNa(START, n), 4, vers);
-    assert.equal(l[0].id, vers[0]);
-    ids(l).forEach((i) => gezien.add(i));
-  }
-  assert.equal(gezien.size, voorraad.length);
-  const fam = [{ ...p("g", "2027-01-01"), id: "p.fr.don.a" }, { ...p("h", "2027-01-01"), id: "p.fr.don.b" }];
+test("nieuwsonderwerp staat voorop; zelfde onderwerp (familie) nooit twee keer op een dag", () => {
+  const ps = Array.from({ length: 10 }, (_, i) => p(`o${i}`, `2027-0${(i % 8) + 1}-01`));
+  for (let n = 0; n < 5; n++) assert.equal(kies(ps, dagNa(START, n), 4, [ps[3].id!])[0].id, ps[3].id);
+  const fam = [{ ...p("g", "2027-03-01"), id: "p.fr.don.a" }, { ...p("h", "2027-03-01"), id: "p.fr.don.b" }];
   assert.equal(kies(fam, START).length, 1);
 });
 

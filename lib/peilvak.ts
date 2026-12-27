@@ -101,7 +101,7 @@ export function kiesAankondigingen(parameters: Ruw[], vandaag: string, max = 4, 
 }
 
 /** Export, zinnen en nieuws voor het vak en het wisselende blok; null bij een storing. */
-export async function laadPeilBron(): Promise<{ parameters: Ruw[]; vandaag: string; zinnen: Map<string, { hash: string; zin: string; titel?: string }> | undefined; nieuws: NieuwsPerParameter; versNieuws: Set<string> } | null> {
+export async function laadPeilBron(): Promise<{ parameters: Ruw[]; vandaag: string; zinnen: Map<string, { hash: string; zin: string; titel?: string }> | undefined; nieuws: NieuwsPerParameter; versNieuws: Map<string, string[]> } | null> {
   try {
     // Hooguit een uur oud (was zes uur): een correctie in PEIL moet dezelfde ochtend in het vak en de nieuwsbrief staan (26-11-2026,
     // AOW-leeftijd). Zonder verse export past de bewaarde zin niet bij de oude omschrijving en valt het item weg.
@@ -115,11 +115,10 @@ export async function laadPeilBron(): Promise<{ parameters: Ruw[]; vandaag: stri
       opslag?.berichten({ limiet: 60, peil: true }).catch(() => []) ?? Promise.resolve([]),
     ]);
     const nieuws: NieuwsPerParameter = new Map();
-    const versNieuws = new Set<string>();
-    const week = new Date(Date.now() - 7 * 86400000).toISOString();
+    const versNieuws = new Map<string, string[]>();
     for (const b of berichten || []) for (const r of groenePeil(b.peil?.raakt)) {
       nieuws.set(r.id, [...(nieuws.get(r.id) || []), { id: b.id, kop: b.kop }]);
-      if (b.gepubliceerdOp >= week) versNieuws.add(r.id);
+      versNieuws.set(r.id, [...(versNieuws.get(r.id) || []), new Date(b.gepubliceerdOp).toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" })]);
     }
     return { parameters: Array.isArray(d.parameters) ? d.parameters : [], vandaag, zinnen, nieuws, versNieuws };
   } catch {
