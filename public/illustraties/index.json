@@ -6566,6 +6566,66 @@
    ],
    "svg": "/illustraties/toerisme-winterdorp-nieuwjaar-nl.svg",
    "png": "/illustraties/toerisme-winterdorp-nieuwjaar-nl.png"
+  },
+  {
+   "id": "toerisme-verenigingen-feest-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "verenigingsleven",
+   "naam": "Verenigingsfeest onder de plataan",
+   "beschrijving": "Getekend feest van een vereniging onder een plataan in een Frans dorp: een lange tafel met gasten die proosten, slingers en lampions, helpers die een bank dragen en een ladder vasthouden, jeu de boules en fietsen. Brede band (904 x 200) voor de pagina Verenigingen van Nederlanders.fr: altijd heel tonen, nooit bijsnijden.",
+   "binding": "nl",
+   "formaat": "band",
+   "trefwoorden": [
+    "verenigingsbanner",
+    "banner verenigingen"
+   ],
+   "svg": "/illustraties/toerisme-verenigingen-feest-nl.svg",
+   "png": "/illustraties/toerisme-verenigingen-feest-nl.png"
+  },
+  {
+   "id": "toerisme-kalender-dorpsplein-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "feest",
+   "naam": "Dorpsplein door de seizoenen",
+   "beschrijving": "Getekend dorpsplein door de seizoenen: een bloesemboom, marktkraampjes, een aanplakzuil met affiches zonder tekst, een herfstboom, een baltent met dansers, vuurwerk en een kerstmarktchalet. Brede band (904 x 200) voor de pagina Kalender van Nederlanders.fr: altijd heel tonen, nooit bijsnijden.",
+   "binding": "nl",
+   "formaat": "band",
+   "trefwoorden": [
+    "kalenderbanner",
+    "banner kalender"
+   ],
+   "svg": "/illustraties/toerisme-kalender-dorpsplein-nl.svg",
+   "png": "/illustraties/toerisme-kalender-dorpsplein-nl.png"
+  },
+  {
+   "id": "algemeen-over-ons-brug-nl",
+   "categorie": "algemeen",
+   "groep": "symbolen",
+   "naam": "Brug tussen Nederland en Frankrijk",
+   "beschrijving": "Getekende houten brug tussen een Nederlandse polder met molen, koeien en tulpen en een Frans dorp met luiken en wijngaard, met mensen die elkaar op de brug ontmoeten en de Nederlandse en de Franse vlag. Brede band (904 x 200) voor de pagina Over ons van Nederlanders.fr: altijd heel tonen, nooit bijsnijden.",
+   "binding": "nl",
+   "formaat": "band",
+   "trefwoorden": [
+    "over ons banner",
+    "banner over ons"
+   ],
+   "svg": "/illustraties/algemeen-over-ons-brug-nl.svg",
+   "png": "/illustraties/algemeen-over-ons-brug-nl.png"
+  },
+  {
+   "id": "algemeen-adverteren-straat-nl",
+   "categorie": "algemeen",
+   "groep": "wonen en klussen",
+   "naam": "Franse straat met huis te koop en winkel",
+   "beschrijving": "Getekende Franse straat met een huis met verkoopbord, een winkelpui met gestreepte luifel, een werkbus van een vakman en een prikbord met briefjes zonder tekst. Brede band (904 x 200) voor de pagina Adverteren van Nederlanders.fr: altijd heel tonen, nooit bijsnijden.",
+   "binding": "nl",
+   "formaat": "band",
+   "trefwoorden": [
+    "adverteerbanner",
+    "banner adverteren"
+   ],
+   "svg": "/illustraties/algemeen-adverteren-straat-nl.svg",
+   "png": "/illustraties/algemeen-adverteren-straat-nl.png"
   }
  ]
 }

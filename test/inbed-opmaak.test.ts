@@ -100,7 +100,7 @@ test("tekeningen: elke tegel krijgt er een, voorbeelden uit de opdracht kiezen h
 });
 
 test("verenigingsreeks: 32 beelden (10 + 22 van 02-12-2026) met svg en png, groep, beschrijving, geen tekst in de svg", () => {
-  const nieuw = ILLUSTRATIES.beelden.filter((i) => i.groep === "verenigingsleven");
+  const nieuw = ILLUSTRATIES.beelden.filter((i) => i.groep === "verenigingsleven" && i.formaat !== "band"); // de paginaband Verenigingen (28-12-2026) telt niet mee
   assert.equal(nieuw.length, 32);
   for (const i of nieuw) {
     assert.equal(i.binding, "nl");

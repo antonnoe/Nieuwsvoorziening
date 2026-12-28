@@ -6,8 +6,17 @@ import { ILLUSTRATIES, kiesIllustratie, modelKandidaten, illustratieMetId } from
 import { CATEGORIEEN } from "../lib/motor/types";
 
 const banden = ILLUSTRATIES.beelden.filter((i) => i.id.startsWith("toerisme-regio-"));
-// Andere banden (28-12-2026): Handige sites (scripts/illustraties/band_handige_sites.py) en de feestbanners van het Winterdorp (feestbanners.py).
-const overigeBanden = ["algemeen-handige-sites-nl", "toerisme-winterdorp-kerst-nl", "toerisme-winterdorp-nieuwjaar-nl"];
+// Andere banden (28-12-2026): Handige sites (scripts/illustraties/band_handige_sites.py), de feestbanners van het Winterdorp (feestbanners.py)
+// en de paginabanden Verenigingen, Kalender, Over ons en Adverteren (band_paginas.py).
+const overigeBanden = [
+  "algemeen-handige-sites-nl",
+  "toerisme-winterdorp-kerst-nl",
+  "toerisme-winterdorp-nieuwjaar-nl",
+  "toerisme-verenigingen-feest-nl",
+  "toerisme-kalender-dorpsplein-nl",
+  "algemeen-over-ons-brug-nl",
+  "algemeen-adverteren-straat-nl",
+];
 const alleBanden = ILLUSTRATIES.beelden.filter((i) => i.formaat === "band");
 const pub = (p: string) => join(process.cwd(), "public", p);
 
@@ -24,7 +33,7 @@ test("elk band-item heeft formaat band, een hele svg en een png van 1808 x 400, 
   }
 });
 
-test("de bandlijst is precies de 22 regiobanden plus Handige sites en de twee feestbanners", () => {
+test("de bandlijst is precies de 22 regiobanden plus Handige sites, de twee feestbanners en de vier paginabanden", () => {
   assert.deepEqual(alleBanden.map((i) => i.id).sort(), [...banden.map((i) => i.id), ...overigeBanden].sort());
 });
 
@@ -43,6 +52,7 @@ test("de motor kiest nooit een band, ook niet als de kop precies op de regio pas
     "Nederlanders in de Dordogne kopen minder tweede huizen",
     "Handige sites en handige websites voor Nederlanders in Frankrijk",
     "Winterdorp kerstbanner: feestbanner kerst en feestbanner nieuwjaar",
+    "Verenigingsbanner, kalenderbanner, banner over ons en adverteerbanner",
   ];
   const recent: string[] = [];
   for (const kop of koppen) {
