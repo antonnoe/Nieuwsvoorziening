@@ -6,12 +6,14 @@ import { ILLUSTRATIES, kiesIllustratie, modelKandidaten, illustratieMetId } from
 import { CATEGORIEEN } from "../lib/motor/types";
 
 const banden = ILLUSTRATIES.beelden.filter((i) => i.id.startsWith("toerisme-regio-"));
+// Andere banden (28-12-2026): Handige sites (scripts/illustraties/band_handige_sites.py) en de feestbanners van het Winterdorp (feestbanners.py).
+const overigeBanden = ["algemeen-handige-sites-nl", "toerisme-winterdorp-kerst-nl", "toerisme-winterdorp-nieuwjaar-nl"];
+const alleBanden = ILLUSTRATIES.beelden.filter((i) => i.formaat === "band");
 const pub = (p: string) => join(process.cwd(), "public", p);
 
 test("elk band-item heeft formaat band, een hele svg en een png van 1808 x 400, zonder tekst", () => {
   assert.equal(banden.length, 22);
-  assert.equal(ILLUSTRATIES.beelden.filter((i) => i.formaat === "band").length, 22);
-  for (const i of banden) {
+  for (const i of alleBanden) {
     assert.equal(i.formaat, "band", i.id);
     assert.ok(existsSync(pub(i.svg)) && existsSync(pub(i.png)), i.id);
     const svg = readFileSync(pub(i.svg), "utf8");
@@ -20,6 +22,10 @@ test("elk band-item heeft formaat band, een hele svg en een png van 1808 x 400, 
     const png = readFileSync(pub(i.png));
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1808, 400], i.id);
   }
+});
+
+test("de bandlijst is precies de 22 regiobanden plus Handige sites en de twee feestbanners", () => {
+  assert.deepEqual(alleBanden.map((i) => i.id).sort(), [...banden.map((i) => i.id), ...overigeBanden].sort());
 });
 
 test("de motor kiest nooit een band, ook niet als de kop precies op de regio past", () => {
@@ -35,6 +41,8 @@ test("de motor kiest nooit een band, ook niet als de kop precies op de regio pas
     "Zeehonden in de baai van de Somme",
     "Corsica: veerboten uitgevallen door harde wind",
     "Nederlanders in de Dordogne kopen minder tweede huizen",
+    "Handige sites en handige websites voor Nederlanders in Frankrijk",
+    "Winterdorp kerstbanner: feestbanner kerst en feestbanner nieuwjaar",
   ];
   const recent: string[] = [];
   for (const kop of koppen) {
@@ -45,11 +53,11 @@ test("de motor kiest nooit een band, ook niet als de kop precies op de regio pas
       assert.ok(modelKandidaten(b, recent).every((i) => i.formaat !== "band"), `${categorie}: ${kop}`);
     }
   }
-  for (const i of banden) assert.equal(illustratieMetId(i.id), null);
+  for (const i of alleBanden) assert.equal(illustratieMetId(i.id), null);
 });
 
 test("ook met alleen banden in de lijst komt er geen band uit", () => {
-  const lijst = { afkomst: "x", beelden: banden };
+  const lijst = { afkomst: "x", beelden: alleBanden };
   const b = { kop: "Bretagne", samenvatting: "", categorie: "toerisme en evenementen" };
   assert.equal(kiesIllustratie(b, [], lijst), null);
   assert.deepEqual(modelKandidaten(b, [], lijst), []);

@@ -38,7 +38,7 @@ BANDEN = {
 
 def main():
     lijst = json.loads((MAP / "index.json").read_text(encoding="utf-8"))
-    lijst["beelden"] = [b for b in lijst["beelden"] if b.get("formaat") != "band"]
+    lijst["beelden"] = [b for b in lijst["beelden"] if not b["id"].startswith("toerisme-regio-")]  # andere banden (Handige sites, feestbanners) blijven staan
     for slug, (naam, woorden) in BANDEN.items():
         id_ = f"toerisme-regio-{slug}-fr"
         cairosvg.svg2png(url=str(MAP / f"{id_}.svg"), write_to=str(MAP / f"{id_}.png"), output_width=1808, output_height=400)

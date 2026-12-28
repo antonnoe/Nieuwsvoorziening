@@ -6521,6 +6521,51 @@
    ],
    "svg": "/illustraties/toerisme-regio-rhone-alpes-fr.svg",
    "png": "/illustraties/toerisme-regio-rhone-alpes-fr.png"
+  },
+  {
+   "id": "algemeen-handige-sites-nl",
+   "categorie": "algemeen",
+   "groep": "media en technologie",
+   "naam": "Handige sites",
+   "beschrijving": "Getekend bureau met een computerscherm met browservenster, een groot vergrootglas en een wereldbol, met boeken, een plant, een mok en een bureaulamp. Brede band (904 x 200) voor de pagina Handige sites van Nederlanders.fr: altijd heel tonen, nooit bijsnijden.",
+   "binding": "nl",
+   "formaat": "band",
+   "trefwoorden": [
+    "handige sites",
+    "handige websites"
+   ],
+   "svg": "/illustraties/algemeen-handige-sites-nl.svg",
+   "png": "/illustraties/algemeen-handige-sites-nl.png"
+  },
+  {
+   "id": "toerisme-winterdorp-kerst-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "feestbanners",
+   "naam": "Winterdorp met kerstboom",
+   "beschrijving": "Getekend winterdorp in de avond: besneeuwde huizen met verlichte ramen, een kerk en dennen, een versierde kerstboom, sterren, vallende sneeuw en een lichtsnoer. Feestbanner van Nederlanders.fr voor de kerstdagen (Winterdorp, variant Fijne feestdagen); brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "nl",
+   "formaat": "band",
+   "trefwoorden": [
+    "winterdorp kerstbanner",
+    "feestbanner kerst"
+   ],
+   "svg": "/illustraties/toerisme-winterdorp-kerst-nl.svg",
+   "png": "/illustraties/toerisme-winterdorp-kerst-nl.png"
+  },
+  {
+   "id": "toerisme-winterdorp-nieuwjaar-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "feestbanners",
+   "naam": "Winterdorp bij daglicht",
+   "beschrijving": "Getekend winterdorp bij daglicht: besneeuwde huizen, een kerk en dennen onder een lichte winterlucht met vallende sneeuw. Feestbanner van Nederlanders.fr voor nieuwjaar (Winterdorp, variant Gelukkig nieuwjaar); brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "nl",
+   "formaat": "band",
+   "trefwoorden": [
+    "winterdorp nieuwjaarsbanner",
+    "feestbanner nieuwjaar"
+   ],
+   "svg": "/illustraties/toerisme-winterdorp-nieuwjaar-nl.svg",
+   "png": "/illustraties/toerisme-winterdorp-nieuwjaar-nl.png"
   }
  ]
 }
