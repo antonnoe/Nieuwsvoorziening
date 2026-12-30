@@ -113,7 +113,7 @@ test("verenigingsreeks: 32 beelden (10 + 22 van 02-12-2026) met svg en png, groe
 const bericht = (n: number, o: Partial<OpgeslagenBericht> = {}): OpgeslagenBericht => ({
   id: `id-${n}`, soort: "overheid", kop: `Kop ${n}`, samenvatting: `Samenvatting ${n}`, tekst: "t", categorie: "algemeen", score: 80, regime: "overheid", status: "gepubliceerd", blokkadeRedenen: [],
   portemonnee: false, signaal: null, signaalBeoordeeld: true, beeldUrl: null, beeldCredit: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [{ naam: "Service-Public — particuliers", url: "https://service-public.gouv.fr/x", datum: "2026-11-29" }],
-  gepubliceerdOp: new Date(Date.UTC(2026, 10, 29, 10, n)).toISOString(), regelversie: 2, ...o,
+  gepubliceerdOp: new Date(Date.UTC(2026, 10, 29, 10, n)).toISOString(), regelversie: 3, ...o,
 } as OpgeslagenBericht);
 
 beforeEach(() => { wisNlfrCache(); wisNetwerkCache(); });

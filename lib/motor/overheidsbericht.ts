@@ -4,6 +4,7 @@
 // en schrijft hooguit één bericht per dag met de gewone schrijfopdracht, poort en feitencontrole.
 // Stand (data/config.json, "overheidsbericht"): uit, proef (alles alleen in de stapdetails van nv_oogst_runs, niets in nv_berichten), voorstel (een concept dat
 // alleen de beheerder ziet en plaatst) of aan (plaatst zelf; doet niets zolang VANZELF_PLAATSEN_BEVESTIGD hieronder false is).
+import type { Keur } from "./keuring";
 import { haalPagina } from "./artikel";
 import { isOverheidsvoorstel, voorstelReden, type VoorstelGegevens } from "./overheidsvoorstel";
 import { haalJson, metLabel, type ModelClient } from "./ai";
@@ -457,7 +458,7 @@ export interface Opties {
   /** Poort, herkansing en feitencontrole uit motor.ts (daar staan ze al; hier niet nagebouwd). */
   controleer: (s: Synthese, c: Cluster, client: ModelClient) => Promise<{ s: Synthese; uitslag: PoortUitslag }>;
   /** Bewaart het bericht en geeft het id: met `voorstel` als concept met die reden, zonder als gepubliceerd bericht. Alleen bij stand voorstel en aan. */
-  plaats: (s: Synthese, c: Cluster, voorstel: string | null) => Promise<string>;
+  plaats: (s: Synthese, c: Cluster, voorstel: string | null, keur: Keur) => Promise<string>;
   /** Wordt tussentijds gevuld, zodat bij een tijdafkap bewaard blijft wat al gedaan is. */
   regels?: Regel[];
   verlopen?: () => boolean;
@@ -686,10 +687,10 @@ export async function draaiOverheidsbericht(o: Opties, stand: OverheidsberichtSt
       regel.controle = { poortEersteVersie: vormEerste, feiten, slot: uitslag.redenen };
       vandaag += 1;
       // Zonder een geslaagde feitencontrole in deze ronde wordt er nooit geplaatst.
-      if (!uitslag.ok || uitslag.redenen.length || !feiten.length) { Object.assign(regel, { uitkomst: "tegengehouden", reden: uitslag.redenen.join("; ") || "niet gecontroleerd" }); continue; }
+      if (!uitslag.ok || !uitslag.keur || uitslag.redenen.length || !feiten.length) { Object.assign(regel, { uitkomst: "tegengehouden", reden: uitslag.redenen.join("; ") || "niet gecontroleerd" }); continue; }
       if (stand === "aan" || stand === "voorstel") {
         if (o.verlopen?.()) throw new Error("tijdbudget op");
-        regel.berichtId = await o.plaats({ ...s, tekst: `${s.tekst}\n\n${bronregel(pagina)}.` }, c, stand === "voorstel" ? voorstelReden(gegevensVoorstel(lezers, pagina, item.url)) : null);
+        regel.berichtId = await o.plaats({ ...s, tekst: `${s.tekst}\n\n${bronregel(pagina)}.` }, c, stand === "voorstel" ? voorstelReden(gegevensVoorstel(lezers, pagina, item.url)) : null, uitslag.keur);
       }
       Object.assign(regel, { uitkomst: "geschreven", reden: stand === "aan" ? "geplaatst" : stand === "voorstel" ? "klaargezet als voorstel" : "proef: niet geplaatst" });
     } catch (e) {

@@ -154,7 +154,7 @@ test("Supabase: ontbreekt-signaal blijft uniek per onderwerp, zelfde bericht ove
 
 const oud = (id: string, o: Partial<OpgeslagenBericht> = {}): OpgeslagenBericht => ({
   id, kop: "Minimumloon in Frankrijk stijgt op 1 december naar ruim 1.500 euro netto", samenvatting: "S", tekst: "Het decreet over het minimumloon is verschenen.", categorie: "economie en ondernemen", score: 80, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [],
-  beeldUrl: null, gepubliceerdOp: new Date().toISOString(), regelversie: 2, handmatigOp: null, peil: { raakt: [], mogelijkGewijzigd: [] },
+  beeldUrl: null, gepubliceerdOp: new Date().toISOString(), regelversie: 3, handmatigOp: null, peil: { raakt: [], mogelijkGewijzigd: [] },
   bronnen: [{ naam: "Bron", origineleKop: "Smic : le décret actant la hausse", datum: "2026-11-26", url: "https://a.test/1" }], ...o,
 });
 

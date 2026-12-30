@@ -177,8 +177,8 @@ test("echte koppen kiezen de passende illustratie", () => {
 test("alle illustraties in de index hebben een bestaand svg- en png-bestand", async () => {
   const { existsSync } = await import("node:fs");
   const { join } = await import("node:path");
-  assert.equal(ILLUSTRATIES.beelden.length, 414); // 30-12-2026: + 18 extra dagbanners; 30-12-2026: + 32 dagbanners februari tot en met december; 30-12-2026: + 13 dagbanners januari; 30-12-2026: + 9 Digitale veiligheid; 28-12-2026: + Handige sites, twee feestbanners en vier paginabanden (banden)
-  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 414);
+  assert.equal(ILLUSTRATIES.beelden.length, 426); // 30-12-2026: + 12 dagelijks nieuws; 30-12-2026: + 18 extra dagbanners; 30-12-2026: + 32 dagbanners februari tot en met december; 30-12-2026: + 13 dagbanners januari; 30-12-2026: + 9 Digitale veiligheid; 28-12-2026: + Handige sites, twee feestbanners en vier paginabanden (banden)
+  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 426);
   for (const i of ILLUSTRATIES.beelden) {
     assert.ok(existsSync(join(process.cwd(), "public", i.svg)), i.svg);
     assert.ok(existsSync(join(process.cwd(), "public", i.png)), i.png);
@@ -299,4 +299,30 @@ test("digitale veiligheid: echte koppen krijgen elk een eigen beeld (30-12-2026)
   const digitaal = new Set(ILLUSTRATIES.beelden.filter((i) => i.groep === "digitale veiligheid").map((i) => i.id));
   for (const kop of ["Ziekenhuis Lyon opent nieuwe spoedafdeling voor patiënten", "Ikea opent winkel in Nice", "Leclerc verlaagt brandstofprijzen", "Laboratorium vindt nieuw medicijn", "Hogere boetes voor te hard rijden", "Minister van Binnenlandse Zaken bezoekt Calais"])
     assert.ok(!digitaal.has(kiesIllustratie({ kop, samenvatting: "", categorie: "algemeen" as never }, [])!.id), kop);
+});
+
+test("reeks dagelijks nieuws (30-12-2026): koppen kiezen het bedoelde beeld, gewone koppen worden niet gekaapt", async () => {
+  const { readFileSync } = await import("node:fs");
+  const koppen: [string, string, string, string][] = [
+    ["Terugroepactie gerookte zalm bij Intermarché", "Een partij gerookte zalm is teruggeroepen wegens listeria.", "algemeen", "economie-terugroepactie-levensmiddelen-fr"],
+    ["Terugroepacties speelgoed en bocalgerechten", "Een houten speelgoedpanda met verstikkingsgevaar.", "algemeen", "economie-terugroepactie-speelgoed-fr"],
+    ["ECB raadt contant geld in huis aan bij cyberaanvallen", "Het aantal ict-incidenten bij banken is verdubbeld, meldt een toezichthouder van de ECB.", "economie en ondernemen", "economie-contant-geld-fr"],
+    ["Winteruitverkoop in Frankrijk duurt een week langer", "De winterkoopjes beginnen op 6 januari.", "economie en ondernemen", "economie-uitverkoop-etalage-fr"],
+    ["Franse prijzen en regels veranderen op 1 januari 2027", "Onder meer de gasprijs en verzekeringen stijgen.", "economie en ondernemen", "algemeen-nieuwe-regels-januari-fr"],
+    ["Treinkaartjes worden duurder", "De SNCF verhoogt de treintarieven.", "reizen en verkeer", "verkeer-treinkaartje-tarieven-fr"],
+    ["Nachtbus Parijs rijdt vaker", "De Noctilien krijgt extra ritten.", "reizen en verkeer", "verkeer-nachtbus-halte-fr"],
+    ["Vaccinatie tegen mazelen verplicht voor zorgpersoneel", "", "algemeen", "algemeen-vaccinatie-prikboekje-fr"],
+    ["Mon espace santé: je medisch dossier online", "", "algemeen", "algemeen-online-zorgdossier-fr"],
+    ["Afvalbelasting 26 procent hoger dan in 2020", "De huisvuilbelasting TEOM is in vijf jaar tijd gestegen.", "economie en ondernemen", "algemeen-afvalcontainers-fr"],
+    ["Frankrijk veroordeeld om nitraat in drinkwater", "", "algemeen", "algemeen-drinkwater-kraan-fr"],
+    ["Livret A mogelijk naar 2,5 % rente in februari", "De rente op het populaire Franse spaarboekje kan stijgen.", "economie en ondernemen", "economie-spaarpot-spaarrente-fr"],
+  ];
+  for (const [kop, samenvatting, categorie, id] of koppen) {
+    assert.equal(kiesIllustratie({ kop, samenvatting, categorie: categorie as never }, [])?.id, id, kop);
+    assert.ok(!/<text[\s>]/i.test(readFileSync(`public/illustraties/${id}.svg`, "utf8")), id);
+  }
+  const reeks = new Set(koppen.map((k) => k[3]));
+  for (const [kop, categorie] of [["Speelgoedwinkel sluit deuren in Lyon", "economie en ondernemen"], ["Overstroming in de Var: water staat in de straten", "natuur en rampen"], ["Staking bij de SNCF, treinen rijden niet", "reizen en verkeer"],
+    ["Containers in brand in de haven van Le Havre", "economie en ondernemen"], ["Busongeluk op de A7", "reizen en verkeer"], ["ECB verlaagt de rente", "economie en ondernemen"], ["Politiek dossier over Macron", "politiek"], ["Huisarts moeilijk te vinden op het platteland", "algemeen"], ["Prijzen in de supermarkt stijgen", "economie en ondernemen"]])
+    assert.ok(!reeks.has(kiesIllustratie({ kop, samenvatting: "", categorie: categorie as never }, [])!.id), kop);
 });

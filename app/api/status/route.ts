@@ -17,11 +17,13 @@ export async function GET(req: Request) {
   };
   if (!opslag) return jsonAntwoord(req, { ...basis, fout: "Opslag niet geconfigureerd." }, 503);
   try {
-    const [run, aantallen] = await Promise.all([opslag.laatsteRun(), opslag.aantallen()]);
+    const [run, aantallen, controle] = await Promise.all([opslag.laatsteRun(), opslag.aantallen(), opslag.controleStand(7)]);
     return jsonAntwoord(req, {
       ...basis,
       laatsteOogst: run ? { gestartOp: run.gestartOp, klaarOp: run.klaarOp || null, aantallen: run.aantallen, fouten: run.fouten.slice(0, 20) } : null,
       aantallen,
+      // Alleen getallen, voor de bewaking: ongecontroleerd en minderDanDrieBronnen horen 0 te zijn (zie keuring.ts).
+      controle,
     }, 200, 30);
   } catch {
     return jsonAntwoord(req, { ...basis, fout: "Status kon niet worden gelezen." }, 502);

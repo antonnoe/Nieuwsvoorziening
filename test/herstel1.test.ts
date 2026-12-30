@@ -9,7 +9,7 @@ import { hashOmschrijving } from "../lib/motor/lezerszin";
 import { laadActieveCategorieen, laadVerwant, laadVoorpagina } from "../lib/site";
 import type { BeeldGenerator } from "../lib/motor/beeld";
 import type { Cluster, Synthese } from "../lib/motor/types";
-import { bron, item, klein, rss } from "./helpers";
+import { bron, item, klein, rss, bewaar } from "./helpers";
 
 // Deze tests gaan over het mechaniek met kleine sets; de regel van minstens drie bronnen staat in test/drie-bronnen.test.ts.
 const cfg = { ...laadConfig(), minBronnenPers: 2 };
@@ -58,7 +58,7 @@ const syn = (o: object = {}) => JSON.stringify({ publiceren: true, kop: "Staking
 
 test("motor: portemonnee wordt bewaard, foto's van eerdere berichten worden vermeden en de gekozen foto telt direct mee", async () => {
   const opslag = new GeheugenOpslag();
-  await opslag.slaBerichtOp({ ...b("oud", "algemeen"), beeldUrl: "https://images.unsplash.com/photo-oud?w=800" } as never);
+  await bewaar(opslag, { ...b("oud", "algemeen"), beeldUrl: "https://images.unsplash.com/photo-oud?w=800" } as never);
   let gezien: string[] = [];
   const generator: BeeldGenerator = { naam: "nep", async genereer(inv) { gezien = [...(inv.vermijd || [])]; inv.vermijd?.add("images.unsplash.com/photo-nieuw"); return { url: "https://images.unsplash.com/photo-nieuw?w=1200&q=75" }; } };
   const r = await draaiOogst({ opslag, client: klein([(a) => (a.system.includes("groepeert") ? '{"groepen":[]}' : syn())]), config: cfg, bronnen, fetchFn, peil: [], generator });

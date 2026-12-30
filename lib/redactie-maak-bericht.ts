@@ -12,7 +12,7 @@ import { haalPagina, verrijkMetArtikelen } from "@/lib/motor/artikel";
 import { laadBronnenLijst } from "@/lib/motor/bronnenlijst";
 import { actieveGenerator, beeldResultaat, fotoSleutel, type BeeldGenerator } from "@/lib/motor/beeld";
 import "@/lib/motor/beeld-unsplash";
-import { MIN_PERSBRONNEN, REGELVERSIE, isVerbodenBron, laadConfig, type MotorConfig } from "@/lib/motor/config";
+import { MIN_PERSBRONNEN, isVerbodenBron, laadConfig, type MotorConfig } from "@/lib/motor/config";
 import { poortMetHerkansing } from "@/lib/motor/motor";
 import type { Opslag } from "@/lib/motor/opslag";
 import { laadPeil, peilKoppeling } from "@/lib/motor/peil";
@@ -204,7 +204,7 @@ export async function maakBerichtUitTip(o: MaakOpties, tipId: string, link?: str
       .map((i) => ({ naam: i.bronNaam, origineleKop: i.titel, datum: i.gepubliceerdOp, url: i.url }));
     const score = berekenScore(c, s.relevantie, nu);
     // De redactie koos zelf voor dit onderwerp: de poort en de relevantie beslissen, de scoredrempel niet.
-    const status: Bericht["status"] = uitslag.ok && s.relevantie >= cfg.minRelevantie ? "gepubliceerd" : "concept";
+    const status: Bericht["status"] = uitslag.ok && uitslag.keur && s.relevantie >= cfg.minRelevantie ? "gepubliceerd" : "concept";
 
     let koppeling: PeilKoppeling = { raakt: [], mogelijkGewijzigd: [] };
     let signalen: PeilSignaalNieuw[] = [];
@@ -242,9 +242,9 @@ export async function maakBerichtUitTip(o: MaakOpties, tipId: string, link?: str
     const bericht: Bericht = {
       soort: regime, kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, score, regime, status,
       blokkadeRedenen: uitslag.ok ? [] : uitslag.redenen, portemonnee: s.portemonnee === true, digitaal: s.digitaal === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true, beeldUrl, beeldCredit,
-      peil: koppeling, bronnen, gepubliceerdOp: new Date(nu).toISOString(), sleutel: c.sleutel, regelversie: REGELVERSIE,
+      peil: koppeling, bronnen, gepubliceerdOp: new Date(nu).toISOString(), sleutel: c.sleutel,
     };
-    const id = await opslag.slaBerichtOp(bericht);
+    const id = await opslag.slaBerichtOp(bericht, uitslag.keur);
     await opslag.markeerVerwerkt(c.items.map((i) => i.url), id, status).catch((e) => logReden("items markeren", e));
     if (signalen.length) await opslag.slaPeilSignalenOp(signalen.map((x): PeilSignaalIn => ({ ...x, berichtId: id }))).catch((e) => logReden("peil-signalen", e));
     await opslag.radarKoppelBericht(tipId, id, nu).catch((e) => logReden("tip koppelen", e));

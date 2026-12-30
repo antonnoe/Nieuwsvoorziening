@@ -2,7 +2,7 @@
 // Elke stap faalt netjes: een fout wordt vastgelegd en de volgende stap gaat door
 // met wat er wel is.
 import { haalJson, kosten, metLabel, type ModelClient } from "./ai";
-import { laadConfig, modelSynthese, REGELVERSIE, MAX_HERSCHRIJVEN_PER_RUN, MAX_GEMARKEERD_HERSCHRIJVEN_PER_RUN, EENMALIGE_PEIL_HERTOETS, SIGNAAL_NALOOP_DAGEN, MAX_SIGNAAL_NALOOP_PER_RUN, type MotorConfig } from "./config";
+import { laadConfig, MIN_PERSBRONNEN, modelSynthese, REGELVERSIE, MAX_HERSCHRIJVEN_PER_RUN, MAX_GEMARKEERD_HERSCHRIJVEN_PER_RUN, EENMALIGE_PEIL_HERTOETS, SIGNAAL_NALOOP_DAGEN, MAX_SIGNAAL_NALOOP_PER_RUN, type MotorConfig } from "./config";
 import { aantalBronnen, clusterItems, clusterSleutel } from "./cluster";
 import { koppelKanttekeningen, splitsKanttekeningen } from "./kanttekening";
 import { oogstBronnen, type OogstBronResultaat } from "./feeds";
@@ -40,6 +40,7 @@ import { laadBronnenLijst, kiesOogstBronnen, actieveRadarBronnen, GEEN_ACTIEVE_B
 import { isVerbodenBron } from "./config";
 import { draaiOverheidKort, OVERHEIDKORT_BEWAAR_DAGEN } from "./overheidkort";
 import { herstelKop } from "./kopcorrectie";
+import { aantalMedia, DRIE_BRONNEN_SINDS, keurmerk, ONGECONTROLEERD, type Keur } from "./keuring";
 import { draaiOverheidsbericht, BUDGET_MS as OVERHEID_BUDGET_MS, STAP as OVERHEID_STAP, type Regel as OverheidRegel } from "./overheidsbericht";
 
 export interface RunOpties {
@@ -114,7 +115,7 @@ export async function feitenMetVerbetering(eerste: Synthese, c: Cluster, client:
       s = taal.s;
       punten = taal.over.map((x) => `"${x.citaat}": ${x.uitleg}`);
       const ernstig = f.fouten.filter((x) => x.ernst === "ernstig").map((x) => `feitencontrole: ${x.uitleg.slice(0, 200)}`);
-      if (!punten.length || (feitRondes + vormRondes > 0 && !ernstig.length)) return { s, uitslag: poort };
+      if (!punten.length || (feitRondes + vormRondes > 0 && !ernstig.length)) return { s, uitslag: { ...poort, keur: keurmerk(s) } };
       if (feitRondes >= MAX_VERBETERRONDES) return { s, uitslag: { ok: false, redenen: ernstig } };
       feitRondes += 1;
     }
@@ -141,6 +142,89 @@ export function clusterUitBericht(b: OpgeslagenBericht): Cluster {
 const VENSTER_HERSCHRIJVEN_UREN = 48;
 
 const fout = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 200);
+
+/**
+ * Herschrijven: gemarkeerde berichten (regelversie 0, ook concepten en oudere) en, zonder `alleenGemarkeerd`, geplaatste berichten van de laatste 48 uur zonder het
+ * bewijsmerk (hooguit MAX_HERSCHRIJVEN_PER_RUN). Opnieuw geschreven uit de opgeslagen bronnen, met alle controles en een nieuwe beeldkeuze (niet bij redactie of
+ * getekend). Zelfde id en bronnen. Doorstaat het de controles niet: status concept met de reden. Een fout bij model of opslag laat het bericht staan voor een volgende
+ * ronde. Elk bericht wordt eerst geclaimd in de database, dus twee rondes (oogst en verzamel) werken nooit aan hetzelfde bericht.
+ */
+export async function herschrijfBerichten(o: {
+  opslag: Opslag; client: ModelClient; cfg: MotorConfig; nu: number; tijdOver: () => boolean; max: number; alleenGemarkeerd?: boolean; tegelijk?: number; fetchFn?: typeof fetch; recent?: string[];
+}): Promise<{ stappen: StapResultaat[]; aantallen: Record<string, number>; gevonden: number }> {
+  const stappen: StapResultaat[] = [];
+  let herschreven = 0, naarConcept = 0, mislukt = 0, vanzelf = 0;
+  try {
+    // Een momentopname: de claim hieronder vergelijkt met de regelversie van nu.
+    const lijst = (await o.opslag.teHerschrijven(new Date(o.nu - VENSTER_HERSCHRIJVEN_UREN * 3600_000).toISOString(), o.alleenGemarkeerd ? 1 : REGELVERSIE, o.max)).map((b) => ({ ...b }));
+    const eenmalig = metLabel(o.client, "herschrijven");
+    const recent = o.recent ?? (lijst.length ? await o.opslag.recenteBeeldUrls(100).catch(() => [] as string[]) : []);
+    const doe = async (b: OpgeslagenBericht) => {
+      const oud = b.regelversie ?? ONGECONTROLEERD, gemarkeerd = oud <= 0;
+      if (b.handmatigOp) return; // een correctie van de beheerder gaat voor: nooit herschrijven
+      if (!gemarkeerd && vanzelf++ >= MAX_HERSCHRIJVEN_PER_RUN) return;
+      try {
+        if (!(await o.opslag.claimHerschrijven(b.id, oud))) return; // een andere ronde is er al mee bezig
+      } catch (e) {
+        mislukt += 1;
+        stappen.push({ stap: "herschrijf_bericht", ok: false, fout: fout(e) });
+        return;
+      }
+      try {
+        const c = clusterUitBericht(b);
+        if (!c.items.length) throw new Error(`geen bronnen bij ${b.id.slice(0, 8)}`);
+        // De korte omschrijving uit de feed staat nog bij het item (30 dagen); nodig als een artikelpagina niet te lezen is.
+        const bekend = new Map((await o.opslag.radarItemsPerUrl(c.items.map((i) => i.url)).catch(() => [])).map((i) => [i.url, i.samenvatting]));
+        for (const i of c.items) i.samenvatting = bekend.get(i.url) || i.samenvatting;
+        let v: BerichtHerschreven = { kop: b.kop, samenvatting: b.samenvatting, tekst: b.tekst, categorie: b.categorie, portemonnee: b.portemonnee === true, status: "concept", blokkadeRedenen: [] };
+        let keur: Keur | undefined;
+        // Bericht van na de regel van drie bronnen: drie; ouder materiaal minstens twee (akkoord opdrachtgever 30-12-2026).
+        const nodig = b.regime === "overheid" ? 1 : b.gepubliceerdOp >= DRIE_BRONNEN_SINDS ? MIN_PERSBRONNEN : 2;
+        if (aantalMedia(b) < nodig) v.blokkadeRedenen = ["te weinig verschillende bronnen"];
+        else {
+          await verrijkMetArtikelen(c, o.fetchFn ?? fetch).catch(() => 0);
+          const eerste = await synthetiseer(c, eenmalig);
+          if (!eerste) v.blokkadeRedenen = ["herschrijven: model gaf geen bericht (publiceren=false)"];
+          else {
+            // Een geplaatst bericht dat uitdrukkelijk is gemarkeerd, verdwijnt niet alsnog op relevantie; de controles blijven gelden.
+            const mag = (x: Synthese) => x.relevantie >= o.cfg.minRelevantie || (gemarkeerd && b.status === "gepubliceerd");
+            const { s, uitslag } = await poortMetHerkansing(eerste, c, eenmalig, o.cfg, mag);
+            const goed = uitslag.ok && !!uitslag.keur && mag(s);
+            keur = uitslag.keur;
+            v = {
+              kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, portemonnee: s.portemonnee === true, digitaal: s.digitaal === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true,
+              status: goed ? "gepubliceerd" : "concept",
+              blokkadeRedenen: uitslag.ok ? (goed ? [] : [`herschrijven: relevantie ${s.relevantie} onder ${o.cfg.minRelevantie}`, ...uitslag.redenen]) : uitslag.redenen,
+            };
+          }
+        }
+        await o.opslag.werkBerichtBij(b.id, v, keur);
+        if (v.status !== "gepubliceerd") { naarConcept += 1; return; }
+        herschreven += 1;
+        if (b.beeldCredit?.keuze === "redactie" || b.beeldCredit?.keuze === "getekend") return;
+        try {
+          const r = await illustratieResultaatMetModel(v, eenmalig, recent.filter((u) => pad(u) !== pad(b.beeldUrl || "")));
+          if (!r || (r.credit.keuze === "trefwoord" && b.beeldUrl)) return;
+          await o.opslag.zetBeeld(b.id, r.url, r.credit);
+          recent.unshift(r.url);
+        } catch (e) {
+          stappen.push({ stap: "herschrijf_beeld", ok: false, fout: fout(e) }); // de tekst staat er al; het oude beeld blijft
+        }
+      } catch (e) {
+        mislukt += 1;
+        stappen.push({ stap: "herschrijf_bericht", ok: false, fout: fout(e) });
+        await o.opslag.geefVrij(b.id, oud < 0 ? 0 : oud).catch(() => {}); // lukt dit niet, dan vervalt de claim vanzelf na CLAIM_MINUTEN
+      }
+    };
+    const rij = [...lijst];
+    await Promise.all(Array.from({ length: Math.max(1, o.tegelijk ?? 1) }, async () => { for (let b = rij.shift(); b && o.tijdOver(); b = rij.shift()) await doe(b); }));
+    stappen.push({ stap: "herschrijven", ok: true, aantal: herschreven, detail: { teHerschrijven: lijst.length, naarConcept, mislukt } });
+    return { stappen, aantallen: { herschreven, herschrevenNaarConcept: naarConcept, herschrijfMislukt: mislukt }, gevonden: lijst.length };
+  } catch (e) {
+    stappen.push({ stap: "herschrijven", ok: false, fout: fout(e) });
+    return { stappen, aantallen: { herschreven, herschrevenNaarConcept: naarConcept, herschrijfMislukt: mislukt }, gevonden: 0 };
+  }
+}
 
 /** Tijdsbudget van een run: de functie mag 800 s duren; na dit budget slaan de optionele stappen (6a, 6b, 6c) over, zodat de run altijd wordt opgeslagen. */
 export const RUN_BUDGET_MS = 480_000;
@@ -431,7 +515,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
           .sort((a, b) => a.gepubliceerdOp.localeCompare(b.gepubliceerdOp))
           .filter((i) => !isVerbodenBron(i.url)) // harde regel: een verboden brondomein staat nooit in het bronnenblok
           .map((i) => ({ naam: i.bronNaam, origineleKop: i.titel, datum: i.gepubliceerdOp, url: i.url }));
-        const status: Bericht["status"] = !uitslag.ok ? "geblokkeerd" : haaltDrempel(s) ? "gepubliceerd" : "concept";
+        const status: Bericht["status"] = !uitslag.ok ? "geblokkeerd" : uitslag.keur && haaltDrempel(s) ? "gepubliceerd" : "concept";
         let koppeling = { raakt: [], mogelijkGewijzigd: [] } as Bericht["peil"];
         let peilSignalen: PeilSignaalNieuw[] = [];
         let peilLog: PeilOordeelLog[] = [];
@@ -453,9 +537,9 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
         const bericht: Bericht = {
           soort: regime, kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, score, regime, status,
           blokkadeRedenen: uitslag.redenen, portemonnee: s.portemonnee === true, digitaal: s.digitaal === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true, beeldUrl, beeldCredit, peil: koppeling, bronnen, gepubliceerdOp: new Date(nu).toISOString(),
-          sleutel: hashId(c.items.map((i) => i.url).sort().join("|")), regelversie: REGELVERSIE,
+          sleutel: hashId(c.items.map((i) => i.url).sort().join("|")),
         };
-        const id = await o.opslag.slaBerichtOp(bericht);
+        const id = await o.opslag.slaBerichtOp(bericht, uitslag.keur);
         bericht.id = id;
         berichten.push(bericht);
         await o.opslag.markeerVerwerkt(c.items.map((i) => i.url), id, status);
@@ -476,56 +560,11 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     noteer({ stap: "synthese", ok: true, aantal: 0, detail: { reden: "geen kandidaten" } });
   }
 
-  // 6a. Herschrijven: gepubliceerde berichten van de laatste 48 uur die met oudere schrijfregels zijn gemaakt (regelversie < REGELVERSIE)
-  // worden opnieuw geschreven uit de opgeslagen bronnen (artikeltekst opnieuw opgehaald), hooguit MAX_HERSCHRIJVEN_PER_RUN per run.
-  // Zelfde id, foto en bronnen blijven. Poort of relevantie faalt, of het model geeft publiceren=false: status concept (niet verwijderd).
-  // Een fout bij het model of de opslag laat het bericht staan voor de volgende run.
+  // 6a. Herschrijven: zie herschrijfBerichten.
   if (o.client) {
-    try {
-      const lijst = await o.opslag.teHerschrijven(new Date(nu - VENSTER_HERSCHRIJVEN_UREN * 3600_000).toISOString(), REGELVERSIE, MAX_GEMARKEERD_HERSCHRIJVEN_PER_RUN);
-      let herschreven = 0, naarConcept = 0, mislukt = 0, vanzelf = 0;
-      const eenmalig = metLabel(o.client, "herschrijven");
-      for (const b of lijst) {
-        const gemarkeerd = b.regelversie === 0;
-        if (!gemarkeerd && vanzelf++ >= MAX_HERSCHRIJVEN_PER_RUN) continue;
-        if (!tijdOver()) break;
-        if (b.handmatigOp) continue; // een correctie van de beheerder gaat voor: nooit herschrijven
-        try {
-          const c = clusterUitBericht(b);
-          if (!c.items.length) { mislukt += 1; continue; }
-          // De korte omschrijving uit de feed staat nog bij het item (30 dagen); nodig als een artikelpagina niet te lezen is.
-          const bekend = new Map((await o.opslag.radarItemsPerUrl(c.items.map((i) => i.url)).catch(() => [])).map((i) => [i.url, i.samenvatting]));
-          for (const i of c.items) i.samenvatting = bekend.get(i.url) || i.samenvatting;
-          await verrijkMetArtikelen(c, o.fetchFn ?? fetch).catch(() => 0);
-          const eerste = await synthetiseer(c, eenmalig);
-          let v: BerichtHerschreven;
-          if (!eerste) {
-            v = { kop: b.kop, samenvatting: b.samenvatting, tekst: b.tekst, categorie: b.categorie, portemonnee: b.portemonnee === true, status: "concept", blokkadeRedenen: ["herschrijven: model gaf geen bericht (publiceren=false)"], regelversie: REGELVERSIE };
-          } else {
-            const mag = (x: Synthese) => x.relevantie >= cfg.minRelevantie || (gemarkeerd && b.status === "gepubliceerd");
-            const { s, uitslag } = await poortMetHerkansing(eerste, c, eenmalig, cfg, mag);
-            // Een geplaatst bericht dat uitdrukkelijk is gemarkeerd, verdwijnt niet alsnog op relevantie; de poort blijft gelden.
-            const goed = uitslag.ok && mag(s);
-            v = {
-              kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, portemonnee: s.portemonnee === true, digitaal: s.digitaal === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true,
-              status: goed ? "gepubliceerd" : "concept",
-              blokkadeRedenen: uitslag.ok ? (goed ? [] : [`herschrijven: relevantie ${s.relevantie} onder ${cfg.minRelevantie}`, ...uitslag.redenen]) : uitslag.redenen,
-              regelversie: REGELVERSIE,
-            };
-          }
-          await o.opslag.werkBerichtBij(b.id, v);
-          if (v.status === "gepubliceerd") herschreven += 1;
-          else naarConcept += 1;
-        } catch (e) {
-          mislukt += 1;
-          noteer({ stap: "herschrijf_bericht", ok: false, fout: fout(e) });
-        }
-      }
-      Object.assign(aantallen, { herschreven, herschrevenNaarConcept: naarConcept, herschrijfMislukt: mislukt });
-      noteer({ stap: "herschrijven", ok: true, aantal: herschreven, detail: { teHerschrijven: lijst.length, naarConcept, mislukt } });
-    } catch (e) {
-      noteer({ stap: "herschrijven", ok: false, fout: fout(e) });
-    }
+    const h = await herschrijfBerichten({ opslag: o.opslag, client: o.client, cfg, nu, tijdOver, max: MAX_GEMARKEERD_HERSCHRIJVEN_PER_RUN, fetchFn: o.fetchFn, recent });
+    Object.assign(aantallen, h.aantallen);
+    h.stappen.forEach(noteer);
   }
 
   // 6b. Beeld aanvullen: gepubliceerde berichten zonder beeld krijgen er alsnog een (hooguit 10 per run;
@@ -733,17 +772,17 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
           // Na 80% van het budget begint er geen nieuwe modelaanroep meer; de harde afkap hieronder is het vangnet.
           verlopen: () => gestopt || Date.now() > tot - budget * 0.2,
           controleer: (s, c, client) => poortMetHerkansing(s, c, client, cfg),
-          plaats: async (s, c, voorstel) => {
+          plaats: async (s, c, voorstel, keur) => {
             if (voorstel === null && (await o.opslag.telGepubliceerdSinds(dagStart(nu))) >= cfg.maxBerichtenPerDag) throw new Error("dag vol");
             const beeld = await beeldResultaat({ kop: s.kop, samenvatting: s.samenvatting, categorie: s.categorie, zoektermen: s.beeldZoektermen, zoekterm: s.beeldZoekterm, client: o.client, vermijd, recent }, beeldGen).catch(() => null);
             const b: Bericht = {
               soort: "overheid", regime: "overheid", kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, score: berekenScore(c, s.relevantie, nu), status: voorstel === null ? "gepubliceerd" : "concept",
               blokkadeRedenen: voorstel === null ? [] : [voorstel], portemonnee: s.portemonnee === true, digitaal: s.digitaal === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true, beeldUrl: beeld?.url ?? null, beeldCredit: beeld?.credit ?? null,
               peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: c.items.map((i) => ({ naam: i.bronNaam, origineleKop: i.titel, datum: i.gepubliceerdOp, url: i.url })), gepubliceerdOp: new Date(nu).toISOString(),
-              sleutel: hashId(c.items.map((i) => i.url).sort().join("|")), regelversie: REGELVERSIE,
+              sleutel: hashId(c.items.map((i) => i.url).sort().join("|")),
             };
             if (gestopt) throw new Error("tijdbudget op");
-            const id = await o.opslag.slaBerichtOp(b);
+            const id = await o.opslag.slaBerichtOp(b, keur);
             berichten.push({ ...b, id });
             // Ook een voorstel is verwerkt: anders maakt de gewone rij er een tweede bericht van met dezelfde sleutel.
             await o.opslag.markeerVerwerkt(c.items.map((i) => i.url), id, b.status).catch(() => {});

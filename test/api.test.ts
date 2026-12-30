@@ -1,4 +1,5 @@
 import test from "node:test";
+import { bewaar } from "./helpers";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { corsToegestaan } from "../lib/motor/config";
@@ -68,7 +69,7 @@ test("Supabase-opslag: juiste REST-verzoeken, fouten worden gegooid", async () =
     return new Response(JSON.stringify([{ id: "x" }]));
   }) as unknown as typeof fetch;
   const o = new SupabaseOpslag("https://p.supabase.co/", "sleutel", fetchFn);
-  const id = await o.slaBerichtOp({ ...b, sleutel: "s", status: "gepubliceerd", bronnen: b.bronnen });
+  const id = await bewaar(o, { ...b, sleutel: "s", status: "gepubliceerd", bronnen: b.bronnen });
   assert.equal(id, "22222222-2222-2222-2222-222222222222");
   assert.ok(log.some((l) => l.url.includes("nv_bronnen_per_bericht")));
   assert.ok(log.every((l) => !l.url.includes("news_items")));
@@ -92,8 +93,8 @@ test("berichten: peil-filter in geheugen en in het Supabase-verzoek", async () =
   const { GeheugenOpslag } = await import("../lib/motor/opslag");
   const g = new GeheugenOpslag();
   const basis = { kop: "k", samenvatting: "s", tekst: "t", categorie: "algemeen" as const, score: 70, regime: "pers" as const, status: "gepubliceerd" as const, blokkadeRedenen: [], beeldUrl: null, bronnen: [], gepubliceerdOp: new Date().toISOString(), sleutel: "x" };
-  await g.slaBerichtOp({ ...basis, sleutel: "a", peil: { raakt: [], mogelijkGewijzigd: [] } });
-  await g.slaBerichtOp({ ...basis, sleutel: "b", peil: { raakt: [{ id: "p", naam: "P", zekerheid: "groen" }], mogelijkGewijzigd: [] } });
+  await bewaar(g, { ...basis, sleutel: "a", peil: { raakt: [], mogelijkGewijzigd: [] } });
+  await bewaar(g, { ...basis, sleutel: "b", peil: { raakt: [{ id: "p", naam: "P", zekerheid: "groen" }], mogelijkGewijzigd: [] } });
   assert.equal((await g.berichten({ limiet: 10 })).length, 2);
   assert.equal((await g.berichten({ limiet: 10, peil: true })).length, 1);
   const urls: string[] = [];
@@ -101,6 +102,6 @@ test("berichten: peil-filter in geheugen en in het Supabase-verzoek", async () =
   await o.berichten({ limiet: 5, peil: true });
   assert.ok(urls[0].includes("or=") && decodeURIComponent(urls[0]).includes('peil_raakt.cs."[{\\"zekerheid\\":\\"groen\\"}]",portemonnee.eq.true'), "filter eist een groene koppeling");
   // portemonnee-berichten tonen ook zonder PEIL-koppeling
-  await g.slaBerichtOp({ ...basis, sleutel: "c", portemonnee: true, peil: { raakt: [], mogelijkGewijzigd: [] } });
+  await bewaar(g, { ...basis, sleutel: "c", portemonnee: true, peil: { raakt: [], mogelijkGewijzigd: [] } });
   assert.equal((await g.berichten({ limiet: 10, peil: true })).length, 2);
 });

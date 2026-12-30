@@ -1,3 +1,6 @@
+import { keurmerk } from "../lib/motor/keuring";
+import type { Opslag } from "../lib/motor/opslag";
+import type { Bericht } from "../lib/motor/types";
 import type { ModelClient } from "../lib/motor/ai";
 import type { Bron, BronItem } from "../lib/motor/types";
 
@@ -37,3 +40,11 @@ export const rss = (items: { titel: string; url: string; datum: Date; omschrijvi
 
 /** Is dit de voorselectie-aanroep van peilKoppeling (08-12-2026)? Oude nepmodellen laten die onbeantwoord: de woordvergelijking is dan de terugval. */
 export const isPeilVoorselectie = (a: { system: string }) => a.system.startsWith("Je kiest kandidaten uit het register PEIL");
+
+/** Bewaart een testbericht met keurmerk: zo doet de motor het na een geslaagde controle. */
+export const bewaar = (o: Opslag, b: Bericht): Promise<string> => o.slaBerichtOp(b, keurmerk(b));
+/** Antwoord van een nagebootst model op de twee stappen van de beeldkeuze; null als de aanroep niet over beeld gaat. */
+export function beeldAntwoord(a: { label?: string }, passend: string[]): string | null {
+  const l = a.label?.replace(/^.*:/, "");
+  return l === "beeld" ? passend.join("\n") : l === "beeldkeuze" ? JSON.stringify({ beste: passend[0] ?? null, evengoed: passend.slice(1) }) : null;
+}

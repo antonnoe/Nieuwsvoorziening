@@ -8,7 +8,7 @@ import {
   leesBronKeuze, leesPersKeuze, overheidKandidaten, SYSTEEM_RADAR_BRONKEUZE, SYSTEEM_RADAR_PERSKEUZE, RADAR_HERKOPPEL_VOOR, RADAR_HERKOPPEL_MAX, type KoppelContext,
 } from "../lib/motor/radar";
 import { maakBerichtUitTip, MELDING_PERSBRONNEN_WEG } from "../lib/redactie-maak-bericht";
-import { item } from "./helpers";
+import { item, bewaar } from "./helpers";
 import type { ModelClient } from "../lib/motor/ai";
 import type { BronItem, RadarRij } from "../lib/motor/types";
 
@@ -251,7 +251,7 @@ test("al gepubliceerd: de opruimstap sluit open tips in de opslag (geen model)",
   const nu = Date.parse("2026-11-28T21:00:00Z");
   await opslag.radarOpslaan([{ signaalUrl: "https://frankrijkactueel.nl/posts/x", signaalDatum: "2026-11-27T05:00:00Z", werktitel: "minimumloon stijgt per 1 december", categorie: "Belastingen", relevantie: "r", status: "klaar voor redactie", primaireBron: null, berichtId: null, beoordeeldOp: new Date(nu).toISOString() }]);
   const b = echt.berichten[0];
-  await opslag.slaBerichtOp({ id: b.id, kop: b.kop, samenvatting: b.samenvatting, tekst: "", categorie: "economie en ondernemen", score: 70, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [], beeldUrl: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: "2026-11-26T11:00:00Z" } as never);
+  await bewaar(opslag, { id: b.id, kop: b.kop, samenvatting: b.samenvatting, tekst: "", categorie: "economie en ondernemen", score: 70, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [], beeldUrl: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: "2026-11-26T11:00:00Z" } as never);
   const r = await sluitGepubliceerdeTips({ opslag, nu });
   assert.deepEqual(r, { bekeken: 1, gesloten: 1 });
   assert.equal((await opslag.radarOpen(10)).length, 0);

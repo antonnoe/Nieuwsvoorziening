@@ -10,7 +10,7 @@ import { NETWERK_BRONNEN, wisNetwerkCache } from "../lib/netwerk";
 const bericht = (n: number, o: Partial<OpgeslagenBericht> = {}): OpgeslagenBericht => ({
   id: `id-${n}`, soort: "pers", kop: `Kop ${n}`, samenvatting: `Samenvatting ${n}`, tekst: "t", categorie: "algemeen", score: 80, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [],
   portemonnee: false, signaal: null, signaalBeoordeeld: true, beeldUrl: null, beeldCredit: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [],
-  gepubliceerdOp: new Date(Date.UTC(2026, 10, 20, 10, n)).toISOString(), regelversie: 2, ...o,
+  gepubliceerdOp: new Date(Date.UTC(2026, 10, 20, 10, n)).toISOString(), regelversie: 3, ...o,
 } as OpgeslagenBericht);
 const alle = { actueel: true, nieuwsbrief: true, infopoche: true, zijbalk: true, infofrankrijk: true };
 const naam = (c: string) => c;

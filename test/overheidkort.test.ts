@@ -258,7 +258,7 @@ const kort = (n: number, o: Partial<OverheidKortRij> = {}): OverheidKortRij => (
 const bericht = (n: number, o: Partial<OpgeslagenBericht> = {}): OpgeslagenBericht => ({
   id: `id-${n}`, soort: "overheid", kop: `Bericht ${n}`, samenvatting: `S ${n}`, tekst: "t", categorie: "algemeen", score: 80, regime: "overheid", status: "gepubliceerd", blokkadeRedenen: [],
   portemonnee: false, signaal: null, signaalBeoordeeld: true, beeldUrl: null, beeldCredit: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [],
-  gepubliceerdOp: new Date(Date.UTC(2026, 10, 20, 10, n)).toISOString(), regelversie: 2, ...o,
+  gepubliceerdOp: new Date(Date.UTC(2026, 10, 20, 10, n)).toISOString(), regelversie: 3, ...o,
 } as OpgeslagenBericht);
 
 test("tab Overheid: korten en berichten gemengd op datum, link naar de officiële pagina, bronnaam en thema-label", async () => {

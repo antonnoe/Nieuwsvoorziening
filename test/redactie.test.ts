@@ -1,8 +1,9 @@
 import test from "node:test";
+import { keurmerk } from "../lib/motor/keuring";
 import assert from "node:assert/strict";
 import { draaiOogst } from "../lib/motor/motor";
 import { laadConfig } from "../lib/motor/config";
-import { klein } from "./helpers";
+import { klein, bewaar } from "./helpers";
 import { GeheugenOpslag, SupabaseOpslag, MigratieOntbreekt, type OpgeslagenBericht } from "../lib/motor/opslag";
 import { wisOpslagCache } from "../lib/motor/api";
 import { leesOpdracht, wisRem } from "../lib/redactie";
@@ -76,7 +77,7 @@ test("leesOpdracht: valideert id, actie, kanaal en aan", () => {
 function nepSupabase(metKolommen: boolean) {
   const rij: Record<string, unknown> = {
     id: ID1, kop: "Kop", samenvatting: "S", tekst: "T", categorie: "algemeen", score: 80, regime: "overheid", status: "gepubliceerd", blokkade_redenen: [],
-    gepubliceerd_op: "2026-11-26T08:00:00.000Z", portemonnee: false, peil_raakt: [], peil_mogelijk_gewijzigd: [], regelversie: 2,
+    gepubliceerd_op: "2026-11-26T08:00:00.000Z", portemonnee: false, peil_raakt: [], peil_mogelijk_gewijzigd: [], regelversie: 3,
     nv_bronnen_per_bericht: [{ bron_naam: "Service-Public", originele_kop: "T", datum: "2026-11-26", url: "https://www.service-public.fr/x", volgorde: 0 }],
     ...(metKolommen ? { soort: "overheid", kanalen: { ...STANDAARD_KANALEN }, redactie: null, redactie_op: null } : {}),
   };
@@ -142,14 +143,14 @@ test("zonder migratie: het opslaan van een bericht valt terug op de oude vorm (z
   const nep = nepSupabase(false);
   await metSupabase(nep.f, async () => {
     const o = new SupabaseOpslag("https://p.supabase.co", "k");
-    const id = await o.slaBerichtOp({ kop: "Kop", samenvatting: "S", tekst: "T", categorie: "algemeen", score: 80, regime: "overheid", soort: "overheid", status: "gepubliceerd", blokkadeRedenen: [], beeldUrl: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: "2026-11-26T08:00:00.000Z", sleutel: "s" });
+    const id = await bewaar(o, { kop: "Kop", samenvatting: "S", tekst: "T", categorie: "algemeen", score: 80, regime: "overheid", soort: "overheid", status: "gepubliceerd", blokkadeRedenen: [], beeldUrl: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: "2026-11-26T08:00:00.000Z", sleutel: "s" });
     assert.equal(id, ID1);
     const posts = nep.log.filter((l) => l.methode === "POST");
     assert.equal(posts.length, 2);
     assert.ok(posts[0].body!.includes('"soort":"overheid"'));
     assert.ok(!posts[1].body!.includes('"soort"'));
     // Daarna (binnen vijf minuten) wordt de nieuwe vorm niet opnieuw geprobeerd.
-    await o.slaBerichtOp({ kop: "Kop", samenvatting: "S", tekst: "T", categorie: "algemeen", score: 80, regime: "pers", status: "concept", blokkadeRedenen: [], beeldUrl: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: "2026-11-26T08:00:00.000Z", sleutel: "t" });
+    await bewaar(o, { kop: "Kop", samenvatting: "S", tekst: "T", categorie: "algemeen", score: 80, regime: "pers", status: "concept", blokkadeRedenen: [], beeldUrl: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: "2026-11-26T08:00:00.000Z", sleutel: "t" });
     assert.equal(nep.log.filter((l) => l.methode === "POST").length, 3);
   });
 });
@@ -297,6 +298,7 @@ const oudBericht = (id: string, o: Partial<OpgeslagenBericht> = {}) => bericht(i
   kop: "Oude kop " + id, regelversie: 1, tekst: "oude tekst", bronnen: [
     { naam: "Krant A", origineleKop: "Grève des éboueurs à Marseille", datum: new Date().toISOString(), url: `https://a.test/${id}` },
     { naam: "Krant B", origineleKop: "Marseille: les ordures s'entassent", datum: new Date().toISOString(), url: `https://b.test/${id}` },
+    { naam: "Krant C", origineleKop: "Marseille : la collecte des déchets à l'arrêt", datum: new Date().toISOString(), url: `https://c.test/${id}` },
   ], ...o,
 });
 const geenWeb = (async () => new Response("x", { status: 500 })) as unknown as typeof fetch;
@@ -312,25 +314,27 @@ test("motor: een bericht met handmatig_op wordt NOOIT herschreven of overschreve
   assert.equal(opslag.berichtenLijst[2].kop, "Vuilnisstaking legt Marseille lam", "gewoon oud bericht wordt wel herschreven");
   assert.equal(r.aantallen.herschreven, 1);
   // ook de opslaglaag zelf beschermt: werkBerichtBij op een handmatig bericht verandert niets
-  await opslag.werkBerichtBij("h1", { kop: "x", samenvatting: "x", tekst: "x", categorie: "algemeen", portemonnee: false, status: "gepubliceerd", blokkadeRedenen: [], regelversie: 2 });
+  const x = { kop: "x", samenvatting: "x", tekst: "x", categorie: "algemeen", portemonnee: false, status: "gepubliceerd" } as const;
+  await opslag.werkBerichtBij("h1", { ...x, blokkadeRedenen: [] }, keurmerk(x));
   assert.equal(opslag.berichtenLijst[0].kop, "Door de beheerder gecorrigeerd");
 });
 
 test("motor: actie herschrijf (regelversie 0) laat de volgende oogst het bericht opnieuw schrijven, ook een concept", async () => {
   const opslag = new GeheugenOpslag();
-  opslag.berichtenLijst.push(oudBericht("c1", { status: "concept", regelversie: 2, score: 50 }));
+  opslag.berichtenLijst.push(oudBericht("c1", { status: "concept", regelversie: 3, score: 50 }));
   await opslag.markeerHerschrijven("c1");
   const r = await draai(opslag);
   assert.equal(r.aantallen.herschreven, 1);
   assert.equal(opslag.berichtenLijst[0].kop, "Vuilnisstaking legt Marseille lam");
-  assert.equal(opslag.berichtenLijst[0].regelversie, 2);
+  assert.equal(opslag.berichtenLijst[0].regelversie, 3);
 });
 
 test("Supabase: herschrijven en bijwerken sluiten handmatige berichten in de database uit; zonder migratie valt het terug", async () => {
   const urls: string[] = [];
   const o = new SupabaseOpslag("https://p.supabase.co", "k", (async (u: string) => { urls.push(decodeURIComponent(String(u))); return new Response("[]"); }) as unknown as typeof fetch);
   await o.teHerschrijven("2026-11-24T00:00:00.000Z", 2, 3);
-  await o.werkBerichtBij(ID1, { kop: "k", samenvatting: "s", tekst: "t", categorie: "algemeen", portemonnee: false, status: "gepubliceerd", blokkadeRedenen: [], regelversie: 2 });
+  const y = { kop: "k", samenvatting: "s", tekst: "t", categorie: "algemeen", portemonnee: false, status: "gepubliceerd" } as const;
+  await o.werkBerichtBij(ID1, { ...y, blokkadeRedenen: [] }, keurmerk(y));
   assert.ok(urls[0].includes("handmatig_op=is.null") && urls[0].includes("regelversie.eq.0"));
   assert.ok(urls[1].includes("handmatig_op=is.null"));
 });
@@ -339,14 +343,14 @@ const basisBericht = { kop: "Kop", samenvatting: "S", tekst: "T", categorie: "al
 
 test("handmatige correctie gaat voor: geheugenopslag overschrijft een bericht met handmatig_op of redactie niet", async () => {
   const o = new GeheugenOpslag();
-  const id = await o.slaBerichtOp({ ...basisBericht } as never);
+  const id = await bewaar(o, { ...basisBericht } as never);
   await o.bewerkBericht(id, { kop: "Handmatige kop" });
-  const id2 = await o.slaBerichtOp({ ...basisBericht, kop: "Motor kop" } as never);
+  const id2 = await bewaar(o, { ...basisBericht, kop: "Motor kop" } as never);
   assert.equal(id2, id);
   assert.equal((await o.redactieBericht(id))!.kop, "Handmatige kop");
-  const idB = await o.slaBerichtOp({ ...basisBericht, sleutel: "b" } as never);
+  const idB = await bewaar(o, { ...basisBericht, sleutel: "b" } as never);
   await o.zetRedactie(idB, "weg");
-  assert.equal(await o.slaBerichtOp({ ...basisBericht, sleutel: "b", kop: "Nieuw" } as never), idB);
+  assert.equal(await bewaar(o, { ...basisBericht, sleutel: "b", kop: "Nieuw" } as never), idB);
   assert.notEqual((await o.redactieBericht(idB))!.kop, "Nieuw");
 });
 
@@ -356,14 +360,14 @@ test("handmatige correctie gaat voor: Supabase-opslag schrijft niet als het beri
     nep.rij[veld] = waarde;
     await metSupabase(nep.f, async () => {
       const o = new SupabaseOpslag("https://p.supabase.co", "k");
-      assert.equal(await o.slaBerichtOp({ ...basisBericht } as never), ID1);
+      assert.equal(await bewaar(o, { ...basisBericht } as never), ID1);
       assert.equal(nep.log.filter((l) => l.methode === "POST").length, 0);
     });
   }
   const nep = nepSupabase(true);
   await metSupabase(nep.f, async () => {
     const o = new SupabaseOpslag("https://p.supabase.co", "k");
-    await o.slaBerichtOp({ ...basisBericht } as never);
+    await bewaar(o, { ...basisBericht } as never);
     assert.equal(nep.log.filter((l) => l.methode === "POST").length, 1);
   });
 });
@@ -406,6 +410,6 @@ test("motor: gemarkeerde berichten: meer dan 3 per run, omschrijving uit de feed
   const client = klein([(a) => (a.system.includes("groepeert") ? '{"groepen":[]}' : laag)]);
   const r = await draaiOogst({ opslag, client, config: laadConfig(), bronnen: [], fetchFn: geenWeb, peil: [], generator: null });
   assert.equal(r.aantallen.herschreven, 5);
-  assert.ok(opslag.berichtenLijst.every((b) => b.status === "gepubliceerd" && b.regelversie === 2));
+  assert.ok(opslag.berichtenLijst.every((b) => b.status === "gepubliceerd" && b.regelversie === 3));
   assert.ok(client.aanroepen.some((c) => c.user.includes("Omschrijving uit de feed over de haven.")));
 });

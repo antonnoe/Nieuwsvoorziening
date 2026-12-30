@@ -4,6 +4,7 @@ import { letterlijkeReeksen } from "./artikel";
 import type { Cluster, Synthese } from "./types";
 import { heeftNlBeBron } from "./kanttekening";
 import type { MotorConfig } from "./config";
+import type { Keur } from "./keuring";
 
 /** Zinnen waarmee het model over zijn eigen invoer praat. */
 export const META_ZINNEN = [
@@ -136,6 +137,8 @@ export function getallenIn(tekst: string): Set<string> {
 export interface PoortUitslag {
   ok: boolean;
   redenen: string[];
+  /** Alleen na een geslaagde feitencontrole van precies deze tekst (keuring.ts). Zonder dit bewijs kan niets worden geplaatst. */
+  keur?: Keur;
 }
 
 export function kwaliteitsPoort(s: Synthese, c: Cluster | null, cfg: Pick<MotorConfig, "minTekstTekens" | "minKopTekens" | "minSamenvattingTekens">): PoortUitslag {

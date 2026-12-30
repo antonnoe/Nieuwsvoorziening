@@ -57,7 +57,7 @@ test("poort blokkeert en herkans: eerst meta-taal, dan een goede versie", async 
   const r = await draaiOogst({ opslag, client, nu, config: cfg, bronnen, fetchFn, peil: [], generator: null });
   assert.equal(r.berichten[0].status, "gepubliceerd");
   // 2 syntheses; de modelkeuze van het beeld (kies een illustratie) is een aparte aanroep.
-  assert.equal(client.aanroepen.filter((c) => !c.system.includes("groepeert") && !c.system.includes("illustratie")).length, 2);
+  assert.equal(client.aanroepen.filter((c) => !c.system.includes("groepeert") && !c.system.includes("illustratie") && !c.system.includes("streng het beeld")).length, 2);
 });
 
 test("blijvend slechte tekst wordt geblokkeerd en niet gepubliceerd", async () => {

@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { bewaar } from "./helpers";
 import assert from "node:assert/strict";
 import { GeheugenOpslag } from "../lib/motor/opslag";
 import { bearerGeldig, conceptReden, cookieGeldig, cookieKop, dagVan, maakCookieWaarde, perDag, sleutelKlopt } from "../lib/beheer";
@@ -60,9 +61,9 @@ test("per dag in Europe/Amsterdam, drie lijsten en runs", async () => {
   assert.equal(dagVan("2026-11-23T23:30:00Z"), "2026-11-24"); // 00:30 in Amsterdam
   const o = new GeheugenOpslag();
   const b = (status: "gepubliceerd" | "concept" | "geblokkeerd", op: string, score = 50) => ({ kop: status, samenvatting: "", tekst: "", categorie: "algemeen" as const, score, regime: "pers" as const, status, blokkadeRedenen: status === "geblokkeerd" ? ["geen links"] : [], beeldUrl: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: op, sleutel: op + status });
-  await o.slaBerichtOp(b("gepubliceerd", "2026-11-24T10:00:00Z"));
-  await o.slaBerichtOp(b("concept", "2026-11-24T11:00:00Z"));
-  await o.slaBerichtOp(b("geblokkeerd", "2026-11-23T10:00:00Z"));
+  await bewaar(o, b("gepubliceerd", "2026-11-24T10:00:00Z"));
+  await bewaar(o, b("concept", "2026-11-24T11:00:00Z"));
+  await bewaar(o, b("geblokkeerd", "2026-11-23T10:00:00Z"));
   await o.slaRunOp({ gestartOp: "2026-11-24T07:00:00Z", droog: false, stappen: [], aantallen: { gepubliceerd: 1 }, fouten: [] });
   const lijst = await o.berichtenVoorBeheer("2026-11-20T00:00:00Z", 100);
   assert.equal(lijst.length, 3);

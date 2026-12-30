@@ -15,7 +15,7 @@ const bericht = (n: number, o: Partial<OpgeslagenBericht> = {}): OpgeslagenBeric
   id: `id-${n}`, soort: "pers", kop: `Kop ${n}`, samenvatting: `S ${n}`, tekst: "t", categorie: "algemeen", score: 80, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [],
   portemonnee: false, signaal: null, signaalBeoordeeld: true, beeldUrl: null, beeldCredit: null, peil: { raakt: [], mogelijkGewijzigd: [] },
   bronnen: [{ naam: "Le Monde", url: "https://www.lemonde.fr/artikel", kop: "x", datum: "2026-11-20" }],
-  gepubliceerdOp: new Date(Date.UTC(2026, 10, 20, 10, n)).toISOString(), regelversie: 2, ...o,
+  gepubliceerdOp: new Date(Date.UTC(2026, 10, 20, 10, n)).toISOString(), regelversie: 3, ...o,
 } as unknown as OpgeslagenBericht);
 const koppeling = (zekerheid?: string) => ({ id: "p.aow", naam: "AOW-leeftijd (jargon)", tools: [], ...(zekerheid ? { zekerheid } : {}) }) as never;
 const naam = (c: string) => c;

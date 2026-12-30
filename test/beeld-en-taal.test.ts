@@ -12,11 +12,11 @@ import { zonderMening } from "../lib/motor/kopcorrectie";
 import { poortMetHerkansing } from "../lib/motor/motor";
 import { SYSTEEM_SYNTHESE } from "../lib/motor/synthese";
 import type { Cluster, Synthese } from "../lib/motor/types";
-import { item } from "./helpers";
+import { beeldAntwoord, item } from "./helpers";
 
 type Live = { id: string; kop: string; samenvatting: string; categorie: string; beeldUrl: string; naam: string };
 const live = JSON.parse(readFileSync(new URL("./fixtures/beelden-live-2026-12-30.json", import.meta.url), "utf8")) as Live[];
-const nep = (passend: unknown): ModelClient => ({ async tekst() { return JSON.stringify({ onderwerp: "x", passend }); } });
+const nep = (passend: string[]): ModelClient => ({ async tekst(a) { return beeldAntwoord(a, passend)!; } });
 const url = (id: string) => `https://nieuws.infofrankrijk.com/illustraties/${id}.svg`;
 
 // Per bericht: het foute beeld van toen en wat een mens uit de beeldbank zou kiezen (leeg: er is niets passends).
@@ -58,7 +58,7 @@ test("afwisseling alleen tussen passende beelden: eerst niet bij de 13 nieuwste,
   assert.equal(kiesAfwisselend([a], [a.svg])!.id, a.id);
 });
 test("religieus beeld alleen met een eigen trefwoord in het bericht, ook als het model het kiest", async () => {
-  const k = nep(["toerisme-kerststal-santons-fr"]);
+  const k: ModelClient = { async tekst(a) { return a.label === "beeld" ? "toerisme-kerststal-santons-fr\npolitiek-rechtszaal-fr" : a.user.includes("santons-fr") ? '{"beste":"toerisme-kerststal-santons-fr"}' : '{"beste":null}'; } };
   assert.equal((await kiesIllustratieMetModel({ kop: "Rechter verbiedt kerststal in gemeentehuis", samenvatting: "", categorie: "politiek" }, k))!.keuze, "neutraal");
   assert.equal((await kiesIllustratieMetModel({ kop: "Santons te zien in Aubagne", samenvatting: "", categorie: "toerisme en evenementen" }, k))!.illustratie.id, "toerisme-kerststal-santons-fr");
 });

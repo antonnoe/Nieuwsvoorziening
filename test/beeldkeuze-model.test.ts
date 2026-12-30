@@ -1,6 +1,7 @@
 import test from "node:test";
+import { beeldAntwoord } from "./helpers";
 import assert from "node:assert/strict";
-import { ILLUSTRATIES, modelKandidaten, kiesIllustratie, kiesIllustratieMetModel, illustratieResultaatMetModel } from "../lib/motor/illustraties";
+import { ILLUSTRATIES, modelKandidaten, NEUTRALE_BEELDEN, kiesIllustratieMetModel, illustratieResultaatMetModel } from "../lib/motor/illustraties";
 import { beeldResultaat, actieveGenerator } from "../lib/motor/beeld";
 import { draaiOogst } from "../lib/motor/motor";
 import { GeheugenOpslag, type OpgeslagenBericht } from "../lib/motor/opslag";
@@ -17,7 +18,7 @@ const HULP = "natuur-voedselhulp-zakken-fr";
 const KOM = "natuur-lege-kom-droog-land-fr";
 const nepClient = (antwoord: string | (() => string)): ModelClient & { n: number; laatste: string; opdracht: string } => ({
   n: 0, laatste: "", opdracht: "",
-  async tekst(a) { this.n += 1; this.laatste = a.user; this.opdracht = a.system; return typeof antwoord === "function" ? antwoord() : antwoord; },
+  async tekst(a) { this.n += 1; if (a.label === "beeld") this.opdracht = a.system; else this.laatste = a.user; return typeof antwoord === "function" ? antwoord() : antwoord; },
 });
 
 test("VN-honger: de kandidatenlijst (max 12) bevat voedselhulp of lege kom", () => {
@@ -27,22 +28,24 @@ test("VN-honger: de kandidatenlijst (max 12) bevat voedselhulp of lege kom", () 
   assert.ok(k.some((i) => i.id === HULP || i.id === KOM));
 });
 
-test("nep-model kiest een geldig id: dat beeld, keuze model, max 1 aanroep, de hele beeldbank in de opdracht", async () => {
-  const c = nepClient(`{"onderwerp":"honger","passend":["${HULP}"]}`);
+test("nep-model kiest een geldig id: dat beeld, keuze model, twee aanroepen, een verbeterd antwoord telt, de hele beeldbank in de opdracht", async () => {
+  const c = nepClient(`${HULP} ${KOM} {"beste":"${KOM}"} Correctie: {"beste":"${HULP}","evengoed":[]}`);
   const r = await kiesIllustratieMetModel(VN, c, []);
   assert.equal(r?.illustratie.id, HULP);
   assert.equal(r?.keuze, "model");
-  assert.equal(c.n, 1);
+  assert.equal(c.n, 2);
+  assert.ok((c.laatste.match(/^[a-z0-9-]+-(?:fr|nl|be): /gm) ?? []).length <= 15, "het schrijfmodel krijgt alleen de korte lijst");
+  assert.ok(c.laatste.includes(`${KOM}: `));
   assert.match(c.opdracht, /natuur-voedselhulp-zakken-fr \| Voedselhulp \| .+/);
   assert.ok(ILLUSTRATIES.beelden.every((i) => c.opdracht.includes(`${i.id} |`) === (i.formaat !== "band")), "de hele beeldbank, geen banden");
-  const res = await illustratieResultaatMetModel(VN, nepClient(`{"passend":["${KOM}"]}`), []);
+  const res = await illustratieResultaatMetModel(VN, nepClient(`${KOM} {"beste":"${KOM}"}`), []);
   assert.equal(res?.credit.keuze, "model");
   assert.match(res!.url, new RegExp(`${KOM}\\.svg$`));
 });
 
-test("onzin-id, modelfout of geen client: trefwoordterugval", async () => {
-  const verwacht = kiesIllustratie(VN, [])!.id;
-  for (const c of [nepClient('{"passend":["bestaat-niet"]}'), nepClient("geen json"), nepClient(() => { throw new Error("stuk"); }), null]) {
+test("onzin-id, modelfout of geen client: voorlopig een neutraal beeld, nooit een gok op trefwoord", async () => {
+  const verwacht = NEUTRALE_BEELDEN[0];
+  for (const c of [nepClient('{"beste":"bestaat-niet"}'), nepClient("geen json"), nepClient(() => { throw new Error("stuk"); }), null]) {
     const r = await kiesIllustratieMetModel(VN, c, []);
     assert.equal(r?.keuze, "trefwoord");
     assert.equal(r?.illustratie.id, verwacht);
@@ -59,7 +62,7 @@ test("standaardstand: geen Unsplash-aanroep (nep-fetch faalt bij aanroep)", asyn
       if (g === undefined) delete process.env.BEELD_GENERATOR; else process.env.BEELD_GENERATOR = g;
       assert.equal(actieveGenerator(), null, `generator ${g}`);
     }
-    const r = await beeldResultaat({ ...VN, client: nepClient(`{"onderwerp":"honger","passend":["${HULP}"]}`) }, actieveGenerator());
+    const r = await beeldResultaat({ ...VN, client: nepClient(`${HULP} ${KOM} {"beste":"${KOM}"} Correctie: {"beste":"${HULP}","evengoed":[]}`) }, actieveGenerator());
     assert.equal(r?.credit?.bron, "Illustratie");
     process.env.BEELD_BRON = "unsplash";
     assert.ok(actieveGenerator(), "met BEELD_BRON=unsplash wel actief");
@@ -73,7 +76,7 @@ test("standaardstand: geen Unsplash-aanroep (nep-fetch faalt bij aanroep)", asyn
 const bericht = (id: string, credit: BeeldCredit | null, extra: Partial<OpgeslagenBericht> = {}): OpgeslagenBericht => ({
   id, soort: "pers", kop: VN.kop, samenvatting: VN.samenvatting, tekst: "t", categorie: "algemeen", score: 80, regime: "pers", status: "gepubliceerd",
   blokkadeRedenen: [], portemonnee: false, signaal: null, signaalBeoordeeld: true, beeldUrl: credit ? "https://x.test/oud.svg" : null, beeldCredit: credit, peil: [], bronnen: [],
-  gepubliceerdOp: new Date().toISOString(), regelversie: 2, ...extra,
+  gepubliceerdOp: new Date().toISOString(), regelversie: 3, ...extra,
 } as OpgeslagenBericht);
 
 test("stap 6b: vervangt Unsplash en illustratie zonder keuze model; laat keuze model en redactie weg met rust; max 25", async () => {
@@ -87,7 +90,7 @@ test("stap 6b: vervangt Unsplash en illustratie zonder keuze model; laat keuze m
     bericht("oud", { bron: "Unsplash", maker: "M" }, { gepubliceerdOp: new Date(Date.now() - 40 * 864e5).toISOString() }),
   );
   // Het nep-model noemt steeds dezelfde drie passende beelden: de keuze wisselt daartussen.
-  const client: ModelClient = { async tekst() { return JSON.stringify({ passend: [HULP, KOM, "natuur-droogte-akker-fr"] }); } };
+  const client: ModelClient = { async tekst(a) { return beeldAntwoord(a, [HULP, KOM, "natuur-droogte-akker-fr"]) ?? "{}"; } };
   const geenWeb = (async () => { throw new Error("geen web"); }) as unknown as typeof fetch;
   const r = await draaiOogst({ opslag, client, config: laadConfig(), bronnen: [], fetchFn: geenWeb, peil: [], generator: null });
   const per = (id: string) => opslag.berichtenLijst.find((b) => b.id === id)!;

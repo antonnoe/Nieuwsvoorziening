@@ -110,7 +110,7 @@ test("eenmalige hertoets: 55fdeaca wordt opnieuw getoetst, signaal op decence_dp
   const o = new GeheugenOpslag();
   const b: OpgeslagenBericht = {
     id: VERHUUR_ID, kop: VERHUUR.kop, samenvatting: VERHUUR.samenvatting, tekst: VERHUUR.tekst, categorie: "politiek", score: 70, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [],
-    beeldUrl: null, gepubliceerdOp: VERHUUR.gepubliceerdOp, regelversie: 2, handmatigOp: null, peil: { raakt: [], mogelijkGewijzigd: [] },
+    beeldUrl: null, gepubliceerdOp: VERHUUR.gepubliceerdOp, regelversie: 3, handmatigOp: null, peil: { raakt: [], mogelijkGewijzigd: [] },
     bronnen: [{ naam: "Bron", origineleKop: "Logement: l'Assemblée supprime l'interdiction de louer", datum: "2026-11-24", url: "https://a.test/1" }],
   } as OpgeslagenBericht;
   o.berichtenLijst.push(b);

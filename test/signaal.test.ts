@@ -1,5 +1,6 @@
 // Signaal voor InfoPoche ("Let op", 27-11-2026): parsing, API-vorm, fallback zonder kolommen en de nalooprun.
 import test from "node:test";
+import { bewaar } from "./helpers";
 import assert from "node:assert/strict";
 import { leesSynthese, SYSTEEM_SYNTHESE } from "../lib/motor/synthese";
 import { beoordeelSignaal } from "../lib/motor/signaal";
@@ -60,14 +61,14 @@ test("Supabase zonder kolommen: opslaan, lezen en nalooprun blijven werken", asy
     return new Response("[]");
   }) as unknown as typeof fetch;
   const o = new SupabaseOpslag("https://p.supabase.co", "k", f);
-  const id = await o.slaBerichtOp({ kop: "k", samenvatting: "s", tekst: "t", categorie: "algemeen", score: 80, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [], beeldUrl: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: new Date().toISOString(), sleutel: "s1", signaal: "kans", signaalBeoordeeld: true });
+  const id = await bewaar(o, { kop: "k", samenvatting: "s", tekst: "t", categorie: "algemeen", score: 80, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [], beeldUrl: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: new Date().toISOString(), sleutel: "s1", signaal: "kans", signaalBeoordeeld: true });
   assert.equal(id, BER);
   const posts = log.filter((l) => l.m === "POST");
   assert.ok(posts[0].b!.includes("signaal"), "eerst met signaal");
   assert.ok(!posts[posts.length - 1].b!.includes("signaal"), "dan zonder");
   // een tweede opslag probeert het niet opnieuw (vlag), en de nalooprun levert niets
   const voor = log.length;
-  await o.slaBerichtOp({ kop: "k2", samenvatting: "s", tekst: "t", categorie: "algemeen", score: 80, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [], beeldUrl: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: new Date().toISOString(), sleutel: "s2", signaalBeoordeeld: true });
+  await bewaar(o, { kop: "k2", samenvatting: "s", tekst: "t", categorie: "algemeen", score: 80, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [], beeldUrl: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: new Date().toISOString(), sleutel: "s2", signaalBeoordeeld: true });
   assert.ok(log.slice(voor).filter((l) => l.m === "POST").every((l) => !l.b!.includes("signaal")));
   assert.deepEqual(await o.teBeoordelenSignaal("2026-11-01T00:00:00Z", 15), []);
   await o.zetSignaal(BER, "kans"); // geen fout
@@ -120,7 +121,7 @@ test("nalooprun: oordeel wordt gezet, null is ook een oordeel, modelfout laat he
   const modellen: string[] = [];
   const client: ModelClient = {
     async tekst(a) {
-      modellen.push(a.model);
+      if (!a.label?.startsWith("beeld")) modellen.push(a.model);
       if (a.user.includes("Verhuurverbod")) return '{"signaal":"wetswijziging"}';
       if (a.user.includes("Staking")) return '{"signaal":null}';
       if (a.user.includes("Onbekend")) return '{"signaal":"waarschuwing"}';

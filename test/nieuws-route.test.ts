@@ -1,4 +1,5 @@
 import test from "node:test";
+import { bewaar } from "./helpers";
 import assert from "node:assert/strict";
 import { GeheugenOpslag, type OpgeslagenBericht } from "../lib/motor/opslag";
 import { publiekBericht } from "../lib/motor/api";
@@ -24,9 +25,9 @@ test("geheugenopslag: ?peil=1-filter levert portemonnee-berichten en PEIL-berich
   const g = new GeheugenOpslag();
   const leeg = { raakt: [], mogelijkGewijzigd: [] };
   const { id: _i, ...rest } = basis;
-  await g.slaBerichtOp({ ...rest, sleutel: "a", portemonnee: false, peil: leeg });
-  await g.slaBerichtOp({ ...rest, sleutel: "b", portemonnee: true, peil: leeg });
-  await g.slaBerichtOp({ ...rest, sleutel: "c", portemonnee: false });
+  await bewaar(g, { ...rest, sleutel: "a", portemonnee: false, peil: leeg });
+  await bewaar(g, { ...rest, sleutel: "b", portemonnee: true, peil: leeg });
+  await bewaar(g, { ...rest, sleutel: "c", portemonnee: false });
   assert.equal((await g.berichten({ limiet: 10 })).length, 3);
   assert.equal((await g.berichten({ limiet: 10, peil: true })).length, 2);
 });

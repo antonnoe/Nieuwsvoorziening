@@ -1,5 +1,6 @@
 // De handelingen van de redactie-app (28-11-2026), los van de pagina's zodat ze getest kunnen worden: weg en terugzetten, ander beeld
 // uit de beeldbank, een beeld laten tekenen, radartips afhandelen en bronnen beheren. Elke handeling geeft een melding in gewoon Nederlands.
+import { moetNagekeken, type Keur } from "@/lib/motor/keuring";
 import { maakModelClient, type ModelClient } from "@/lib/motor/ai";
 import { illustratieKeuzeRedactie, illustratieMetId, illustratieResultaatMetModel, modelKandidaten, type Illustratie } from "@/lib/motor/illustraties";
 import { MigratieOntbreekt, type Opslag, type OpgeslagenBericht } from "@/lib/motor/opslag";
@@ -127,7 +128,7 @@ export async function gebruikTekening(opslag: Opslag, id: string, svgRuw: unknow
  * trefwoorden); mislukt dat, dan wordt het bericht toch geplaatst. Daarna status
  * gepubliceerd met `gepubliceerd_op` op nu, zodat het bovenaan de lijst Vandaag staat.
  */
-export async function plaatsBericht(opslag: Opslag, b: OpgeslagenBericht, opties: ActieOpties = {}): Promise<{ melding: string }> {
+export async function plaatsBericht(opslag: Opslag, b: OpgeslagenBericht, keur: Keur, opties: ActieOpties = {}): Promise<{ melding: string }> {
   let beeldNaam: string | null = null;
   const hadBeeld = !!b.beeldUrl;
   if (!hadBeeld) {
@@ -143,7 +144,7 @@ export async function plaatsBericht(opslag: Opslag, b: OpgeslagenBericht, opties
       logReden("beeld bij plaatsen", e); // het beeld kan later nog
     }
   }
-  await opslag.zetStatus(b.id, "gepubliceerd", new Date(opties.nu ?? Date.now()).toISOString());
+  await opslag.zetStatus(b.id, "gepubliceerd", keur, new Date(opties.nu ?? Date.now()).toISOString());
   if (hadBeeld) return { melding: "Geplaatst." };
   return { melding: beeldNaam ? `Geplaatst, met beeld ${beeldNaam}. Ander beeld nodig? Tik op het bericht.` : "Geplaatst. Er is nog geen beeld, tik op het bericht om er een te kiezen." };
 }
@@ -159,7 +160,9 @@ export async function voerActieUit(opslag: Opslag, toegang: Toegang, f: Record<s
     switch (f.actie) {
       case "weg":
       case "terug": {
-        if (!ID_VORM.test(id) || !(await opslag.redactieBericht(id))) return klaar(false, "Dit bericht bestaat niet.");
+        const b = ID_VORM.test(id) ? await opslag.redactieBericht(id) : null;
+        if (!b) return klaar(false, "Dit bericht bestaat niet.");
+        if (f.actie === "terug" && moetNagekeken(b)) await opslag.markeerHerschrijven(id);
         await opslag.zetRedactie(id, f.actie === "weg" ? "weg" : null);
         // Na weghalen of terugzetten terug naar de lijst Vandaag, met de melding bovenaan.
         return klaar(true, f.actie === "weg" ? "Weggehaald: het bericht staat nergens meer." : "Teruggezet: het bericht staat er weer.", "/redactie");
@@ -180,9 +183,9 @@ export async function voerActieUit(opslag: Opslag, toegang: Toegang, f: Record<s
         if (b.redactie === "weg") return klaar(false, "Dit bericht is weggehaald. Zet het eerst terug.");
         if (b.status === "concept" && !genoegBronnen(b)) return klaar(false, "Dit bericht heeft minder dan drie bronnen en kan niet worden geplaatst.");
         if (!magTochPlaatsen(b)) return klaar(false, "De kwaliteitscontrole heeft dit bericht tegengehouden. Het kan hier niet worden geplaatst.");
-        const nee = await feitenVoorPlaatsen(opslag, b, opties.client !== undefined ? opties.client : maakModelClient(120_000), fetchFn);
-        if (nee) return klaar(false, nee, "/redactie");
-        const p = await plaatsBericht(opslag, (await opslag.redactieBericht(id)) ?? b, opties);
+        const k = await feitenVoorPlaatsen(opslag, b, opties.client !== undefined ? opties.client : maakModelClient(120_000), fetchFn);
+        if (k.nee !== undefined) return klaar(false, k.nee, "/redactie");
+        const p = await plaatsBericht(opslag, (await opslag.redactieBericht(id)) ?? b, k.keur, opties);
         return klaar(true, p.melding, "/redactie");
       }
       case "beeld": {
