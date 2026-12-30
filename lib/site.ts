@@ -130,10 +130,10 @@ export async function laadActieveCategorieen(opslagIn?: Opslag | null, nu = Date
 }
 
 /**
- * Knop "Digitale veiligheid" (30-12-2026, keuze A): verborgen voor bezoekers tot de eigenaar hem heeft gezien en goedgekeurd.
+ * Knop "Digitale veiligheid" (30-12-2026, keuze A): zichtbaar sinds akkoord eigenaar 30-12-2026.
  * Het filter zelf werkt al via /?digitaal=1; op dat adres staat de knop er ook.
  */
-export const DIGITAAL_KNOP_AAN = false;
+export const DIGITAAL_KNOP_AAN = true;
 /** Is er de laatste 30 dagen een bericht voor de knop? Bij een storing: geen knop. */
 export async function heeftDigitaal(opslagIn?: Opslag | null, nu = Date.now()): Promise<boolean> {
   const opslag = opslagIn === undefined ? leesOpslag() : opslagIn;
