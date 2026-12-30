@@ -169,7 +169,7 @@ export function kwaliteitsPoort(s: Synthese, c: Cluster | null, cfg: Pick<MotorC
   }
   if (bronvermeldingen > 1) redenen.push("krantennaam buiten bronnenblok: meer dan één bronvermeldingszin");
   // Een medium dat zelf naar een domein heet (actu.fr) is als naam in de bronvermeldingszin geen link.
-  const zonderNamen = bronnenblok.filter((n) => /\.[a-z]{2,4}$/i.test(n)).reduce((t, n) => t.replace(new RegExp(`(?<![\\w./])${n.replace(/\./g, "\\.")}(?![\\w/])`, "gi"), ""), `${kop} ${samenvatting} ${tekst}`);
+  const zonderNamen = [...bronnenblok].filter((n) => /\.[a-z]{2,4}$/i.test(n)).reduce((t, n) => t.replace(new RegExp(`(?<![\\w./])${n.replace(/\./g, "\\.")}(?![\\w/])`, "gi"), ""), `${kop} ${samenvatting} ${tekst}`);
   if (/https?:\/\/|www\.|\b[a-z0-9-]+\.(?:fr|nl|be|com|org|info|eu)\b/i.test(zonderNamen)) redenen.push("link of domeinnaam in tekst");
 
   // NL/BE-kijk: een alinea die begint met "In Nederland" of "In België" mag alleen bij een Nederlandse of Belgische bron in het cluster.
