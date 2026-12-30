@@ -124,6 +124,10 @@ export interface Opslag {
   telGepubliceerdSinds(sindsIso: string): Promise<number>;
   slaRunOp(r: RunRecord): Promise<void>;
   laatsteRun(): Promise<RunRecord | null>;
+  /** De stappen (met details) van alle rondes sinds `sindsIso`: het geheugen en de kostenstand van overheidsbericht.ts. */
+  stappenSinds(sindsIso: string): Promise<{ gestartOp: string; stappen: unknown[] }[]>;
+  /** Berichten (elke status, ook "weg") met een van deze Service-Public-artikelen (A12345) als bron. */
+  berichtenMetBronUrl(artikelIds: string[]): Promise<{ berichtId: string; url: string; kop: string; status: string; redactie: string | null; gepubliceerdOp: string }[]>;
   opruimen(olderThanIso: string): Promise<number>;
   /** Gepubliceerde berichten zonder beeld (nieuwste eerst), om alsnog een beeld te geven. */
   zonderBeeld(limiet: number): Promise<OpgeslagenBericht[]>;
@@ -522,6 +526,12 @@ export class GeheugenOpslag implements Opslag {
   }
   async slaRunOp(r: RunRecord) {
     this.runs.push(r);
+  }
+  async stappenSinds(sinds: string) {
+    return this.runs.filter((r) => r.gestartOp >= sinds).map((r) => ({ gestartOp: r.gestartOp, stappen: r.stappen }));
+  }
+  async berichtenMetBronUrl(ids: string[]) {
+    return this.berichtenLijst.flatMap((b) => b.bronnen.filter((x) => ids.some((id) => x.url.endsWith(`/actualites/${id}`))).map((x) => ({ berichtId: b.id, url: x.url, kop: b.kop, status: b.status as string, redactie: b.redactie ?? null, gepubliceerdOp: b.gepubliceerdOp })));
   }
   async laatsteRun() {
     return this.runs[this.runs.length - 1] || null;
@@ -1236,6 +1246,18 @@ export class SupabaseOpslag implements Opslag {
     await this.vraag("nv_oogst_runs", {
       method: "POST", prefer: "return=minimal",
       body: JSON.stringify({ gestart_op: r.gestartOp, klaar_op: r.klaarOp, droog: r.droog, stappen: r.stappen, aantallen: r.aantallen, fouten: r.fouten }),
+    });
+  }
+  async stappenSinds(sinds: string) {
+    return (await this.leesAlles(`nv_oogst_runs?gestart_op=gte.${encodeURIComponent(sinds)}&select=gestart_op,stappen&order=gestart_op.asc`)).map((r) => ({ gestartOp: new Date(String(r.gestart_op)).toISOString(), stappen: (r.stappen as unknown[]) || [] }));
+  }
+  async berichtenMetBronUrl(ids: string[]) {
+    const veilig = [...new Set(ids)].filter((x) => /^A\d+$/.test(x));
+    if (!veilig.length) return [];
+    const rijen = await this.leesAlles(`nv_bronnen_per_bericht?or=(${veilig.map((x) => `url.like.*/actualites/${x}`).join(",")})&select=url,nv_berichten(id,kop,status,redactie,gepubliceerd_op)&order=id.asc`);
+    return rijen.flatMap((r) => {
+      const b = r.nv_berichten as Rij | null;
+      return b ? [{ berichtId: String(b.id), url: String(r.url), kop: String(b.kop), status: String(b.status), redactie: b.redactie == null ? null : String(b.redactie), gepubliceerdOp: String(b.gepubliceerd_op) }] : [];
     });
   }
   async laatsteRun() {
