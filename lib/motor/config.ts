@@ -133,6 +133,8 @@ function model(env: string | undefined, standaard: string): string {
 /** Besluit opdrachtgever 30-12-2026 (auteursrecht): een persbericht komt ALTIJD uit minstens drie verschillende bronnen. Ook voor tips en voor "Plaatsen" in de redactie-app. */
 export const MIN_PERSBRONNEN = 3;
 export const modelSynthese = () => model(process.env.NIEUWS_MODEL_SYNTHESE, "claude-sonnet-5-5");
+/** De feitencontrole draait op een ander, sterker model dan de schrijver. */
+export const modelControle = () => model(process.env.NIEUWS_MODEL_CONTROLE, "claude-opus-5-6");
 export const modelGoedkoop = () => model(process.env.NIEUWS_MODEL_GOEDKOOP, "claude-haiku-5-5");
 
 export const PEIL_URL = process.env.PEIL_URL || "https://communitiesabroad.com/manifest/peil-zoek.json";

@@ -21,29 +21,31 @@ const FEITEN = `Je bent een strenge feitencontroleur. Je krijgt bronnen en een n
 Beoordeel ook per bron of die over het onderwerp van het bericht gaat.
 Antwoord uitsluitend met JSON: {"beweringen":<aantal gecontroleerd>,"fouten":[{"citaat":"letterlijk uit het bericht","ernst":"ernstig|klein","uitleg":"kort"}],"vreemde_bronnen":[<nummers>]}`;
 
-async function ronde(client: ModelClient) {
+async function ronde(client: ModelClient, vanaf: number) {
   const echt = maakOpslag()!;
   const nieuweItems = new Map<string, BronItem>();
   const tegengehouden: Record<string, number> = {};
-  const uit: { soort: string; id: string; bericht: Record<string, unknown>; invoer: string }[] = [];
-  let laatste = "";
+  const uit: { soort: string; id: string; bericht: Record<string, unknown>; invoer: string; stappen: string[] }[] = [];
+  let laatste = ""; let stappen: string[] = [];
   const opslag = new Proxy(echt, {
     get(doel, p: string) {
       const w = (doel as unknown as Record<string, unknown>)[p];
-      if (p === "openItems") return async (s: string) => { const r = await doel.openItems(s); const h = new Set(r.map((i) => i.url)); return [...r, ...[...nieuweItems.values()].filter((i) => !h.has(i.url) && i.gepubliceerdOp >= s)].sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp)); };
+      if (p === "openItems" && !vanaf) return async (s: string) => { const r = await doel.openItems(s); const h = new Set(r.map((i) => i.url)); return [...r, ...[...nieuweItems.values()].filter((i) => !h.has(i.url) && i.gepubliceerdOp >= s)].sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp)); };
+      if (p === "teHerschrijven") return async (a: string, v: number) => (await doel.teHerschrijven(a, v, 20)).slice(vanaf, vanaf + 7);
+      if (vanaf && p === "openItems") return async () => [];
       if (LEZEN.has(p)) return typeof w === "function" ? (w as (...a: unknown[]) => unknown).bind(doel) : w;
       return async (...a: unknown[]) => {
         tegengehouden[p] = (tegengehouden[p] || 0) + 1;
         if (p === "upsertItems") { const its = a[0] as BronItem[]; const b = new Set((await doel.radarItemsPerUrl(its.map((i) => i.url))).map((i) => i.url)); for (const i of its) if (!b.has(i.url)) nieuweItems.set(i.url, i); return nieuweItems.size; }
-        if (p === "slaBerichtOp") { const id = randomUUID(); uit.push({ soort: "nieuw", id, bericht: a[0] as Record<string, unknown>, invoer: laatste }); return id; }
-        if (p === "werkBerichtBij") { uit.push({ soort: "herschreven", id: String(a[0]), bericht: a[1] as Record<string, unknown>, invoer: laatste }); return; }
+        if (p === "slaBerichtOp") { const id = randomUUID(); uit.push({ soort: "nieuw", id, bericht: a[0] as Record<string, unknown>, invoer: laatste, stappen }); stappen = []; return id; }
+        if (p === "werkBerichtBij") { uit.push({ soort: "herschreven", id: String(a[0]), bericht: a[1] as Record<string, unknown>, invoer: laatste, stappen }); stappen = []; return; }
         return 0;
       };
     },
   }) as Opslag;
-  const volg: ModelClient = { async tekst(a: ModelAanroep) { if (a.system.includes("eindredacteur")) laatste = a.user; return client.tekst(a); } };
+  const volg: ModelClient = { async tekst(a: ModelAanroep) { if (a.system.includes("eindredacteur")) { laatste = a.user.split("\n\nJe vorige versie")[0]; stappen.push("schrijf"); } if (a.system.startsWith("Je bent een strenge feiten")) { const r = await client.tekst(a); stappen.push(r.slice(0, 1500)); return r; } return client.tekst(a); } };
   const r = await draaiOogst({ opslag, client: volg });
-  await bewaar("ronde-ruw", { aantallen: r.aantallen, stappen: r.stappen, fouten: r.fouten, tegengehouden, berichten: uit.map((u) => ({ ...u, invoer: undefined })) });
+  await bewaar(`v2-ruw-${vanaf}`, { aantallen: r.aantallen, stappen: r.stappen, fouten: r.fouten, tegengehouden, berichten: uit.map((u) => ({ ...u, invoer: undefined })) });
   const controle = await Promise.all(uit.map(async (u) => {
     const b = u.bericht;
     try {
@@ -51,7 +53,7 @@ async function ronde(client: ModelClient) {
       return { id: u.id, soort: u.soort, kop: b.kop, status: b.status, oordeel: haalJson(t) ?? t.slice(0, 300), invoerTekens: u.invoer.length };
     } catch (e) { return { id: u.id, kop: b.kop, fout: String(e).slice(0, 200) }; }
   }));
-  await bewaar("ronde-feiten", controle);
+  await bewaar(`v2-feiten-${vanaf}`, controle);
 }
 
 async function oud(client: ModelClient) {
@@ -76,6 +78,6 @@ export async function GET(req: Request) {
   const deel = new URL(req.url).searchParams.get("deel");
   const client = maakModelClient(120_000);
   if (!client || (deel !== "oud" && deel !== "ronde")) return Response.json({ fout: "deel ontbreekt" }, { status: 400 });
-  after(async () => { try { await (deel === "oud" ? oud(client) : ronde(client)); } catch (e) { await bewaar(`${deel}-fout`, String(e instanceof Error ? e.stack : e).slice(0, 1500)); } });
+  after(async () => { try { await (deel === "oud" ? oud(client) : ronde(client, Number(new URL(req.url).searchParams.get("vanaf") || 0))); } catch (e) { await bewaar(`${deel}-fout`, String(e instanceof Error ? e.stack : e).slice(0, 1500)); } });
   return Response.json({ gestart: deel });
 }

@@ -9,7 +9,7 @@ import type { MotorConfig } from "./config";
 export const META_ZINNEN = [
   "ik kreeg", "de tekst die ik", "beschikbare tekst", "is afgekapt", "het bericht noemt", "ik heb alleen", "geen details over",
   "de aangeleverde", "aangeleverde bron", "de bronnen die ik", "ik heb geen", "ik kan niet", "als ai", "als taalmodel",
-  "in de bron staat niet", "volgens de bronnen", "volgens de bron", "niet vermeld in de bron", "de koppen die", "bron 1", "bron 2", "bron 3", "publiceren=",
+  "in de bron staat niet", "volgens de bronnen", "volgens de bron", "staat in de bronnen", "in de bronnen", "niet vermeld in de bron", "de koppen die", "bron 1", "bron 2", "bron 3", "publiceren=",
 ];
 
 /** Namen van kranten, omroepen en persbureaus die nooit in kop of tekst horen. */
