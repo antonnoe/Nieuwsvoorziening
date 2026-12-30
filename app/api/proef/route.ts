@@ -24,7 +24,7 @@ const kort = (s: Pick<Synthese, "kop" | "samenvatting" | "tekst">) => ({ kop: s.
 const FOUT = {
   kop: "Franse Covid long-platform komt er eindelijk",
   samenvatting: "Een decreet van 29 december maakt een gratis plek mogelijk waar mensen met aanhoudende klachten na Covid-19 zich kunnen laten registreren, vijf jaar na de wet.",
-  slot: "Wat betekent dit voor jou: heb je langdurige klachten na Covid-19, dan kun je je voortaan gratis laten registreren.",
+  tekst: "In Frankrijk komt er een officiële plek waar mensen met langdurige klachten na een coronabesmetting zich kunnen laten registreren en informatie vinden over medische zorg. Dat blijkt uit een decreet dat op dinsdag 29 december in het Journal officiel, het Franse staatsblad, is verschenen. Het gaat om een gratis platform voor verwijzing en zorg, bedoeld om patiënten beter medisch op te volgen.\n\nDe wet die het platform voorschrijft dateert van 24 januari 2022. Het uitvoeringsbesluit liet dus vijf jaar op zich wachten. De patiëntenvereniging Covid Long Solidarité sleepte de Staat in oktober 2024 voor de Conseil d'État, het hoogste bestuursrechterlijke rechtscollege, omdat zij sprak van 'inactiviteit van de Staat'. Op 1 juli 2025 gelastte dat rechtscollege de overheid het decreet binnen twaalf maanden te publiceren.\n\nVolgens het decreet kan iedereen die aanhoudende klachten heeft of heeft gehad na een besmetting, dit melden in de persoonlijke digitale gezondheidsomgeving (espace numérique de santé). Daar hoort ook een zelfinvullijst bij in een aparte informatieruimte op de officiële gezondheidssite van de overheid. Mensen beschrijven daarin hun symptomen, hun zorgtraject en de gevolgen van hun klachten voor verschillende onderdelen van hun leven. De ingevulde persoonlijke gegevens worden niet opgeslagen. De site biedt bovendien informatie over de behandeling van langdurige coronaklachten.\n\nHoeveel mensen het betreft, blijft ongewis. Volgens een studie van Santé publique France uit juni 2023 hadden in 2022 twee miljoen mensen, ofwel 4 procent van de volwassen bevolking, aanhoudende of terugkerende klachten die het dagelijks functioneren belemmerden. Een recentere meting bestaat niet.\n\nWat betekent dit voor jou: heb je in Frankrijk langdurige klachten na corona, dan kun je je voortaan gratis laten registreren en informatie over de zorg vinden via je persoonlijke digitale gezondheidsomgeving.",
 };
 
 async function doe(naam: string, deel: string) {
@@ -57,8 +57,7 @@ async function doe(naam: string, deel: string) {
   const b = rij ? await opslag.redactieBericht(rij.id) : null;
   if (b) {
     const c = await maak(b);
-    const alineas = b.tekst.split(/\n\s*\n/).slice(0, -1);
-    const oud = { ...b, kop: FOUT.kop, samenvatting: FOUT.samenvatting, tekst: [...alineas, FOUT.slot].join("\n\n") } as unknown as Synthese;
+    const oud = { ...b, kop: FOUT.kop, samenvatting: FOUT.samenvatting, tekst: FOUT.tekst } as unknown as Synthese;
     const oordeel = await controleerFeiten(oud, c, client, bouwInvoer(c));
     const verbeterd = await feitenMetVerbetering(oud, c, client, cfg);
     const vers = await synthetiseer(c, client);
@@ -85,7 +84,7 @@ export async function GET(req: Request) {
   if (!naam || !["beeld", "taal"].includes(deel) || !maakModelClient()) return Response.json({ fout: "naam, deel (beeld of taal) of model ontbreekt" }, { status: 400 });
   // Een naam draait één keer: een herhaald verzoek start niets.
   if ((await lees(`nv_proef?naam=eq.${naam}-start&select=id`)).length) return Response.json({ fout: "draait al of is klaar" }, { status: 409 });
-  await bewaar(`${naam}-start`, null);
+  await bewaar(`${naam}-start`, {});
   after(async () => { try { await doe(naam, deel); } catch (e) { await bewaar(`${naam}-fout`, String(e instanceof Error ? e.stack : e).slice(0, 1500)); } });
   return Response.json({ gestart: naam });
 }
