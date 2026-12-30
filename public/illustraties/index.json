@@ -7447,6 +7447,269 @@
    ],
    "svg": "/illustraties/toerisme-dag-kerstmarkt-vin-chaud-fr.svg",
    "png": "/illustraties/toerisme-dag-kerstmarkt-vin-chaud-fr.png"
+  },
+  {
+   "id": "toerisme-dag-vaderdag-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Vaderdag",
+   "beschrijving": "Vader bij een hevig rokende barbecue, een kind staat klaar met een emmer water, een hond wacht op vlees. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner vaderdag"
+   ],
+   "svg": "/illustraties/toerisme-dag-vaderdag-fr.svg",
+   "png": "/illustraties/toerisme-dag-vaderdag-fr.png"
+  },
+  {
+   "id": "toerisme-dag-wielerronde-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Wielerronde",
+   "beschrijving": "Peloton rijdt door een dorp met zonnebloemen en slingers, een koe kijkt over het hek mee. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner wielerronde",
+    "dagbanner tour de france"
+   ],
+   "svg": "/illustraties/toerisme-dag-wielerronde-fr.svg",
+   "png": "/illustraties/toerisme-dag-wielerronde-fr.png"
+  },
+  {
+   "id": "toerisme-dag-hemelvaart-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Hemelvaart, lang weekend",
+   "beschrijving": "Iemand slaapt in een hangmat bij het water, naast fietsen en een picknick waar mieren het stokbrood stelen. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner hemelvaart",
+    "dagbanner lang weekend"
+   ],
+   "svg": "/illustraties/toerisme-dag-hemelvaart-fr.svg",
+   "png": "/illustraties/toerisme-dag-hemelvaart-fr.png"
+  },
+  {
+   "id": "toerisme-dag-pinksteren-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Pinksteren",
+   "beschrijving": "Terras in de voorzomer naast een overvolle fietsenstalling. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner pinksteren"
+   ],
+   "svg": "/illustraties/toerisme-dag-pinksteren-fr.svg",
+   "png": "/illustraties/toerisme-dag-pinksteren-fr.png"
+  },
+  {
+   "id": "toerisme-dag-vijftien-augustus-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Dorpsfeest op 15 augustus",
+   "beschrijving": "Lange feesttafel onder lampjes op een dorpsplein, een jeu-de-boulesspeler gooit een bal. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner 15 augustus",
+    "dagbanner dorpsfeest"
+   ],
+   "svg": "/illustraties/toerisme-dag-vijftien-augustus-fr.svg",
+   "png": "/illustraties/toerisme-dag-vijftien-augustus-fr.png"
+  },
+  {
+   "id": "algemeen-dag-allerheiligen-fr",
+   "categorie": "algemeen",
+   "groep": "dagbanners",
+   "naam": "Allerheiligen",
+   "beschrijving": "Potten chrysanten bij een oude muur onder een grijze lucht, een roodborstje op de rand. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner allerheiligen",
+    "dagbanner toussaint"
+   ],
+   "svg": "/illustraties/algemeen-dag-allerheiligen-fr.svg",
+   "png": "/illustraties/algemeen-dag-allerheiligen-fr.png"
+  },
+  {
+   "id": "politiek-dag-verkiezingen-fr",
+   "categorie": "politiek",
+   "groep": "dagbanners",
+   "naam": "Verkiezingsdag",
+   "beschrijving": "Rij kiezers bij een doorzichtige stembus, onder een van de gordijnen steken hondenpoten uit. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner verkiezingen",
+    "dagbanner stembus"
+   ],
+   "svg": "/illustraties/politiek-dag-verkiezingen-fr.svg",
+   "png": "/illustraties/politiek-dag-verkiezingen-fr.png"
+  },
+  {
+   "id": "algemeen-dag-vrouwendag-fr",
+   "categorie": "algemeen",
+   "groep": "dagbanners",
+   "naam": "Internationale vrouwendag",
+   "beschrijving": "Vijf vrouwen van verschillende leeftijden naast elkaar onder bloeiende mimosa. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner vrouwendag"
+   ],
+   "svg": "/illustraties/algemeen-dag-vrouwendag-fr.svg",
+   "png": "/illustraties/algemeen-dag-vrouwendag-fr.png"
+  },
+  {
+   "id": "toerisme-dag-burenfeest-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Burenfeest",
+   "beschrijving": "Buren aan een lange tafel op straat, iedereen heeft dezelfde quiche meegebracht. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner fete des voisins",
+    "dagbanner burendag"
+   ],
+   "svg": "/illustraties/toerisme-dag-burenfeest-fr.svg",
+   "png": "/illustraties/toerisme-dag-burenfeest-fr.png"
+  },
+  {
+   "id": "algemeen-dag-dierendag-nl",
+   "categorie": "algemeen",
+   "groep": "dagbanners",
+   "naam": "Dierendag",
+   "beschrijving": "Hond, ezel, kip en kat poseren voor een ouderwetse camera. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "nl",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner dierendag"
+   ],
+   "svg": "/illustraties/algemeen-dag-dierendag-nl.svg",
+   "png": "/illustraties/algemeen-dag-dierendag-nl.png"
+  },
+  {
+   "id": "toerisme-dag-lente-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Begin van de lente",
+   "beschrijving": "Vrouw klopt een kleed uit het raam, precies boven een buurman met zijn krant. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner lente",
+    "dagbanner voorjaarsschoonmaak"
+   ],
+   "svg": "/illustraties/toerisme-dag-lente-fr.svg",
+   "png": "/illustraties/toerisme-dag-lente-fr.png"
+  },
+  {
+   "id": "toerisme-dag-zomerbegin-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Begin van de zomer",
+   "beschrijving": "Twee mensen proosten onder een pergola bij laag zonlicht, een hond draagt een zonnebril. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner zomerbegin",
+    "dagbanner langste dag"
+   ],
+   "svg": "/illustraties/toerisme-dag-zomerbegin-fr.svg",
+   "png": "/illustraties/toerisme-dag-zomerbegin-fr.png"
+  },
+  {
+   "id": "toerisme-dag-zomermoestuin-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "De moestuin in de zomer",
+   "beschrijving": "Tuinier naast een courgette die groter is dan hijzelf, met tomatenplanten en een gieter. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner zomermoestuin"
+   ],
+   "svg": "/illustraties/toerisme-dag-zomermoestuin-fr.svg",
+   "png": "/illustraties/toerisme-dag-zomermoestuin-fr.png"
+  },
+  {
+   "id": "toerisme-dag-oesters-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Oesters",
+   "beschrijving": "Oesterkraam met citroenen aan zee, een meeuw gaat er met een oester vandoor. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner oesters"
+   ],
+   "svg": "/illustraties/toerisme-dag-oesters-fr.svg",
+   "png": "/illustraties/toerisme-dag-oesters-fr.png"
+  },
+  {
+   "id": "toerisme-dag-sint-maarten-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Sint-Maarten",
+   "beschrijving": "Kinderen met lampions in het donker bij een open deur waar iemand snoep klaar heeft. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "nl",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner sint-maarten",
+    "dagbanner lampionnen"
+   ],
+   "svg": "/illustraties/toerisme-dag-sint-maarten-nl.svg",
+   "png": "/illustraties/toerisme-dag-sint-maarten-nl.png"
+  },
+  {
+   "id": "toerisme-dag-autorace-nacht-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Autorace in de nacht",
+   "beschrijving": "Twee klassieke raceauto's op een baan in het donker, een kampeerder houdt zijn oren dicht. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner 24 uur van le mans",
+    "dagbanner autorace"
+   ],
+   "svg": "/illustraties/toerisme-dag-autorace-nacht-fr.svg",
+   "png": "/illustraties/toerisme-dag-autorace-nacht-fr.png"
+  },
+  {
+   "id": "toerisme-dag-filmfestival-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Filmfestival aan zee",
+   "beschrijving": "Hond met zonnebril en strik poseert op de rode loper voor fotografen, met palmen en zee. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner filmfestival"
+   ],
+   "svg": "/illustraties/toerisme-dag-filmfestival-fr.svg",
+   "png": "/illustraties/toerisme-dag-filmfestival-fr.png"
+  },
+  {
+   "id": "toerisme-dag-boekpresentatie-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Boekpresentatie",
+   "beschrijving": "Schrijver leest voor onder een lamp aan een kring luisteraars, een kat slaapt op een stapel boeken. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "nl",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner boekpresentatie",
+    "dagbanner voorlezen"
+   ],
+   "svg": "/illustraties/toerisme-dag-boekpresentatie-nl.svg",
+   "png": "/illustraties/toerisme-dag-boekpresentatie-nl.png"
   }
  ]
 }
