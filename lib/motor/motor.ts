@@ -40,6 +40,7 @@ import { laadBronnenLijst, kiesOogstBronnen, actieveRadarBronnen, GEEN_ACTIEVE_B
 import { isVerbodenBron } from "./config";
 import { draaiOverheidKort, OVERHEIDKORT_BEWAAR_DAGEN } from "./overheidkort";
 import { herstelKop } from "./kopcorrectie";
+import { draaiOverheidsbericht, BUDGET_MS as OVERHEID_BUDGET_MS, STAP as OVERHEID_STAP, type Regel as OverheidRegel } from "./overheidsbericht";
 
 export interface RunOpties {
   opslag: Opslag;
@@ -151,6 +152,8 @@ export const KANDIDAAT_BUDGET_MS = 330_000;
 /** Bij 6 uur zijn er tot 15 kandidaten, na een uitgevallen ronde tot 20; de functie mag 800 s duren, dus ook dan blijft er ruim 3 minuten over om af te ronden. */
 export const KANDIDAAT_BUDGET_LANG_MS = 500_000;
 export const RUN_BUDGET_LANG_MS = 600_000;
+/** De functie mag 800 s duren; de stap overheidsbericht moet dan al ruim gestopt en de ronde bewaard zijn. */
+export const OVERHEID_UITERLIJK_MS = 740_000;
 /** Hoeveel keer 4 uur (waarop de grenzen in data/config.json zijn afgesteld) er sinds de vorige ronde voorbij is: 1 tot 3. Onbekend of nooit gedraaid: 1. */
 export function gatFactor(vorigeStart: string | undefined, nu: number): number {
   const uren = (nu - Date.parse(vorigeStart || "")) / 3600_000;
@@ -707,6 +710,48 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     aantallen.overheidKortOpgeruimd = await o.opslag.overheidKortOpruimen(new Date(nu - OVERHEIDKORT_BEWAAR_DAGEN * 86400_000).toISOString()).catch(() => 0);
   } catch (e) {
     noteer({ stap: "opruimen", ok: false, fout: fout(e) });
+  }
+
+  // 8. Overheidsbericht (30-12-2026): eigen rij voor Service-Public, na al het gewone werk en met een eigen tijdbudget. In stand "proef" komt het resultaat
+  // alleen in de stapdetails: niets in nv_berichten, geen item gemarkeerd. Een fout of tijdafkap breekt de ronde nooit; wat al gedaan is blijft in de details.
+  const overheidStand = cfg.overheidsbericht ?? "uit";
+  if (overheidStand !== "uit") {
+    const regels: OverheidRegel[] = [];
+    const budget = Math.min(OVERHEID_BUDGET_MS, OVERHEID_UITERLIJK_MS - (Date.now() - startTijd));
+    const tot = Date.now() + budget;
+    let gestopt = false, klok: ReturnType<typeof setTimeout> | undefined;
+    try {
+      if (budget < 60_000) noteer({ stap: OVERHEID_STAP, ok: true, aantal: 0, detail: { stand: overheidStand, overgeslagen: "geen tijd meer in deze ronde", regels } });
+      else noteer(await Promise.race([
+        draaiOverheidsbericht({
+          opslag: o.opslag, client: o.client, cfg, nu, vers: items, fetchFn: o.fetchFn, regels,
+          // Na 80% van het budget begint er geen nieuwe modelaanroep meer; de harde afkap hieronder is het vangnet.
+          verlopen: () => gestopt || Date.now() > tot - budget * 0.2,
+          controleer: (s, c, client) => poortMetHerkansing(s, c, client, cfg),
+          plaats: async (s, c) => {
+            if ((await o.opslag.telGepubliceerdSinds(dagStart(nu))) >= cfg.maxBerichtenPerDag) throw new Error("dag vol");
+            const beeld = await beeldResultaat({ kop: s.kop, samenvatting: s.samenvatting, categorie: s.categorie, zoektermen: s.beeldZoektermen, zoekterm: s.beeldZoekterm, client: o.client, vermijd, recent }, beeldGen).catch(() => null);
+            const b: Bericht = {
+              soort: "overheid", regime: "overheid", kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, score: berekenScore(c, s.relevantie, nu), status: "gepubliceerd",
+              blokkadeRedenen: [], portemonnee: s.portemonnee === true, digitaal: s.digitaal === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true, beeldUrl: beeld?.url ?? null, beeldCredit: beeld?.credit ?? null,
+              peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: c.items.map((i) => ({ naam: i.bronNaam, origineleKop: i.titel, datum: i.gepubliceerdOp, url: i.url })), gepubliceerdOp: new Date(nu).toISOString(),
+              sleutel: hashId(c.items.map((i) => i.url).sort().join("|")), regelversie: REGELVERSIE,
+            };
+            if (gestopt) throw new Error("tijdbudget op");
+            const id = await o.opslag.slaBerichtOp(b);
+            berichten.push({ ...b, id });
+            await o.opslag.markeerVerwerkt(c.items.map((i) => i.url), id, "gepubliceerd").catch(() => {});
+            return id;
+          },
+        }, overheidStand),
+        new Promise<StapResultaat>((klaar) => { klok = setTimeout(() => klaar({ stap: OVERHEID_STAP, ok: true, detail: { stand: overheidStand, tijdafkap: true, regels: structuredClone(regels) } }), budget); }),
+      ]));
+    } catch (e) {
+      noteer({ stap: OVERHEID_STAP, ok: false, fout: fout(e), detail: { stand: overheidStand, regels } });
+    } finally {
+      gestopt = true;
+      clearTimeout(klok);
+    }
   }
 
   // Verbruik van deze ronde, zodat de kosten gemeten zijn en niet geschat.
