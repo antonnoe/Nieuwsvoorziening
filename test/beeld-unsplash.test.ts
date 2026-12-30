@@ -42,7 +42,7 @@ test("pasvorm onder de drempel: alle termen geprobeerd, dan een eigen illustrati
   const r = await beeldResultaat({ ...invoer, zoektermen: ["flooded street", "heavy rain river", "wet road"], client: modelMet('{"keuze":1,"cijfer":3}') }, g);
   assert.ok(r, "er is een illustratie");
   assert.equal(r!.credit?.bron, "Illustratie");
-  assert.match(r!.url, /^https:\/\/nieuws\.infofrankrijk\.com\/illustraties\/natuur-.*\.svg$/);
+  assert.match(r!.url, /^https:\/\/nieuws\.infofrankrijk\.com\/illustraties\/.*\.svg$/);
   assert.equal(log.filter((u) => u.includes("/search/photos")).length, 3);
   assert.ok(!log.some((u) => /\/photos\/[^/]+$/.test(u)), "geen vaste Unsplash-terugvalfoto meer");
   assert.ok(!log.some((u) => u.endsWith("/download")), "geen download-melding bij een illustratie");

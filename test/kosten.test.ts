@@ -150,7 +150,7 @@ test("zeker dubbel gaat niet langs de controle, maar een vreemd artikel laat een
   const K = "Prix du gaz : forte hausse au premier janvier";
   const maak = async (derde: string) => {
     const opslag = new GeheugenOpslag();
-    opslag.berichtenLijst.push({ id: "1", kop: "Gas duurder", samenvatting: "", tekst: "", status: "gepubliceerd", gepubliceerdOp: new Date(nu - 2 * uur).toISOString(), bronnen: [{ naam: "x", origineleKop: K, datum: new Date(nu - 2 * uur).toISOString(), url: "https://x.test/1" }], blokkadeRedenen: [], beeldUrl: "x", peil: { raakt: [], mogelijkGewijzigd: [] }, regelversie: 2 } as never);
+    opslag.berichtenLijst.push({ id: "1", kop: "Gas duurder", samenvatting: "", tekst: "", status: "gepubliceerd", gepubliceerdOp: new Date(nu - 2 * uur).toISOString(), bronnen: [{ naam: "x", origineleKop: K, datum: new Date(nu - 2 * uur).toISOString(), url: "https://x.test/1" }], blokkadeRedenen: [], beeldUrl: "x", peil: { raakt: [], mogelijkGewijzigd: [] }, regelversie: 3 } as never);
     await opslag.upsertItems([it("a", `${K} 2027`), it("b", `${K} en France`), it("c", derde)].map((i) => ({ ...i, gepubliceerdOp: new Date(nu - 3 * uur).toISOString() })));
     const cluster = (a: ModelAanroep) => (a.system.includes("groepeert") ? '{"groepen":[[1,2,3]]}' : antwoord(a));
     const m2 = nep(cluster);

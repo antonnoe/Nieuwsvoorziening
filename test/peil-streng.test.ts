@@ -12,7 +12,7 @@ import { publiekBericht, wisOpslagCache } from "../lib/motor/api";
 import { GET as redGET, POST as redPOST } from "../app/api/redactie/route";
 import { leesOpdracht, peilVorm, wisRem } from "../lib/redactie";
 import type { ModelClient } from "../lib/motor/ai";
-import { klein, isPeilVoorselectie } from "./helpers";
+import { klein, isPeilVoorselectie, bewaar } from "./helpers";
 
 type Antwoord = Record<string, unknown> | "kapot";
 /** Nepmodel: antwoordt per modelnaam (haiku = goedkoop, sonnet = synthese) en telt de aanroepen. */
@@ -209,8 +209,8 @@ test("dubbele ontbreekt-signalen over hetzelfde onderwerp worden samengevoegd me
 test("lezers: oude en oranje koppelingen verdwijnen uit de publieke vorm en uit het peil-filter", async () => {
   const basis: Omit<Bericht, "peil" | "sleutel"> = { kop: "K", samenvatting: "S", tekst: "T", categorie: "algemeen", score: 80, regime: "pers", soort: "pers", status: "gepubliceerd", blokkadeRedenen: [], beeldUrl: null, bronnen: [], gepubliceerdOp: PUB };
   const o = new GeheugenOpslag();
-  await o.slaBerichtOp({ ...basis, sleutel: "oud", peil: { raakt: [{ id: "p1", naam: "P1" }], mogelijkGewijzigd: [] } });
-  await o.slaBerichtOp({ ...basis, sleutel: "groen", peil: { raakt: [{ id: "p1", naam: "P1", zekerheid: "groen" }], mogelijkGewijzigd: [] } });
+  await bewaar(o, { ...basis, sleutel: "oud", peil: { raakt: [{ id: "p1", naam: "P1" }], mogelijkGewijzigd: [] } });
+  await bewaar(o, { ...basis, sleutel: "groen", peil: { raakt: [{ id: "p1", naam: "P1", zekerheid: "groen" }], mogelijkGewijzigd: [] } });
   assert.equal((await o.berichten({ limiet: 10, peil: true })).length, 1);
   const lijst = await o.berichten({ limiet: 10 });
   const pub = publiekBericht(lijst.find((b) => b.peil.raakt.some((r) => !r.zekerheid))!, false) as { peil: { raakt: unknown[] } };
@@ -226,7 +226,7 @@ test("lezers: oude en oranje koppelingen verdwijnen uit de publieke vorm en uit 
 const geenWeb = (async () => new Response("x", { status: 500 })) as unknown as typeof fetch;
 const oud = (id: string, o: Partial<OpgeslagenBericht> = {}): OpgeslagenBericht => ({
   id, kop: "Nationale Assemblee schrapt verhuurverbod voor energieslurpende woningen uit woonwet", samenvatting: "S", tekst: VERHUUR.tekst, categorie: "politiek", score: 80, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [],
-  beeldUrl: null, gepubliceerdOp: new Date().toISOString(), regelversie: 2, handmatigOp: null,
+  beeldUrl: null, gepubliceerdOp: new Date().toISOString(), regelversie: 3, handmatigOp: null,
   peil: { raakt: [{ id: P_DPE.id, naam: P_DPE.naam }], mogelijkGewijzigd: [{ id: P_DPE.id, naam: P_DPE.naam, toelichting: "x" }] },
   bronnen: [{ naam: "Bron", origineleKop: "verhuurverbod geschrapt", datum: PUB, url: "https://a.test/1" }], ...o,
 });

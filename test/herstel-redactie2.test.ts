@@ -1,6 +1,7 @@
 // Redactie-app, herstelronde 2 (28-11-2026): het mini-beeld op Vandaag, Vandaag = alleen wat live staat, "Toch plaatsen", en de kleine punten
 // uit de vorige keuring (link bij onleesbare overheidsbron, eindadres na redirects, link vóór model). Geen netwerk.
 import test from "node:test";
+import { beeldAntwoord } from "./helpers";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -19,7 +20,7 @@ const id = (n: number) => `${String(n).padStart(8, "0")}-1111-1111-1111-11111111
 const bericht = (n: number, o: Partial<OpgeslagenBericht> = {}): OpgeslagenBericht => ({
   id: id(n), soort: "pers", kop: `Kop ${n}`, samenvatting: "Samenvatting.", tekst: "Tekst.", categorie: "algemeen", score: 80, regime: "pers", status: "gepubliceerd",
   blokkadeRedenen: [], portemonnee: false, signaal: null, signaalBeoordeeld: true, beeldUrl: null, beeldCredit: null, peil: { raakt: [], mogelijkGewijzigd: [] },
-  bronnen: ["Bron", "Midi Libre", "Sud Ouest"].map((naam) => ({ naam, origineleKop: "Titre", datum: "2026-11-26T07:00:00.000Z", url: `https://www.service-public.fr/${naam.length}` })), gepubliceerdOp: new Date(nu - n * 60_000).toISOString(), regelversie: 2, ...o,
+  bronnen: ["Bron", "Midi Libre", "Sud Ouest"].map((naam) => ({ naam, origineleKop: "Titre", datum: "2026-11-26T07:00:00.000Z", url: `https://www.service-public.fr/${naam.length}` })), gepubliceerdOp: new Date(nu - n * 60_000).toISOString(), regelversie: 3, ...o,
 } as OpgeslagenBericht);
 const redacteur = { rol: "redacteur" as const, naam: "Marijke", id: "x" };
 const html = (b: OpgeslagenBericht) => renderToStaticMarkup(createElement(Rij, { b }));
@@ -167,14 +168,14 @@ test("plaatsen zonder beeld kiest eerst een illustratie met het model, zet de pl
   const oud = new Date(nu - 30 * 3600_000).toISOString();
   opslag.berichtenLijst.push(bericht(1, { status: "concept", gepubliceerdOp: oud, beeldUrl: null, kop: "Drukte op het vliegveld door staking", samenvatting: "Reizigers wachten op het vliegveld." }), bericht(2));
   const gevraagd: string[] = [];
-  const client = { aanroepen: gevraagd, async tekst(a: { user: string }) { gevraagd.push(a.user); return JSON.stringify({ passend: ["verkeer-vliegveld-fr"] }); } };
+  const client = { aanroepen: gevraagd, async tekst(a: { user: string; label?: string }) { gevraagd.push(a.user); return beeldAntwoord(a, ["verkeer-vliegveld-fr"]); } };
   const u = await voerActieUit(opslag, redacteur, { actie: "plaats", id: id(1), terug: "/redactie" }, fetch, { client: client as never, nu });
   const b = opslag.berichtenLijst[0];
   assert.equal(u.ok, true);
   assert.equal(b.status, "gepubliceerd");
   assert.ok(b.beeldUrl && b.beeldCredit?.bron === "Illustratie", "beeld gekozen");
   assert.equal(b.beeldCredit?.keuze, "model");
-  assert.equal(gevraagd.length, 1, "één modelaanroep");
+  assert.equal(gevraagd.length, 2, "voorselectie en keuze, geen nieuwe feitencontrole");
   assert.equal(u.melding, `Geplaatst, met beeld ${b.beeldCredit?.naam}. Ander beeld nodig? Tik op het bericht.`);
   assert.equal(b.gepubliceerdOp, new Date(nu).toISOString(), "gepubliceerd_op is nu");
   const v = verdeelVandaag(opslag.berichtenLijst);

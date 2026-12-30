@@ -5,7 +5,7 @@
 import indexJson from "../../public/illustraties/index.json";
 import type { BeeldCredit, Categorie } from "./types";
 import { haalJson, type ModelClient } from "./ai";
-import { modelGoedkoop } from "./config";
+import { modelGoedkoop, modelSynthese } from "./config";
 
 export interface Illustratie {
   id: string;
@@ -193,12 +193,8 @@ export function beeldOpdracht(lijst: IllustratieLijst = ILLUSTRATIES): string {
     const regels = lijst.beelden.filter((i) => i.formaat !== "band").map((i) => `${i.id} | ${i.naam} | ${i.beschrijving || "-"}`).join("\n");
     t = `Je kiest een illustratie bij een nieuwsbericht over Frankrijk. Je krijgt kop en samenvatting. Hieronder staat de hele beeldbank: id | naam | wat erop staat en waar het bij past. Een id op -nl of -be hoort bij Nederlanders of Belgen.
 
-Bepaal eerst in een paar woorden het hoofdonderwerp. Noem daarna alle beelden die daar echt bij passen, het beste eerst, hooguit 5. Een beeld past als een lezer die de naam van het beeld onder de kop ziet meteen het verband begrijpt: het toont het onderwerp zelf, of de plek, de dienst of het voorwerp waar het bericht om draait.
-- Ga uit van het hoofdonderwerp, niet van een bijzaak. Teruggeroepen eten gaat over eten en winkels, niet over de dokter die je bij klachten belt. Duurdere treinkaartjes gaan over de trein, niet over wegverkeer.
-- Een beeld dat een ander onderwerp of een andere dienst suggereert past nooit, ook niet als het uit dezelfde hoek komt: geen kerstmarkt bij koopjes, geen belastingkantoor bij een ziekte, geen beurs bij contant geld.
-- Een beroep, stad, land of gebouw past alleen als het bericht daarover gaat.
-- Eén goed beeld is genoeg, vul niet aan. Past er niets, geef dan een lege lijst: er komt dan een neutraal beeld.
-Antwoord uitsluitend met JSON: {"onderwerp":"","passend":["id"]}
+Maak een ruime voorselectie: de 12 beelden die het dichtst bij het hoofdonderwerp liggen, het beste eerst. Kijk naar het onderwerp zelf, de plek, de dienst en het voorwerp waar het bericht om draait, niet naar bijzaken. Iemand anders maakt daarna de strenge keuze.
+Antwoord met alleen de id's, een per regel, zonder uitleg.
 
 BEELDBANK
 ${regels}`;
@@ -218,37 +214,56 @@ export function kiesAfwisselend(passend: Illustratie[], recent: string[], vlak: 
   return vrij.find((i) => plek(i) >= HARDE_UITSLUITING) ?? (vrij.length ? vrij : passend).reduce<Illustratie | null>((m, i) => (!m || plek(i) > plek(m) ? i : m), null);
 }
 
+/** Stap 2: het schrijfmodel kiest streng uit de korte lijst. Kort gehouden: samen met stap 1 onder 0,003 dollar per bericht. */
+export const SYSTEEM_KEUZE = `Je kiest streng het beeld bij een nieuwsbericht. Toets per beeld: zou een lezer die alleen dit beeld met zijn naam ziet het onderwerp van de kop raden, of iets anders denken? Bij iets anders valt het af: een energiemeter bij een belasting, een perron bij een ziekte, een open slot of alarm bij contant geld, een file bij treinen.
+Het beeld toont het hoofdonderwerp van de kop, niet een bijzaak, en klopt met het nieuws (geen dalende lijn bij groei, geen dichte winkels bij koopjes).
+"beste": het id van het beste beeld, of null als geen enkel beeld slaagt. Null is een goed antwoord: dan komt er een neutraal beeld. "evengoed": alleen beelden die net zo goed passen als het beste, meestal geen.
+Alleen JSON: {"beste":"id","evengoed":[]}`;
+
+const kortOf = (t: string, n: number) => (t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, "")}` : t);
+/** Het laatste geldige JSON-object: een model dat zichzelf verbetert schrijft zijn goede antwoord als laatste. */
+function laatsteJson(t: string): Record<string, unknown> | null {
+  for (const m of [...t.matchAll(/\{[^{}]*\}/g)].reverse()) { const j = haalJson<Record<string, unknown>>(m[0]); if (j && "beste" in j) return j; }
+  return null;
+}
+export const MAX_VOORSELECTIE = 12;
+export const MAX_TREFWOORD_ERBIJ = 3;
+
 /**
- * Kiest een illustratie (hooguit 1 aanroep van het goedkope model, over de hele beeldbank). `keuze`: "model", "neutraal" (het model vond niets passends)
- * of "trefwoord" (geen model of een onbruikbaar antwoord; stap 6b probeert het later opnieuw). `vlak` zijn de beelden die direct naast dit bericht staan.
+ * Kiest een illustratie in twee stappen (30-12-2026): het goedkope model maakt uit de hele beeldbank een ruime voorselectie, aangevuld met de beste trefwoordtreffers;
+ * daarna kiest het schrijfmodel daaruit streng wat echt past, of niets. `keuze`: "model", "neutraal" (niets past) of "trefwoord" (geen model, een fout of een onbruikbaar
+ * antwoord: voorlopig een neutraal beeld, stap 6b probeert het de volgende ronde opnieuw). `vlak` zijn de beelden die direct naast dit bericht staan.
  */
 export async function kiesIllustratieMetModel(
   b: IllustratieInvoer, client: ModelClient | null, recent: string[] = [], lijst: IllustratieLijst = ILLUSTRATIES, vlak?: string[],
 ): Promise<{ illustratie: Illustratie; keuze: "model" | "trefwoord" | "neutraal" } | null> {
-  const bruikbaar = lijst.beelden.filter((i) => i.formaat !== "band");
-  const { kandidaten } = maakKandidaten(b, recent, lijst, []);
-  const score = new Map(kandidaten.map((k) => [k.i, k.s]));
-  const neutraal = () => kiesAfwisselend(NEUTRALE_BEELDEN.flatMap((id) => bruikbaar.find((i) => i.id === id) ?? []), recent, vlak);
-  const terugval = () => {
-    // Zonder model telt alleen een trefwoord in de kop (2 punten); één los woord in de samenvatting zegt te weinig.
-    const top = Math.max(0, ...kandidaten.map((k) => k.s));
-    const beste = top >= 2 ? kiesIllustratie(b, recent, lijst, []) : null;
-    const i = beste ? kiesAfwisselend([beste, ...kandidaten.filter((k) => k.s === top && k.i !== beste).map((k) => k.i)], recent, vlak) : neutraal() ?? kiesIllustratie(b, recent, lijst, []);
-    return i ? { illustratie: i, keuze: "trefwoord" as const } : null;
+  const neutraal = (keuze: "neutraal" | "trefwoord") => {
+    const i = kiesAfwisselend(NEUTRALE_BEELDEN.flatMap((id) => illustratieMetId(id, lijst) ?? []), recent, vlak) ?? kiesIllustratie(b, recent, lijst, []);
+    return i ? { illustratie: i, keuze } : null;
   };
-  if (!client || !bruikbaar.length) return terugval();
+  if (!client) return neutraal("trefwoord");
   try {
-    const antw = await client.tekst({ label: "beeld", model: modelGoedkoop(), maxTokens: 250, system: beeldOpdracht(lijst), user: `Kop: ${b.kop}\nSamenvatting: ${b.samenvatting}`, bewaar: "systeem" });
-    const ids = haalJson<{ passend?: unknown }>(antw)?.passend;
-    if (!Array.isArray(ids)) return terugval();
-    const bekend = [...new Set(ids)].flatMap((id) => bruikbaar.find((i) => i.id === id) ?? []);
-    if (ids.length && !bekend.length) return terugval();
-    const gekozen = kiesAfwisselend(bekend.filter((i) => !ALLEEN_MET_TREFWOORD.has(i.id) || (score.get(i) ?? 0) > 0).slice(0, 5), recent, vlak);
-    if (gekozen) return { illustratie: gekozen, keuze: "model" };
-    const n = neutraal();
-    return n ? { illustratie: n, keuze: "neutraal" } : terugval();
+    const { kandidaten, beter } = maakKandidaten(b, [], lijst, []);
+    const treffers = kandidaten.filter((k) => k.s > 0).sort((x, y) => (beter(x, y) ? -1 : 1)).map((k) => k.i);
+    const mag = (i: Illustratie | null): i is Illustratie => !!i && (!ALLEEN_MET_TREFWOORD.has(i.id) || treffers.includes(i));
+    const bericht = `Kop: ${b.kop}\nSamenvatting: ${b.samenvatting}`;
+    const ruw = await client.tekst({ label: "beeld", model: modelGoedkoop(), maxTokens: 400, system: beeldOpdracht(lijst), user: bericht, bewaar: "systeem" });
+    // Elk bekend id in het antwoord telt, hoe het ook is opgemaakt; een verzonnen id valt vanzelf af.
+    const voor = [...new Set(ruw.match(/[a-z0-9]+(?:-[a-z0-9]+)+/g) ?? [])].map((id) => illustratieMetId(id, lijst)).filter(mag).slice(0, MAX_VOORSELECTIE);
+    const korte = [...new Set([...voor, ...treffers.filter((i) => !voor.includes(i)).slice(0, MAX_TREFWOORD_ERBIJ)])];
+    if (!korte.length) return neutraal("trefwoord");
+    const j = laatsteJson(await client.tekst({
+      label: "beeldkeuze", model: modelSynthese(), maxTokens: 200, system: SYSTEEM_KEUZE,
+      user: `${bericht}\n\nBeelden:\n${korte.map((i) => `${i.id}: ${kortOf(i.beschrijving || i.naam, 110)}`).join("\n")}`,
+    }));
+    if (!j) return neutraal("trefwoord");
+    if (j.beste === null) return neutraal("neutraal");
+    const beste = korte.find((i) => i.id === j.beste);
+    if (!beste) return neutraal("trefwoord");
+    const even = (Array.isArray(j.evengoed) ? j.evengoed : []).flatMap((id) => korte.find((i) => i.id === id && i !== beste) ?? []);
+    return { illustratie: kiesAfwisselend([beste, ...even], recent, vlak)!, keuze: "model" };
   } catch {
-    return terugval();
+    return neutraal("trefwoord");
   }
 }
 

@@ -13,7 +13,7 @@ import { poortBlokkade, redenTekst } from "../lib/redactie";
 import { magBijBericht, voerActieUit } from "../lib/redactie-acties";
 import type { Toegang } from "../lib/redactie-toegang";
 import { magTochPlaatsen, overheidEerst, zichtbaarVoor } from "../lib/redactie-vandaag";
-import { bron, item } from "./helpers";
+import { bron, item, bewaar } from "./helpers";
 
 const html = (a: string) => readFileSync(new URL(`./fixtures/service-public/${a}.html`, import.meta.url), "utf8");
 const pagina = (a: string) => ob.leesPagina(html(a))!;
@@ -54,7 +54,7 @@ const ronde = async (opslag: GeheugenOpslag, x: Antw, o: { stand?: "uit" | "proe
   const stap = r.stappen.find((s) => s.stap === ob.STAP) as StapResultaat | undefined;
   return { r, stap, labels: labels.filter((l) => l.startsWith("overheid:")), regels: ((stap?.detail as { regels?: ob.Regel[] })?.regels ?? []) as ob.Regel[] };
 };
-const geplaatst = (kop: string, koppen: string[], o: Partial<Bericht> = {}): Bericht => ({ kop, samenvatting: kop, tekst: "x", categorie: "algemeen", score: 80, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [], beeldUrl: "x", peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: koppen.map((k, n) => ({ naam: "x", origineleKop: k, datum: "2026-12-10T08:00:00Z", url: `https://x.test/${kop.length}/${n}` })), gepubliceerdOp: "2026-12-10T08:00:00.000Z", sleutel: kop, regelversie: 2, ...o });
+const geplaatst = (kop: string, koppen: string[], o: Partial<Bericht> = {}): Bericht => ({ kop, samenvatting: kop, tekst: "x", categorie: "algemeen", score: 80, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [], beeldUrl: "x", peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: koppen.map((k, n) => ({ naam: "x", origineleKop: k, datum: "2026-12-10T08:00:00Z", url: `https://x.test/${kop.length}/${n}` })), gepubliceerdOp: "2026-12-10T08:00:00.000Z", sleutel: kop, regelversie: 3, ...o });
 
 test("schakelaar: de repo staat nooit op aan", () => {
   assert.notEqual(laadConfig().overheidsbericht, "aan");
@@ -130,7 +130,7 @@ test("dubbel: tabak duurder is niet gas duurder, ook niet als het model zich ver
 test("proef: kiest en schrijft, bewaart alles in de stapdetails en niets in de berichten", async () => {
   const opslag = new GeheugenOpslag();
   await opslag.upsertItems([sp("A16993", TABAK, "2026-12-08T23:00:00.000Z"), item({ ...sp("A19165", "Ondernemers"), url: "https://entreprendre.service-public.gouv.fr/actualites/A19165" })]);
-  await opslag.slaBerichtOp(geplaatst("Gasprijs Frankrijk stijgt 3,9% in januari", ["Le prix du gaz augmente encore au 1er janvier 2027"]));
+  await bewaar(opslag, geplaatst("Gasprijs Frankrijk stijgt 3,9% in januari", ["Le prix du gaz augmente encore au 1er janvier 2027"]));
   const { r, stap, regels, labels } = await ronde(opslag, { oordeel: () => oordeel("A16993"), dubbel: { kop: "Gasprijs Frankrijk stijgt 3,9% in januari", verhouding: "hetzelfde" } });
   assert.equal(stap?.ok, true);
   assert.equal(regels.length, 1, "alleen de pagina voor particulieren");
@@ -166,7 +166,7 @@ test("oude pagina, overzicht, bijgewerkte pagina en een bericht dat al bestaat",
   const met = async (a: string, x: Antw, o: { voor?: Bericht; extra?: Record<string, string>; nu?: number; datum?: string } = {}) => {
     const opslag = new GeheugenOpslag();
     await opslag.upsertItems([sp(a, a, o.datum)]);
-    if (o.voor) await opslag.slaBerichtOp(o.voor);
+    if (o.voor) await bewaar(opslag, o.voor);
     const r = await ronde(opslag, x, { extra: o.extra, nu: o.nu });
     return { regel: r.regels[0], labels: r.labels };
   };
@@ -232,7 +232,7 @@ test("voorstel: alleen de beheerder ziet en plaatst het, ook server-side", async
   const opslag = new GeheugenOpslag();
   const id = "11111111-1111-4111-8111-111111111111";
   const reden = voorstelReden({ geldt: [], bronregel: "Bron: Service-Public, bijgewerkt 9 december 2026", url: url("A16993") });
-  await opslag.slaBerichtOp({ ...geplaatst("Tabak duurder", ["Tabac"], { regime: "overheid", soort: "overheid", status: "concept", blokkadeRedenen: [reden], beeldUrl: "https://nieuws.infofrankrijk.com/x.svg" }), id });
+  await bewaar(opslag, { ...geplaatst("Tabak duurder", ["Tabac"], { regime: "overheid", soort: "overheid", status: "concept", blokkadeRedenen: [reden], beeldUrl: "https://nieuws.infofrankrijk.com/x.svg" }), id });
   const lijst = await opslag.berichtenVoorRedactie("2026-01-01", 9);
   assert.equal(zichtbaarVoor(lijst, false).length, 0); assert.equal(zichtbaarVoor(lijst, true).length, 1);
   const vrijwilliger: Toegang = { rol: "redacteur", naam: "V", id: "r1" } as Toegang, beheerder = { rol: "beheerder", naam: "B" } as Toegang;

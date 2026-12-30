@@ -30,7 +30,7 @@ const GEHEIM = "test-sleutel-voor-de-redactie";
 const bericht = (id: string, o: Partial<OpgeslagenBericht> = {}): OpgeslagenBericht => ({
   id, soort: "pers", kop: "Nieuwe regels voor huurders van tweede woningen", samenvatting: "Huiseigenaren krijgen andere verplichtingen.", tekst: "Eerste alinea.\n\nTweede alinea.", categorie: "economie en ondernemen",
   score: 80, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [], portemonnee: false, signaal: null, signaalBeoordeeld: true, beeldUrl: null, beeldCredit: null,
-  peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [{ naam: "Bron", origineleKop: "Titre", datum: "2026-11-26T07:00:00.000Z", url: "https://www.service-public.fr/a" }], gepubliceerdOp: new Date().toISOString(), regelversie: 2, ...o,
+  peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [{ naam: "Bron", origineleKop: "Titre", datum: "2026-11-26T07:00:00.000Z", url: "https://www.service-public.fr/a" }], gepubliceerdOp: new Date().toISOString(), regelversie: 3, ...o,
 } as OpgeslagenBericht);
 
 const omg = { r: process.env.REDACTIE_SECRET, c: process.env.CRON_SECRET };

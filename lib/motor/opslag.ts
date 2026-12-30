@@ -7,6 +7,7 @@ import { leesKanalen, leesSignaal, groenePeil, isOverheidThema, type Signaal, ty
 import { zoekSamenvoeging } from "./peilbeoordeling";
 import { dagStart } from "./tijd";
 import { REGELVERSIE, isVerbodenBron } from "./config";
+import { controleStand, ONGECONTROLEERD, versieVoor, type ControleStand, type Keur } from "./keuring";
 import { RadarOntbreekt, isRadarFout } from "./radar";
 import type { OverheidKortNieuw, OverheidKortRij, RadarBesluit, RadarNieuw, RadarRij, RadarBron, BronRij, Redacteur, RedacteurRol, TekeningRij, Regime, Groep } from "./types";
 
@@ -69,7 +70,6 @@ export interface BerichtHerschreven {
   digitaal?: boolean;
   status: Bericht["status"];
   blokkadeRedenen: string[];
-  regelversie: number;
   /** Alleen meegeven als het model een oordeel gaf; ontbreekt = signaal ongemoeid laten. */
   signaal?: Signaal | null;
   signaalBeoordeeld?: boolean;
@@ -90,6 +90,10 @@ export function isPeilKolomFout(e: unknown): boolean {
  */
 export const signaalOverschrijfbaar = (r: { status: string; besluitOp?: string | null }) => !r.besluitOp && ["gesignaleerd", "raakt_niet", "afgewezen"].includes(r.status);
 
+/** Een claim is min het aantal minuten sinds 1970; na zoveel minuten (langer dan een functie kan draaien) is de ronde zeker weg en mag een ander het overnemen. */
+export const CLAIM_MINUTEN = 30;
+const minuut = (nu = Date.now()) => Math.floor(nu / 60_000);
+
 export interface Opslag {
   naam: string;
   upsertItems(items: BronItem[]): Promise<number>;
@@ -99,7 +103,8 @@ export interface Opslag {
   recenteBronKoppen(sindsIso: string): Promise<string[]>;
   /** Als recenteBronKoppen, met de datum van elke bron (voor het herkennen van een vervolg, 01-12-2026). */
   recenteBronKoppenMetDatum(sindsIso: string): Promise<{ kop: string; datum: string }[]>;
-  slaBerichtOp(b: Bericht): Promise<string>;
+  /** Zonder geldig keurmerk van precies deze tekst (keuring.ts) gooit een geplaatst bericht een fout; de opslag bepaalt zelf de regelversie. */
+  slaBerichtOp(b: Bericht, keur?: Keur): Promise<string>;
   /**
    * Slaat signalen op; "ontbreekt"-signalen over hetzelfde onderwerp worden samengevoegd (aantal). Een bestaande rij voor
    * dezelfde (bericht, parameter) zonder redactiebesluit wordt overschreven (signaalOverschrijfbaar), een rij met besluit blijft staan.
@@ -144,8 +149,14 @@ export interface Opslag {
   recenteBeeldUrls(limiet: number): Promise<string[]>;
   /** Gepubliceerde berichten sinds `sindsIso` met een lagere regelversie dan `versie` (nieuwste eerst), om opnieuw te schrijven. */
   teHerschrijven(sindsIso: string, versie: number, limiet: number): Promise<OpgeslagenBericht[]>;
-  /** Werkt kop, samenvatting, tekst, categorie, portemonnee, status, blokkaderedenen en regelversie bij; id, foto en bronnen blijven. */
-  werkBerichtBij(id: string, v: BerichtHerschreven): Promise<void>;
+  /** Werkt kop, samenvatting, tekst, categorie, portemonnee, status en blokkaderedenen bij; id, foto en bronnen blijven. Keurmerk en regelversie als bij slaBerichtOp. */
+  werkBerichtBij(id: string, v: BerichtHerschreven, keur?: Keur): Promise<void>;
+  /** Claimt een bericht om te herschrijven; false als een andere ronde er al mee bezig is of het intussen veranderde. */
+  claimHerschrijven(id: string, regelversie: number): Promise<boolean>;
+  /** Geeft een claim terug (de ronde mislukte), met de oude regelversie. */
+  geefVrij(id: string, regelversie: number): Promise<void>;
+  /** Getallen voor /api/status: wat de laatste `dagen` dagen live staat zonder het bewijs van de controles. */
+  controleStand(dagen: number): Promise<ControleStand>;
   /** Gepubliceerde berichten sinds `sindsIso` zonder signaal-oordeel (nieuwste eerst, met tekst). Zonder de signaalkolommen: leeg. */
   teBeoordelenSignaal(sindsIso: string, limiet: number): Promise<OpgeslagenBericht[]>;
   /** Zet het signaal-oordeel van een bericht (null is ook een oordeel). Zonder de signaalkolommen: niets. */
@@ -162,7 +173,7 @@ export interface Opslag {
   /** Redactie: één kanaal aan of uit. Gooit MigratieOntbreekt zolang de migratie niet is toegepast. */
   zetKanaal(id: string, kanaal: Kanaal, aan: boolean): Promise<void>;
   /** Redactie: status op gepubliceerd zetten (alleen na controle op poortblokkade door de aanroeper). */
-  zetStatus(id: string, status: "gepubliceerd", gepubliceerdOp?: string): Promise<void>;
+  zetStatus(id: string, status: "gepubliceerd", keur: Keur, gepubliceerdOp?: string): Promise<void>;
   /** Vervangt de redenen bij een concept (overheidsvoorstel waarvan de pagina veranderde). Raakt een geplaatst bericht nooit. */
   zetBlokkadeRedenen(id: string, redenen: string[]): Promise<void>;
   /** Redactie: markeer voor herschrijven door stap 6a van de volgende oogst (regelversie 0). Gooit niets weg. */
@@ -465,14 +476,15 @@ export class GeheugenOpslag implements Opslag {
     return this.berichtenLijst.filter((b) => b.gepubliceerdOp >= sinds && !isOverheidsvoorstel(b)).flatMap((b) => b.bronnen.map((x) => ({ kop: x.origineleKop, datum: x.datum || b.gepubliceerdOp })));
   }
   private sleutelId = new Map<string, string>();
-  async slaBerichtOp(b: Bericht) {
+  async slaBerichtOp(b: Bericht, keur?: Keur) {
+    const regelversie = versieVoor(b.status, b, keur);
     // Handmatige correctie gaat voor: een bericht met handmatig_op of redactie wordt nooit overschreven.
     const bestaand = b.sleutel ? this.berichtenLijst.find((x) => x.id === this.sleutelId.get(b.sleutel!)) : undefined;
     if (bestaand && (bestaand.handmatigOp || bestaand.redactie)) return bestaand.id;
     const id = b.id || `mem-${(this.n += 1)}`;
     if (b.sleutel) this.sleutelId.set(b.sleutel, id);
     const { sleutel: _s, ...rest } = b;
-    this.berichtenLijst.push({ ...rest, id, soort: soortVan({ soort: b.soort, regime: b.regime }), kanalen: leesKanalen(b.kanalen) });
+    this.berichtenLijst.push({ ...rest, regelversie, id, soort: soortVan({ soort: b.soort, regime: b.regime }), kanalen: leesKanalen(b.kanalen) });
     return id;
   }
   async slaPeilSignalenOp(s: PeilSignaalIn[]) {
@@ -537,7 +549,7 @@ export class GeheugenOpslag implements Opslag {
     return this.berichtenLijst.flatMap((b) => b.bronnen.filter((x) => ids.some((id) => x.url.endsWith(`/actualites/${id}`))).map((x) => ({ berichtId: b.id, url: x.url, kop: b.kop, status: b.status as string, redactie: b.redactie ?? null, gepubliceerdOp: b.gepubliceerdOp })));
   }
   async laatsteRun() {
-    return this.runs[this.runs.length - 1] || null;
+    return this.runs.filter((r) => !r.aantallen.verzamel).at(-1) || null;
   }
   async opruimen(oud: string) {
     let n = 0;
@@ -561,7 +573,7 @@ export class GeheugenOpslag implements Opslag {
     // Alles wat een beheerder handmatig corrigeerde (handmatigOp) of op "weg" zette, blijft buiten schot.
     // Een expliciete markering (regelversie 0, actie "herschrijf") telt ook voor concepten en buiten het venster.
     return this.berichtenLijst
-      .filter((b) => !b.handmatigOp && b.redactie !== "weg" && ((b.status === "gepubliceerd" && b.gepubliceerdOp >= sinds && (b.regelversie ?? 1) < versie) || b.regelversie === 0))
+      .filter((b) => !b.handmatigOp && b.redactie !== "weg" && ((b.status === "gepubliceerd" && b.gepubliceerdOp >= sinds && (b.regelversie ?? 1) < versie && (b.regelversie ?? 1) > 0) || b.regelversie === 0 || ((b.regelversie ?? 1) < 0 && b.regelversie! > CLAIM_MINUTEN - minuut())))
       .sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp))
       .slice(0, limiet);
   }
@@ -575,9 +587,23 @@ export class GeheugenOpslag implements Opslag {
     const b = this.berichtenLijst.find((x) => x.id === id);
     if (b) ((b.signaal = signaal), (b.signaalBeoordeeld = true));
   }
-  async werkBerichtBij(id: string, v: BerichtHerschreven) {
+  async werkBerichtBij(id: string, v: BerichtHerschreven, keur?: Keur) {
+    const regelversie = versieVoor(v.status, v, keur);
     const b = this.berichtenLijst.find((x) => x.id === id);
-    if (b && !b.handmatigOp) Object.assign(b, v);
+    if (b && !b.handmatigOp) Object.assign(b, v, { regelversie });
+  }
+  async claimHerschrijven(id: string, regelversie: number) {
+    const b = this.berichtenLijst.find((x) => x.id === id && !x.handmatigOp && (x.regelversie ?? ONGECONTROLEERD) === regelversie);
+    if (b) b.regelversie = -minuut();
+    return !!b;
+  }
+  async geefVrij(id: string, regelversie: number) {
+    const b = this.berichtenLijst.find((x) => x.id === id && (x.regelversie ?? 0) < 0);
+    if (b) b.regelversie = regelversie;
+  }
+  async controleStand(dagen: number) {
+    const sinds = new Date(Date.now() - dagen * 864e5).toISOString();
+    return controleStand(this.berichtenLijst.filter((b) => b.status === "gepubliceerd" && b.redactie !== "weg" && b.gepubliceerdOp >= sinds), dagen);
   }
   zinnen = new Map<string, { hash: string; zin: string; titel?: string }>();
   async lezerszinnen() {
@@ -605,9 +631,9 @@ export class GeheugenOpslag implements Opslag {
     const b = this.berichtenLijst.find((x) => x.id === id);
     if (b) b.kanalen = { ...leesKanalen(b.kanalen), [kanaal]: aan };
   }
-  async zetStatus(id: string, status: "gepubliceerd", gepubliceerdOp?: string) {
+  async zetStatus(id: string, status: "gepubliceerd", keur: Keur, gepubliceerdOp?: string) {
     const b = this.berichtenLijst.find((x) => x.id === id);
-    if (b) ((b.status = status), gepubliceerdOp && (b.gepubliceerdOp = gepubliceerdOp));
+    if (b) ((b.regelversie = versieVoor(status, b, keur)), (b.status = status), gepubliceerdOp && (b.gepubliceerdOp = gepubliceerdOp));
   }
   async zetBlokkadeRedenen(id: string, redenen: string[]) {
     const b = this.berichtenLijst.find((x) => x.id === id && x.status !== "gepubliceerd");
@@ -619,7 +645,8 @@ export class GeheugenOpslag implements Opslag {
   }
   async bewerkBericht(id: string, v: { kop?: string; samenvatting?: string; tekst?: string; categorie?: Bericht["categorie"] }, nu = Date.now()) {
     const b = this.berichtenLijst.find((x) => x.id === id);
-    if (b) Object.assign(b, v, { handmatigOp: new Date(nu).toISOString() });
+    // Een concept dat iemand aanpast is weer ongecontroleerd: bij Plaatsen volgt de controle opnieuw.
+    if (b) Object.assign(b, v, { handmatigOp: new Date(nu).toISOString() }, b.status === "gepubliceerd" ? {} : { regelversie: ONGECONTROLEERD });
   }
   async berichtenVoorRedactie(sinds: string, limiet: number) {
     return this.berichtenLijst.filter((b) => b.gepubliceerdOp >= sinds).sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp)).slice(0, limiet).map((b) => ({ ...b, tekst: "" }));
@@ -1067,7 +1094,8 @@ export class SupabaseOpslag implements Opslag {
       .filter((r) => { const b = r.nv_berichten as Rij | null; return !b || !isOverheidsvoorstel({ status: String(b.status), blokkadeRedenen: (b.blokkade_redenen as string[]) || [] }); })
       .map((r) => ({ kop: String(r.originele_kop), datum: String(r.datum ?? "") }));
   }
-  async slaBerichtOp(b: Bericht) {
+  async slaBerichtOp(b: Bericht, keur?: Keur) {
+    const regelversie = versieVoor(b.status, b, keur);
     // Handmatige correctie gaat voor: bestaat het bericht al met handmatig_op of redactie, dan niet schrijven.
     if (b.sleutel) {
       const q = (sel: string) => this.lees(`nv_berichten?sleutel=eq.${encodeURIComponent(b.sleutel!)}&select=${sel}&limit=1`);
@@ -1087,7 +1115,7 @@ export class SupabaseOpslag implements Opslag {
         ...(metSoort ? { soort: soortVan({ soort: b.soort, regime: b.regime }) } : {}),
         ...(metSignaal ? { signaal: leesSignaal(b.signaal), signaal_beoordeeld: b.signaalBeoordeeld === true } : {}),
         sleutel: b.sleutel, kop: b.kop, samenvatting: b.samenvatting, tekst: b.tekst, categorie: b.categorie, score: b.score, regime: b.regime,
-        status: b.status, blokkade_redenen: b.blokkadeRedenen, beeld_url: b.beeldUrl, beeld_credit: b.beeldCredit ?? null, portemonnee: b.portemonnee === true, digitaal: b.digitaal === true, regelversie: b.regelversie ?? REGELVERSIE, peil_raakt: b.peil.raakt, peil_mogelijk_gewijzigd: b.peil.mogelijkGewijzigd,
+        status: b.status, blokkade_redenen: b.blokkadeRedenen, beeld_url: b.beeldUrl, beeld_credit: b.beeldCredit ?? null, portemonnee: b.portemonnee === true, digitaal: b.digitaal === true, regelversie, peil_raakt: b.peil.raakt, peil_mogelijk_gewijzigd: b.peil.mogelijkGewijzigd,
         model: process.env.NIEUWS_MODEL_SYNTHESE || null, gepubliceerd_op: b.gepubliceerdOp,
       }),
     });
@@ -1271,7 +1299,7 @@ export class SupabaseOpslag implements Opslag {
     });
   }
   async laatsteRun() {
-    const r = (await this.lees("nv_oogst_runs?order=gestart_op.desc&limit=1"))[0];
+    const r = (await this.lees("nv_oogst_runs?aantallen->>verzamel=is.null&order=gestart_op.desc&limit=1"))[0];
     return r ? { gestartOp: String(r.gestart_op), klaarOp: r.klaar_op ? String(r.klaar_op) : undefined, droog: Boolean(r.droog), stappen: (r.stappen as unknown[]) || [], aantallen: (r.aantallen as Record<string, number>) || {}, fouten: (r.fouten as string[]) || [] } : null;
   }
   async opruimen(oud: string) {
@@ -1298,15 +1326,18 @@ export class SupabaseOpslag implements Opslag {
     return rijen.map((r) => String(r.beeld_url));
   }
   async teHerschrijven(sinds: string, versie: number, limiet: number) {
-    const wie = encodeURIComponent(`(and(status.eq.gepubliceerd,regelversie.lt.${versie},gepubliceerd_op.gte.${sinds}),regelversie.eq.0)`);
+    const wie = encodeURIComponent(`(and(status.eq.gepubliceerd,regelversie.gt.0,regelversie.lt.${versie},gepubliceerd_op.gte.${sinds}),regelversie.eq.0,and(regelversie.lt.0,regelversie.gt.${CLAIM_MINUTEN - minuut()}))`);
     const zoek = (extra: string) => this.lees(`nv_berichten?or=${wie}${extra}&order=gepubliceerd_op.desc&limit=${limiet}&select=*,nv_bronnen_per_bericht(*)`);
     // Handmatig gecorrigeerde en "weg"-berichten blijven buiten schot (zonder migratie bestaan die niet).
     const rijen = await this.metKolommen(() => zoek("&handmatig_op=is.null&redactie=is.null"), () => zoek(""));
     return rijen.map(naarBericht);
   }
-  async zetStatus(id: string, status: "gepubliceerd", gepubliceerdOp?: string) {
+  async zetStatus(id: string, status: "gepubliceerd", keur: Keur, gepubliceerdOp?: string) {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return;
-    await this.vraag(`nv_berichten?id=eq.${id}`, { method: "PATCH", prefer: "return=minimal", body: JSON.stringify(gepubliceerdOp ? { status, gepubliceerd_op: gepubliceerdOp } : { status }) });
+    // Het keurmerk moet bij de tekst horen die nu in de database staat.
+    const r = (await this.lees(`nv_berichten?id=eq.${id}&select=kop,samenvatting,tekst`))[0];
+    const regelversie = versieVoor(status, { kop: String(r?.kop ?? ""), samenvatting: String(r?.samenvatting ?? ""), tekst: String(r?.tekst ?? "") }, keur);
+    await this.vraag(`nv_berichten?id=eq.${id}`, { method: "PATCH", prefer: "return=minimal", body: JSON.stringify({ status, regelversie, ...(gepubliceerdOp ? { gepubliceerd_op: gepubliceerdOp } : {}) }) });
   }
   async zetBlokkadeRedenen(id: string, redenen: string[]) {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return;
@@ -1320,16 +1351,37 @@ export class SupabaseOpslag implements Opslag {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return;
     try {
       await this.vraag(`nv_berichten?id=eq.${id}`, { method: "PATCH", prefer: "return=minimal", body: JSON.stringify({ ...v, handmatig_op: new Date(nu).toISOString() }) });
+      // Een concept dat iemand aanpast is weer ongecontroleerd: bij Plaatsen volgt de controle opnieuw.
+      await this.vraag(`nv_berichten?id=eq.${id}&status=neq.gepubliceerd`, { method: "PATCH", prefer: "return=minimal", body: JSON.stringify({ regelversie: ONGECONTROLEERD }) });
     } catch (e) {
       if (isKolomFout(e)) throw new MigratieOntbreekt();
       throw e;
     }
   }
-  async werkBerichtBij(id: string, v: BerichtHerschreven) {
+  async claimHerschrijven(id: string, regelversie: number) {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
+    // Eén vergelijk-en-zet in de database: van twee rondes tegelijk krijgt er maar één de rij terug.
+    const claim = async (extra: string) => (await (await this.vraag(`nv_berichten?id=eq.${id}&regelversie=eq.${regelversie}${extra}&select=id`, { method: "PATCH", prefer: "return=representation", body: JSON.stringify({ regelversie: -minuut() }) })).json()) as Rij[];
+    return (await this.metKolommen(() => claim("&handmatig_op=is.null"), () => claim(""))).length > 0;
+  }
+  async geefVrij(id: string, regelversie: number) {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+    await this.vraag(`nv_berichten?id=eq.${id}&regelversie=lt.0`, { method: "PATCH", prefer: "return=minimal", body: JSON.stringify({ regelversie }) });
+  }
+  async controleStand(dagen: number) {
+    const sinds = encodeURIComponent(new Date(Date.now() - dagen * 864e5).toISOString());
+    const rijen = await this.leesAlles(`nv_berichten?status=eq.gepubliceerd&redactie=is.null&gepubliceerd_op=gte.${sinds}&select=regime,regelversie,handmatig_op,gepubliceerd_op,nv_bronnen_per_bericht(bron_naam)&order=id.asc`);
+    return controleStand(rijen.map((r) => ({
+      regime: r.regime as "pers" | "overheid", regelversie: Number(r.regelversie), handmatigOp: r.handmatig_op ? String(r.handmatig_op) : null, gepubliceerdOp: String(r.gepubliceerd_op),
+      bronnen: ((r.nv_bronnen_per_bericht as Rij[]) || []).map((x) => ({ naam: String(x.bron_naam), origineleKop: "", datum: "", url: "" })),
+    })), dagen);
+  }
+  async werkBerichtBij(id: string, v: BerichtHerschreven, keur?: Keur) {
+    const regelversie = versieVoor(v.status, v, keur);
     if (!/^[0-9a-f-]{36}$/i.test(id)) return;
     const patch = (extra: string, metSignaal = true) => this.vraag(`nv_berichten?id=eq.${id}${extra}`, {
       method: "PATCH", prefer: "return=minimal",
-      body: JSON.stringify({ ...(metSignaal && v.signaalBeoordeeld ? { signaal: leesSignaal(v.signaal), signaal_beoordeeld: true } : {}), kop: v.kop, samenvatting: v.samenvatting, tekst: v.tekst, categorie: v.categorie, portemonnee: v.portemonnee, ...(typeof v.digitaal === "boolean" ? { digitaal: v.digitaal } : {}), status: v.status, blokkade_redenen: v.blokkadeRedenen, regelversie: v.regelversie, model: process.env.NIEUWS_MODEL_SYNTHESE || null }),
+      body: JSON.stringify({ ...(metSignaal && v.signaalBeoordeeld ? { signaal: leesSignaal(v.signaal), signaal_beoordeeld: true } : {}), kop: v.kop, samenvatting: v.samenvatting, tekst: v.tekst, categorie: v.categorie, portemonnee: v.portemonnee, ...(typeof v.digitaal === "boolean" ? { digitaal: v.digitaal } : {}), status: v.status, blokkade_redenen: v.blokkadeRedenen, regelversie, model: process.env.NIEUWS_MODEL_SYNTHESE || null }),
     });
     // Een handmatig gecorrigeerd bericht wordt nooit overschreven (filter in de database, ook als het tussentijds is bewerkt).
     await this.metSignaal(

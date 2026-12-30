@@ -1,6 +1,7 @@
 // Redactiebesluit (besluit opdrachtgever 26-11-2026): één redactietool in nlfr-menu (/redactie) stuurt deze
 // motor aan via POST en GET /api/redactie, achter Authorization: Bearer <REDACTIE_SECRET> (eigen sleutel, terugval CRON_SECRET). Zonder
 // sleutel is alles dicht. Sleutels komen nooit in logs of antwoorden.
+import { genoegBronnen } from "@/lib/motor/keuring";
 import { FEITEN_OPEN } from "@/lib/motor/feitencontrole";
 import { isVoorstelReden } from "@/lib/motor/overheidsvoorstel";
 import { VEROUDERD } from "@/lib/motor/overheidsbericht";
@@ -9,7 +10,7 @@ import { geheim } from "@/lib/beheer";
 import { bronDomein } from "@/lib/motor/api";
 import { soortVan, type OpgeslagenBericht, type Opslag } from "@/lib/motor/opslag";
 import { CATEGORIEEN, KANALEN, PEIL_BESLUITEN, RADAR_BESLUITEN, leesKanalen, type Bericht, type Kanaal, type PeilBesluit, type PeilSignaalRij, type RadarBesluit } from "@/lib/motor/types";
-import { laadConfig, MIN_PERSBRONNEN } from "@/lib/motor/config";
+import { laadConfig } from "@/lib/motor/config";
 
 export const REDACTIE_ORIGIN = "https://nlfr-menu.vercel.app";
 
@@ -75,8 +76,7 @@ export const isPoortReden = (r: string) => !r.startsWith("herschrijven:") && r !
 /** Blokkeert de kwaliteitspoort dit bericht? Geblokkeerd, of een concept met een poortreden. */
 export const poortBlokkade = (b: Pick<OpgeslagenBericht, "status" | "blokkadeRedenen">) => b.status === "geblokkeerd" || b.blokkadeRedenen.some(isPoortReden);
 
-/** Drie verschillende media (besluit 30-12-2026); een bericht dat alleen uit een overheidsbron komt valt erbuiten. */
-export const genoegBronnen = (b: Pick<OpgeslagenBericht, "regime" | "bronnen">) => b.regime === "overheid" || new Set(b.bronnen.map((x) => x.naam.split(" — ")[0])).size >= MIN_PERSBRONNEN;
+export { genoegBronnen };
 
 /** Waarom staat een bericht niet geplaatst? Gewone taal; null als het geplaatst is. */
 export function nietGeplaatstReden(b: OpgeslagenBericht): string | null {
@@ -117,7 +117,7 @@ export function redactieVorm(b: OpgeslagenBericht) {
     redenTekst: redenTekst(b),
     kanPlaatsen: b.status === "concept" && !poortBlokkade(b) && genoegBronnen(b) && b.redactie !== "weg",
     handmatigOp: b.handmatigOp ?? null,
-    herschrijfGemarkeerd: b.regelversie === 0,
+    herschrijfGemarkeerd: b.regelversie !== undefined && b.regelversie <= 0,
     id: b.id,
     kop: b.kop,
     samenvatting: b.samenvatting,

@@ -2,12 +2,18 @@ import bronnenBestand from "../../data/bronnen.json";
 import configBestand from "../../data/config.json";
 import type { Bron } from "./types";
 
-/** Versie van de schrijfregels. Berichten met een lagere regelversie worden (laatste 48 uur) opnieuw geschreven. */
-export const REGELVERSIE = 2;
+/**
+ * Versie van de schrijfregels én bewijsmerk (sinds 3, 30-12-2026): alleen een bericht dat alle huidige controles doorstond draagt dit getal (zie keuring.ts).
+ * Berichten met een lagere regelversie worden (laatste 48 uur) opnieuw geschreven.
+ */
+export const REGELVERSIE = 3;
 /** Hooguit zoveel berichten per oogstrun herschrijven. */
 export const MAX_HERSCHRIJVEN_PER_RUN = 3;
 /** Uitdrukkelijk gemarkeerde berichten (regelversie 0) mogen er meer per run zijn; het tijdbudget van de run blijft leidend. */
 export const MAX_GEMARKEERD_HERSCHRIJVEN_PER_RUN = 10;
+/** In /api/cron/verzamel, waar verder niets duurs gebeurt: zoveel gemarkeerde berichten, een paar tegelijk. */
+export const MAX_HERSCHRIJVEN_VERZAMEL = 30;
+export const HERSCHRIJVERS_VERZAMEL = 3;
 
 /**
  * Eenmalige hertoets (PEIL streng, herstelronde 2): berichten die opnieuw door de PEIL-controle moeten, ook al hebben ze geen oude

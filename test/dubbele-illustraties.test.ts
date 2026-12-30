@@ -1,6 +1,7 @@
 // Geen dubbele illustratie op de eerste pagina (besluit 28-11-2026): de 13 nieuwste zichtbare berichten sluiten hun beeld
 // uit bij een nieuwe keuze (harde uitsluiting); stap 6b herkiest bestaande dubbelen, handmatige keuzes blijven staan.
 import test from "node:test";
+import { beeldAntwoord } from "./helpers";
 import assert from "node:assert/strict";
 import { ILLUSTRATIES, kiesIllustratie, modelKandidaten, dubbeleBeelden, pad, HARDE_UITSLUITING, type IllustratieLijst } from "../lib/motor/illustraties";
 import { draaiOogst } from "../lib/motor/motor";
@@ -73,7 +74,7 @@ let teller = 0;
 const bericht = (id: string, beeld: string, credit: BeeldCredit | null, minutenGeleden: number, extra: Partial<OpgeslagenBericht> = {}): OpgeslagenBericht => ({
   id, soort: "pers", kop: "Staking bij SNCF legt treinverkeer plat", samenvatting: "Treinen rijden niet.", tekst: "t", categorie: "reizen en verkeer", score: 80, regime: "pers", status: "gepubliceerd",
   blokkadeRedenen: [], portemonnee: false, signaal: null, signaalBeoordeeld: true, beeldUrl: beeld ? `https://nieuws.infofrankrijk.com/illustraties/${beeld}.svg` : null, beeldCredit: credit,
-  peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: new Date(Date.now() - minutenGeleden * 60_000 - teller++).toISOString(), regelversie: 2, ...extra,
+  peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: new Date(Date.now() - minutenGeleden * 60_000 - teller++).toISOString(), regelversie: 3, ...extra,
 } as OpgeslagenBericht);
 
 test("dubbeleBeelden: het oudere bericht van een paar, tenzij handmatig; foto's tellen niet", () => {
@@ -100,7 +101,7 @@ test("stap 6b herkiest een bestaand dubbel op de voorpagina; handmatige keuzes e
     bericht("d", "algemeen-arc-de-triomphe-fr", cred("redactie"), 4), // handmatig dubbel: blijft
   );
   const geenWeb = (async () => { throw new Error("geen web"); }) as unknown as typeof fetch;
-  const r = await draaiOogst({ opslag, client: { async tekst() { return '{"passend":["algemeen-apotheek-fr","algemeen-huisarts-fr"]}'; } }, config: laadConfig(), bronnen: [], fetchFn: geenWeb, peil: [], generator: null });
+  const r = await draaiOogst({ opslag, client: { async tekst(a) { return beeldAntwoord(a, ["algemeen-apotheek-fr", "algemeen-huisarts-fr"]) ?? "{}"; } }, config: laadConfig(), bronnen: [], fetchFn: geenWeb, peil: [], generator: null });
   const per = (id: string) => opslag.berichtenLijst.find((x) => x.id === id)!;
   assert.equal(per("a").beeldUrl, "https://nieuws.infofrankrijk.com/illustraties/algemeen-apotheek-fr.svg");
   assert.notEqual(pad(per("b").beeldUrl!), "/illustraties/algemeen-apotheek-fr.svg");
@@ -113,7 +114,7 @@ test("stap 6b herkiest een bestaand dubbel op de voorpagina; handmatige keuzes e
 });
 
 test("stap 6b: vindt het model geen ander passend beeld, dan blijft de herhaling staan", async () => {
-  for (const antwoord of ['{"passend":["algemeen-apotheek-fr"]}', '{"passend":[]}', "{}"]) {
+  for (const antwoord of ['algemeen-apotheek-fr {"beste":"algemeen-apotheek-fr"}', 'algemeen-apotheek-fr {"beste":null}', "{}"]) {
     const opslag = new GeheugenOpslag();
     opslag.berichtenLijst.push(bericht("a", "algemeen-apotheek-fr", cred("model"), 1), bericht("b", "algemeen-apotheek-fr", cred("model"), 2));
     const r = await draaiOogst({ opslag, client: { async tekst() { return antwoord; } }, config: laadConfig(), bronnen: [], fetchFn: (async () => { throw new Error("geen web"); }) as unknown as typeof fetch, peil: [], generator: null });

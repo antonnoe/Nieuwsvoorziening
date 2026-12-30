@@ -20,7 +20,7 @@ function opslagMet() {
   const o = new GeheugenOpslag();
   o.berichtenLijst.push({
     id: ID, soort: "pers", kop: "Nieuwe regels voor huurders", samenvatting: "Huiseigenaren krijgen andere verplichtingen.", tekst: "Eerste alinea.\n\nTweede alinea.", categorie: "politiek", score: 80, regime: "pers",
-    status: "gepubliceerd", blokkadeRedenen: [], portemonnee: false, signaal: null, signaalBeoordeeld: true, beeldUrl: null, beeldCredit: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: new Date().toISOString(), regelversie: 2,
+    status: "gepubliceerd", blokkadeRedenen: [], portemonnee: false, signaal: null, signaalBeoordeeld: true, beeldUrl: null, beeldCredit: null, peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: [], gepubliceerdOp: new Date().toISOString(), regelversie: 3,
   } as unknown as OpgeslagenBericht);
   return { o, id: ID };
 }

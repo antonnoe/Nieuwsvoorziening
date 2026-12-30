@@ -17,7 +17,7 @@ const bericht = (o: Partial<OpgeslagenBericht> = {}): OpgeslagenBericht => ({
   id: ID, soort: "pers", kop: "SMIC stijgt per 1 januari", samenvatting: "S.", tekst: "T.", categorie: "economie en ondernemen", score: 80, regime: "pers", status: "gepubliceerd",
   blokkadeRedenen: [], portemonnee: false, signaal: null, signaalBeoordeeld: true, beeldUrl: null, beeldCredit: null,
   peil: { raakt: [{ id: "arbeid.smic", naam: "SMIC uurloon bruto", zekerheid: "groen" }], mogelijkGewijzigd: [] },
-  bronnen: [], gepubliceerdOp: new Date(nu).toISOString(), regelversie: 2, ...o,
+  bronnen: [], gepubliceerdOp: new Date(nu).toISOString(), regelversie: 3, ...o,
 } as OpgeslagenBericht);
 const sig = (o: Partial<PeilSignaalRij> = {}): PeilSignaalRij => ({
   id: "11111111-aaaa-1111-1111-111111111111", berichtId: ID, parameterId: "arbeid.smic", parameterNaam: "SMIC uurloon bruto", toelichting: "t", soort: "wijziging", zekerheid: "groen", titel: "Minimumloon per uur",

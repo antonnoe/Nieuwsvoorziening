@@ -1,5 +1,6 @@
 import { maakModelClient } from "@/lib/motor/ai";
 import { feitenVoorPlaatsen } from "@/lib/redactie-feiten";
+import { moetNagekeken } from "@/lib/motor/keuring";
 import { geenOpslag, leesOpslag } from "@/lib/motor/api";
 import { isOverheidsvoorstel } from "@/lib/motor/overheidsvoorstel";
 import { MigratieOntbreekt } from "@/lib/motor/opslag";
@@ -77,15 +78,18 @@ export async function POST(req: Request) {
       if (bestaat.status === "gepubliceerd") return redactieAntwoord(req, { fout: "Dit bericht staat al geplaatst." }, 409);
       if (poortBlokkade(bestaat)) return redactieAntwoord(req, { fout: `De kwaliteitspoort heeft dit bericht tegengehouden en dat kan hier niet worden omzeild: ${bestaat.blokkadeRedenen.join("; ") || "geblokkeerd"}. Laat het opnieuw schrijven of pas het aan.` }, 409);
       if (bestaat.redactie === "weg") return redactieAntwoord(req, { fout: "Dit bericht staat op weg. Haal het eerst terug." }, 409);
-      const nee = await feitenVoorPlaatsen(opslag, bestaat, maakModelClient(120_000));
-      if (nee) return redactieAntwoord(req, { fout: nee }, 409);
-      await opslag.zetStatus(opdracht.id, "gepubliceerd");
+      const k = await feitenVoorPlaatsen(opslag, bestaat, maakModelClient(120_000));
+      if (k.nee !== undefined) return redactieAntwoord(req, { fout: k.nee }, 409);
+      await opslag.zetStatus(opdracht.id, "gepubliceerd", k.keur);
     } else if (opdracht.actie === "herschrijf") {
       if (bestaat.handmatigOp) return redactieAntwoord(req, { fout: "Dit bericht is handmatig aangepast en wordt nooit automatisch herschreven." }, 409);
       await opslag.markeerHerschrijven(opdracht.id);
     } else if (opdracht.actie === "bewerk") await opslag.bewerkBericht(opdracht.id, opdracht.bewerk!);
     else if (opdracht.actie === "weg") await opslag.zetRedactie(opdracht.id, "weg");
-    else if (opdracht.actie === "terug") await opslag.zetRedactie(opdracht.id, null);
+    else if (opdracht.actie === "terug") {
+      if (moetNagekeken(bestaat)) await opslag.markeerHerschrijven(opdracht.id);
+      await opslag.zetRedactie(opdracht.id, null);
+    }
     else await opslag.zetKanaal(opdracht.id, opdracht.kanaal!, opdracht.aan!);
     const nu = await opslag.redactieBericht(opdracht.id);
     return redactieAntwoord(req, { bericht: nu ? redactieVorm(nu) : null });
