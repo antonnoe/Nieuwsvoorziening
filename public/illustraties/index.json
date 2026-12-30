@@ -6959,6 +6959,20 @@
    ],
    "svg": "/illustraties/toerisme-dag-wijnfeest-bourgogne-fr.svg",
    "png": "/illustraties/toerisme-dag-wijnfeest-bourgogne-fr.png"
+  },
+  {
+   "id": "economie-dag-belastingdatum-fr",
+   "categorie": "economie en ondernemen",
+   "groep": "dagbanners",
+   "naam": "Uiterste belastingdatum",
+   "beschrijving": "Bureau met een kalender waarop een dag is omcirkeld, een rekenmachine, munten, een lijst met vinkjes en een envelop. Dagbanner voor aangifte- en betaaldagen; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner uiterste belastingdatum"
+   ],
+   "svg": "/illustraties/economie-dag-belastingdatum-fr.svg",
+   "png": "/illustraties/economie-dag-belastingdatum-fr.png"
   }
  ]
 }

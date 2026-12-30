@@ -347,4 +347,4 @@ Gemeten in een generale repetitie met echte gegevens: de bronnencontrole haalde 
 - Test: `test/feiten-kosten.test.ts`.
 
 ## Dagbanners (30-12-2026, proef januari)
-Regel van de eigenaar: elke dag een banner, met Nederlandse en Franse feestdagen; is er op de dag zelf niets, dan wat er die week speelt (daarna maand of seizoen). Groep `dagbanners` in de beeldbank, formaat `band`, zonder tekst; nu 12 beelden voor januari (`scripts/illustraties/dagbanners_januari.py`). Nog op geen enkele site als banner in gebruik: dat pas na akkoord op de proef.
+Regel van de eigenaar: elke dag een banner, met Nederlandse en Franse feestdagen; is er op de dag zelf niets, dan wat er die week speelt (daarna maand of seizoen). Groep `dagbanners` in de beeldbank, formaat `band`, zonder tekst; uiterste belastingdatums (Nederland en Frankrijk: aangifte, taxe foncière, taxe d'habitation) gaan voor op week en seizoen, met een herinnering een week vooraf; nu 13 beelden (`scripts/illustraties/dagbanners_januari.py`, `dagbanner_belasting.py`). Nog op geen enkele site als banner in gebruik: dat pas na akkoord op de proef.
