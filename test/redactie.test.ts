@@ -397,3 +397,15 @@ test("redactie: eigen sleutel REDACTIE_SECRET gaat voor, CRON_SECRET blijft teru
   process.env.REDACTIE_SECRET = oud.r ?? ""; if (!oud.r) delete process.env.REDACTIE_SECRET;
   if (oud.c === undefined) delete process.env.CRON_SECRET; else process.env.CRON_SECRET = oud.c;
 });
+
+test("motor: gemarkeerde berichten: meer dan 3 per run, omschrijving uit de feed gaat mee, en een geplaatst bericht verdwijnt niet op relevantie", async () => {
+  const opslag = new GeheugenOpslag();
+  for (const id of ["m1", "m2", "m3", "m4", "m5"]) opslag.berichtenLijst.push(oudBericht(id, { regelversie: 0, gepubliceerdOp: "2026-12-01T00:00:00.000Z" }));
+  opslag.items.set("https://a.test/m1", { url: "https://a.test/m1", bronId: "a", bronNaam: "Krant A", regime: "pers", groep: "fr_pers", taal: "fr", land: "FR", titel: "Grève des éboueurs à Marseille", samenvatting: "Omschrijving uit de feed over de haven.", gepubliceerdOp: "2026-12-01T00:00:00.000Z" } as never);
+  const laag = JSON.stringify({ ...JSON.parse(model), relevantie: 20 });
+  const client = klein([(a) => (a.system.includes("groepeert") ? '{"groepen":[]}' : laag)]);
+  const r = await draaiOogst({ opslag, client, config: laadConfig(), bronnen: [], fetchFn: geenWeb, peil: [], generator: null });
+  assert.equal(r.aantallen.herschreven, 5);
+  assert.ok(opslag.berichtenLijst.every((b) => b.status === "gepubliceerd" && b.regelversie === 2));
+  assert.ok(client.aanroepen.some((c) => c.user.includes("Omschrijving uit de feed over de haven.")));
+});

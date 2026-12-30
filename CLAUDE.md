@@ -328,3 +328,7 @@ Gemeten: in veel berichten stond een artikel als bron dat er niets mee te maken 
 - Modelfout, onbekend of dubbel nummer: terugval op gedeelde kernwoorden in de koppen, stap krijgt `ok: false`. Nooit terug naar het ongecontroleerde cluster.
 - Aantallen `clustersVoorControle` en `bronnenAfgevallen`; details gecontroleerd, afgevallen, toegevoegd, terugval. Test: `test/bronnencontrole.test.ts`.
 - Uitleg: register France Politique 1.6.0 herkent de afkondiging van wetten; "wet" of "loi" met een ander land erbij telt niet mee (`AMBT` in `lib/uitleg.ts`).
+
+## Oude berichten met vreemde bronnen (30-12-2026, akkoord opdrachtgever)
+Oud materiaal: minstens twee echte bronnen (nieuw: drie). Van 42 berichten zijn 60 vreemde bronlinks weg, 13 berichten zonder tweede bron staan op `redactie = 'weg'`, 20 kregen de juiste bronnen en zijn gemarkeerd (regelversie 0) om opnieuw te schrijven. Reservekopie in tabel `nv_herstel_20261230` (RLS aan, geen beleid; mag na 31-01-2027 weg).
+- Gemarkeerde berichten: hooguit `MAX_GEMARKEERD_HERSCHRIJVEN_PER_RUN` (10) per run, vanzelf herschreven blijft 3. Een geplaatst gemarkeerd bericht verdwijnt niet op relevantie, wel als de poort faalt. Bij herschrijven gaat de korte omschrijving uit `nv_bron_items` mee. Test: `test/redactie.test.ts`.

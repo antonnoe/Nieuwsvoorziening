@@ -2,7 +2,7 @@
 // Elke stap faalt netjes: een fout wordt vastgelegd en de volgende stap gaat door
 // met wat er wel is.
 import { haalJson, type ModelClient } from "./ai";
-import { laadConfig, modelSynthese, REGELVERSIE, MAX_HERSCHRIJVEN_PER_RUN, EENMALIGE_PEIL_HERTOETS, SIGNAAL_NALOOP_DAGEN, MAX_SIGNAAL_NALOOP_PER_RUN, type MotorConfig } from "./config";
+import { laadConfig, modelSynthese, REGELVERSIE, MAX_HERSCHRIJVEN_PER_RUN, MAX_GEMARKEERD_HERSCHRIJVEN_PER_RUN, EENMALIGE_PEIL_HERTOETS, SIGNAAL_NALOOP_DAGEN, MAX_SIGNAAL_NALOOP_PER_RUN, type MotorConfig } from "./config";
 import { aantalBronnen, clusterItems, clusterSleutel } from "./cluster";
 import { koppelKanttekeningen, splitsKanttekeningen } from "./kanttekening";
 import { oogstBronnen, type OogstBronResultaat } from "./feeds";
@@ -409,14 +409,19 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
   // Een fout bij het model of de opslag laat het bericht staan voor de volgende run.
   if (o.client) {
     try {
-      const lijst = await o.opslag.teHerschrijven(new Date(nu - VENSTER_HERSCHRIJVEN_UREN * 3600_000).toISOString(), REGELVERSIE, MAX_HERSCHRIJVEN_PER_RUN);
-      let herschreven = 0, naarConcept = 0, mislukt = 0;
+      const lijst = await o.opslag.teHerschrijven(new Date(nu - VENSTER_HERSCHRIJVEN_UREN * 3600_000).toISOString(), REGELVERSIE, MAX_GEMARKEERD_HERSCHRIJVEN_PER_RUN);
+      let herschreven = 0, naarConcept = 0, mislukt = 0, vanzelf = 0;
       for (const b of lijst) {
+        const gemarkeerd = b.regelversie === 0;
+        if (!gemarkeerd && vanzelf++ >= MAX_HERSCHRIJVEN_PER_RUN) continue;
         if (!tijdOver()) break;
         if (b.handmatigOp) continue; // een correctie van de beheerder gaat voor: nooit herschrijven
         try {
           const c = clusterUitBericht(b);
           if (!c.items.length) { mislukt += 1; continue; }
+          // De korte omschrijving uit de feed staat nog bij het item (30 dagen); nodig als een artikelpagina niet te lezen is.
+          const bekend = new Map((await o.opslag.radarItemsPerUrl(c.items.map((i) => i.url)).catch(() => [])).map((i) => [i.url, i.samenvatting]));
+          for (const i of c.items) i.samenvatting = bekend.get(i.url) || i.samenvatting;
           await verrijkMetArtikelen(c, o.fetchFn ?? fetch).catch(() => 0);
           const eerste = await synthetiseer(c, o.client);
           let v: BerichtHerschreven;
@@ -424,7 +429,8 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
             v = { kop: b.kop, samenvatting: b.samenvatting, tekst: b.tekst, categorie: b.categorie, portemonnee: b.portemonnee === true, status: "concept", blokkadeRedenen: ["herschrijven: model gaf geen bericht (publiceren=false)"], regelversie: REGELVERSIE };
           } else {
             const { s, uitslag } = await poortMetHerkansing(eerste, c, o.client, cfg);
-            const goed = uitslag.ok && s.relevantie >= cfg.minRelevantie;
+            // Een geplaatst bericht dat uitdrukkelijk is gemarkeerd, verdwijnt niet alsnog op relevantie; de poort blijft gelden.
+            const goed = uitslag.ok && (s.relevantie >= cfg.minRelevantie || (gemarkeerd && b.status === "gepubliceerd"));
             v = {
               kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, portemonnee: s.portemonnee === true, digitaal: s.digitaal === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true,
               status: goed ? "gepubliceerd" : "concept",

@@ -6,6 +6,8 @@ import type { Bron } from "./types";
 export const REGELVERSIE = 2;
 /** Hooguit zoveel berichten per oogstrun herschrijven. */
 export const MAX_HERSCHRIJVEN_PER_RUN = 3;
+/** Uitdrukkelijk gemarkeerde berichten (regelversie 0) mogen er meer per run zijn; het tijdbudget van de run blijft leidend. */
+export const MAX_GEMARKEERD_HERSCHRIJVEN_PER_RUN = 10;
 
 /**
  * Eenmalige hertoets (PEIL streng, herstelronde 2): berichten die opnieuw door de PEIL-controle moeten, ook al hebben ze geen oude
