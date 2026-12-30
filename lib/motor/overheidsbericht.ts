@@ -3,12 +3,13 @@
 // Per nieuw item leest de motor de pagina zelf, toetst het schrijfmodel vier eisen met een letterlijk citaat (de citaten en de datum worden hier in code nagekeken),
 // en schrijft hooguit één bericht per dag met de gewone schrijfopdracht, poort en feitencontrole.
 // Stand (data/config.json, "overheidsbericht"): uit, proef (alles alleen in de stapdetails van nv_oogst_runs, niets in nv_berichten) of aan.
+import { haalPagina } from "./artikel";
 import { haalJson, metLabel, type ModelClient } from "./ai";
-import { modelSynthese, type MotorConfig, type OverheidsberichtStand } from "./config";
-import { leesFeiten, type Feitfout } from "./feitencontrole";
+import { modelControle, modelSynthese, type MotorConfig, type OverheidsberichtStand } from "./config";
+import { leesFeiten, verbeterOpdracht, type Feitfout } from "./feitencontrole";
 import type { Opslag } from "./opslag";
 import { kwaliteitsPoort, type PoortUitslag } from "./poort";
-import { synthetiseer } from "./synthese";
+import { bouwInvoer, leesSynthese, synthetiseer, systeemSynthese } from "./synthese";
 import { kernwoorden, normaliseer, ontsnap } from "./tekst";
 import { dagStart } from "./tijd";
 import type { BronItem, Cluster, StapResultaat, Synthese } from "./types";
@@ -23,6 +24,11 @@ export const WACHT_DAGEN = 7;
 export const OUD_DAGEN = 30;
 export const DATUM_TERUG_DAGEN = 14;
 export const DATUM_VOORUIT_MAANDEN = 12;
+/** Een betaal- of aangiftetermijn is ook zonder verandering nieuws, als hij binnen zoveel dagen valt. */
+export const TERMIJN_DAGEN = 42;
+export const MAX_KOP = 55;
+export const MAX_INKORTEN = 2;
+export const WOORDEN: [number, number] = [100, 150];
 export const DUBBEL_DAGEN = 21;
 /** Boven dit bedrag in de lopende kalendermaand (alle modelkosten van de motor samen) slaat deze stap zichzelf over. */
 export const KOSTENSTOP_DOLLAR = 50;
@@ -32,7 +38,7 @@ export const MAX_POGINGEN = 3;
 const DAG = 864e5;
 
 // ---- De pagina ------------------------------------------------------------------------------------------------------------------------
-export interface Pagina { titel: string; tekst: string; gepubliceerd: string; bijgewerkt: string | null; overzicht: boolean; afgekapt: boolean }
+export interface Pagina { titel: string; tekst: string; gepubliceerd: string; bijgewerkt: string | null; overzicht: boolean; afgekapt: boolean; links: string[] }
 const MAANDEN = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
 const iso = (j: number, m: number, d: number) => `${j}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
@@ -46,6 +52,8 @@ export function franseDatums(t: string): { d?: number; m: number; j?: number }[]
     if (!dagen.length) uit.push({ m: maand, j });
     for (const d of dagen) uit.push({ d, m: maand, j });
   }
+  // Alleen een jaar ("dès 2027") telt als 1 januari.
+  for (const m of n.matchAll(/\b(?:des|en|a partir de|a compter de) (20\d\d)\b/g)) uit.push({ m: 1, j: Number(m[1]) });
   for (const m of n.matchAll(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g)) if (Number(m[2]) <= 12) uit.push({ d: Number(m[1]), m: Number(m[2]), j: Number(m[3]) });
   return uit;
 }
@@ -63,6 +71,9 @@ export function leesPagina(html: string, maxTekens = 9000): Pagina | null {
   const begin = html.search(/<h1[^>]*data-test="titre-page"/);
   if (begin < 0) return null;
   let h = html.slice(begin).replace(/<!--[\s\S]*?-->|<(script|style|svg|figure|noscript)\b[\s\S]*?<\/\1>/gi, " ");
+  // Officiële pagina's waar deze pagina naar verwijst (uitleg op Service-Public en impots.gouv.fr): bewijs voor wie het wel en niet geldt.
+  const agenda = h.search(/data-test="misEnAvantActu"|id="footer"/);
+  const verwijzingen = [...new Set([...(agenda > 0 ? h.slice(0, agenda) : h).matchAll(/href="(https:\/\/www\.(?:service-public\.gouv\.fr\/particuliers\/vosdroits\/F\d+|impots\.gouv\.fr\/[^"]+))"/g)].map((m) => m[1].replace(/&amp;/g, "&")))].filter((u) => !/\.(?:pdf|ics)$|\/calendrier/.test(u));
   const eind = h.search(/data-test="(?:textes-de-reference|voir-aussi|misEnAvantActu)"|id="footer"/);
   if (eind > 0) h = h.slice(0, h.lastIndexOf("<", eind));
   const titel = kaal((h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "");
@@ -86,7 +97,7 @@ export function leesPagina(html: string, maxTekens = 9000): Pagina | null {
     tekst += (tekst ? "\n" : "") + a;
   }
   // Een overzicht ("Ce qui change en janvier") is een rij links naar andere actualiteiten.
-  return tekst ? { titel, tekst, gepubliceerd, bijgewerkt: datum("mise a jour"), overzicht: links >= 5, afgekapt } : null;
+  return tekst ? { titel, tekst, gepubliceerd, bijgewerkt: datum("mise a jour"), overzicht: links >= 5, afgekapt, links: verwijzingen } : null;
 }
 
 export async function haalPaginaServicePublic(url: string, fetchFn: typeof fetch = fetch): Promise<Pagina> {
@@ -98,19 +109,26 @@ export async function haalPaginaServicePublic(url: string, fetchFn: typeof fetch
 }
 
 // ---- Het oordeel ----------------------------------------------------------------------------------------------------------------------
-export const EISEN = ["verandert", "datum", "particulier", "merkbaar"] as const;
+export const EISEN = ["nieuws", "datum", "particulier", "merkbaar"] as const;
 type Eis = (typeof EISEN)[number];
-export interface Oordeel { ja: boolean; reden: string; kern: string; datum: string | null; citaten: Partial<Record<Eis, string>> }
+export const THEMAS = ["belasting", "stemmen", "zorg", "uitkering", "nationaliteit", "overig"] as const;
+export type Thema = (typeof THEMAS)[number];
+export interface Oordeel {
+  ja: boolean; reden: string; kern: string; datum: string | null; citaten: Partial<Record<Eis, string>>;
+  soort: "verandering" | "termijn"; thema: Thema;
+}
 
-export const SYSTEEM_OORDEEL = `Je beoordeelt of een pagina van de Franse overheid nieuws is voor Nederlanders en Belgen die in Frankrijk wonen of er een (tweede) huis hebben. Wees streng: bij twijfel is het antwoord nee.
+export const SYSTEEM_OORDEEL = `Je beoordeelt of een pagina van de Franse overheid nieuws is voor Nederlanders en Belgen die in Frankrijk wonen of er een (tweede) huis hebben. De meesten wonen er vast: het zijn huiseigenaren, huurders, verhuurders, werkenden, gepensioneerden en ouders. Anderen hebben er alleen een tweede huis. Het is genoeg als het één van die groepen raakt: wijs nooit iets af omdat bezitters van een tweede huis het niet merken, en ook niet omdat vaste bewoners het niet merken.
+Zoek op de pagina het ene punt dat voor deze lezers het belangrijkst is en beoordeel alleen dat punt; "kern", "dag" en de citaten gaan alle over dat ene punt, nooit over twee punten samen. Noemt een pagina meer termijnen of regels, kies dan het punt dat huiseigenaren, verhuurders of gewone inwoners geld of een plicht kost. Een uiterste betaaldatum gaat voor op een datum om een betaalwijze te kiezen. Een nieuwe plicht of betaaldatum halverwege of onderaan de pagina gaat voor op het hoofdonderwerp als dat maar in enkele plaatsen geldt.
 Vier eisen, alle vier nodig. Geef per eis true of false en een citaat dat het bewijst: letterlijk en ononderbroken overgenomen uit de paginatekst (15 tot 200 tekens, in het Frans, niets weglaten of verbeteren; kies een stuk zonder dubbele aanhalingstekens). Vind je geen letterlijk bewijs, dan is de eis false.
-1. verandert: er begint, stopt of verandert iets, of er moet vóór een datum iets gebeuren. Uitleg van regels die al golden, een advies, een rapport, een hulpmiddel op een site of een rechterlijke uitspraak in één zaak telt niet.
-2. datum: de dag waarop dat ingaat of uiterlijk moet, met die dag in het citaat. Zet hem ook in "dag" als jjjj-mm-dd (noemt de pagina alleen een maand, dan de eerste dag daarvan). De datum van publicatie van de pagina of van een decreet is niet de ingangsdatum, tenzij de pagina zegt dat het toen inging.
-3. particulier: het geldt voor gewone particulieren, niet alleen voor bedrijven, werkgevers, ambtenaren, één beroep, studenten of scholieren, en niet alleen in één stad of regio.
-4. merkbaar: iemand uit de doelgroep merkt het in zijn gewone leven: aan wat hij betaalt of krijgt (energie, post, winkelprijzen, tabak, vervoer, belasting, verzekering, pensioen), aan een plicht of termijn, aan een dienst die verandert, of bij reizen, stemmen, winkelen of zijn huis. Het bedrag mag klein zijn en niet iedereen hoeft ermee te maken te hebben, zolang het om iets alledaags gaat voor veel huishoudens. Een regeling die alleen voor de laagste inkomens is, voor ontvangers van een bepaalde uitkering of voor een zeldzame situatie, telt niet.
-Zet "overzicht" op true als de pagina vooral een lijst is van losse onderwerpen of verwijzingen, en "tijdloos" op true als ze vooral uitlegt hoe iets werkt.
-"kern": het nieuws in één Nederlandse zin van hoogstens 15 woorden. "reden": in één Nederlandse zin waarom wel of niet.
-Antwoord uitsluitend met JSON: {"verandert":{"ja":false,"citaat":""},"datum":{"ja":false,"citaat":"","dag":""},"particulier":{"ja":false,"citaat":""},"merkbaar":{"ja":false,"citaat":""},"overzicht":false,"tijdloos":false,"kern":"","reden":""}`;
+1. nieuws: er begint, stopt of verandert iets (zet "soort" op "verandering"), of er loopt een termijn af om te betalen, aangifte te doen of iets te melden voor huiseigenaren, verhuurders of inwoners (zet "soort" op "termijn"; dan hoeft er niets te veranderen). Uitleg van regels die al golden, een advies, een rapport, een hulpmiddel op een site, een kalender met uitbetaaldagen of een rechterlijke uitspraak in één zaak telt niet.
+2. datum: de dag waarop dat ingaat of uiterlijk moet, met die dag in het citaat. De dag waarop een regeling later afloopt is het niet. Zet hem ook in "dag" als jjjj-mm-dd (noemt de pagina alleen een maand, dan de eerste dag daarvan; alleen een jaar, dan 1 januari). De datum van publicatie van de pagina of van een decreet is niet de ingangsdatum, tenzij de pagina zegt dat het toen inging.
+3. particulier: het geldt voor particulieren, en niet alleen voor bedrijven, werkgevers, ambtenaren, één beroep, studenten of scholieren, en niet alleen in één stad of regio. Eigenaren en verhuurders van een woning zijn particulieren.
+4. merkbaar: iemand uit de doelgroep merkt het in zijn gewone leven: aan wat hij betaalt of krijgt (energie, post, winkelprijzen, tabak, vervoer, belasting, verzekering, loon, pensioen), aan een plicht of termijn, aan een dienst die verandert, of bij reizen, stemmen, winkelen of zijn huis. Het bedrag mag klein zijn en niet iedereen hoeft ermee te maken te hebben, zolang het om iets alledaags gaat voor veel huishoudens. Een regeling die alleen voor de laagste inkomens is, voor ontvangers van een bepaalde uitkering of voor een zeldzame situatie, telt niet.
+"thema": belasting (ook aftrek, korting en krediet), stemmen (alles over verkiezingen), zorg, uitkering (ook pensioen en werkloosheid), nationaliteit (ook verblijf en papieren) of overig. "verkiezingen": alleen bij thema stemmen, de lijst van alle verkiezingen waar het punt over gaat, in het Frans zoals op de pagina.
+Zet "overzicht" op true als de pagina alleen losse onderwerpen of verwijzingen opsomt en er geen punt is dat op zichzelf een bericht waard is, en "tijdloos" op true als het gekozen punt alleen uitlegt hoe iets werkt.
+"kern": het gekozen punt in één Nederlandse zin van hoogstens 15 woorden. "reden": in één Nederlandse zin waarom wel of niet.
+Antwoord uitsluitend met JSON: {"kern":"","soort":"verandering","thema":"overig","verkiezingen":[],"nieuws":{"ja":false,"citaat":""},"datum":{"ja":false,"citaat":"","dag":""},"particulier":{"ja":false,"citaat":""},"merkbaar":{"ja":false,"citaat":""},"overzicht":false,"tijdloos":false,"reden":""}`;
 
 const vlak = (t: string) => normaliseer(t).replace(/[’‘`´]/g, "'").replace(/[«»"“”]/g, "").replace(/[\s\u00a0\u202f]+/g, " ").replace(/ ([.,;:!?)%€])/g, "$1").trim();
 /** Staat het citaat letterlijk op de pagina? Alleen spaties, aanhalingstekens, accenten en hoofdletters mogen verschillen. */
@@ -131,7 +149,11 @@ export function leesOordeel(ruw: string, p: Pagina, nu: number): Oordeel | null 
   const citaten: Oordeel["citaten"] = {};
   const kern = String(j.kern || "").trim().slice(0, 200), modelReden = String(j.reden || "").trim().slice(0, 300);
   const dag = /^\d{4}-\d{2}-\d{2}$/.test(String(eis("datum").dag || "")) ? String(eis("datum").dag) : null;
-  const nee = (reden: string): Oordeel => ({ ja: false, reden: modelReden ? `${reden} (model: ${modelReden})` : reden, kern, datum: dag, citaten });
+  const soort = j.soort === "termijn" ? "termijn" : "verandering";
+  const over = [kern, ...EISEN.map((e) => String(eis(e).citaat ?? ""))].join(" ");
+  // Verkiezingen herkent de code ook zelf, zodat een verkeerd thema de stemregel niet omzeilt.
+  const thema: Thema = /verkiezing|stemm|stembus|volmacht|election|electeur|electora|scrutin|procuration de vote/.test(normaliseer(over)) ? "stemmen" : (THEMAS as readonly string[]).includes(String(j.thema)) ? (j.thema as Thema) : "overig";
+  const nee = (reden: string): Oordeel => ({ ja: false, reden: modelReden ? `${reden} (model: ${modelReden})` : reden, kern, datum: dag, citaten, soort, thema });
   for (const e of EISEN) if (eis(e).citaat) citaten[e] = String(eis(e).citaat).slice(0, 600);
   if (j.overzicht === true) return nee("overzichtslijst");
   for (const e of EISEN) if (!eis(e).ja) return nee(`eis "${e}" niet gehaald`);
@@ -139,11 +161,98 @@ export function leesOordeel(ruw: string, p: Pagina, nu: number): Oordeel | null 
   for (const e of EISEN) if (!citaatStaatErin(citaten[e] || "", p)) return nee(`eis "${e}": citaat staat niet letterlijk op de pagina`);
   if (!dag || !Number.isFinite(Date.parse(dag))) return nee("geen bruikbare datum");
   if (!datumInCitaat(dag, citaten.datum!)) return nee(`datum ${dag} staat niet in het citaat`);
+  if (thema === "stemmen") {
+    const lijst = Array.isArray(j.verkiezingen) ? j.verkiezingen.map((x) => normaliseer(String(x))) : [];
+    if (!lijst.length || lijst.some((x) => !/municipal|communal|europeen|gemeenteraad|europese/.test(x))) return nee("stemnieuws: alleen bij gemeenteraads- of Europese verkiezingen mogen Nederlanders en Belgen stemmen");
+  }
+  if (soort === "termijn") {
+    if (Date.parse(dag) < Date.parse(new Date(nu).toISOString().slice(0, 10))) return nee(`termijn ${dag} is al voorbij`);
+    if (Date.parse(dag) > nu + TERMIJN_DAGEN * DAG) return nee(`termijn ${dag} is meer dan zes weken weg`);
+  }
   const eind = new Date(nu);
   eind.setUTCMonth(eind.getUTCMonth() + DATUM_VOORUIT_MAANDEN);
   if (Date.parse(dag) < Date.parse(dagStart(nu)) - DATUM_TERUG_DAGEN * DAG) return nee(`datum ${dag} is langer dan ${DATUM_TERUG_DAGEN} dagen voorbij`);
   if (Date.parse(dag) > eind.getTime()) return nee(`datum ${dag} is meer dan ${DATUM_VOORUIT_MAANDEN} maanden weg`);
-  return { ja: true, reden: modelReden, kern, datum: dag, citaten };
+  return { ja: true, reden: modelReden, kern, datum: dag, citaten, soort, thema };
+}
+
+// ---- Voor wie geldt het ---------------------------------------------------------------------------------------------------------------
+/** Bij deze thema's is onzeker niet plaatsen: daar verschilt het recht of de plicht naar woonplaats of nationaliteit. */
+const GEVOELIG: readonly Thema[] = ["belasting", "stemmen", "zorg", "uitkering", "nationaliteit"];
+/** Vaste pagina's per thema, naast de links op de pagina zelf. Aanleiding: het voorschot op aftrekposten is er in beginsel niet voor niet-ingezetenen (keuring 30-12-2026). */
+const VASTE_PAGINAS: Partial<Record<Thema, string[]>> = { belasting: ["https://www.impots.gouv.fr/international-particulier/questions/mes-charges-reductions-et-credits-dimpots-sont-ils-pris-en"] };
+export const MAX_BEWIJSPAGINAS = 4;
+export const GROEPEN = ["inwoner", "niet_ingezetene"] as const;
+type Groep = (typeof GROEPEN)[number];
+export interface Lezers {
+  ok: boolean; reden: string;
+  groepen: Record<Groep, { uitkomst: "ja" | "nee" | "onzeker"; uitleg: string; bron: string | null; citaat: string }>;
+}
+export interface Bewijs { url: string; titel: string; tekst: string }
+
+export const SYSTEEM_LEZERS = `Je controleert voor wie een maatregel van de Franse overheid geldt. De lezers zijn Nederlanders en Belgen zonder Franse nationaliteit, in twee groepen:
+- inwoner: woont vast in Frankrijk en is daar fiscaal inwoner.
+- niet_ingezetene: woont in Nederland of België en heeft een tweede huis in Frankrijk (soms verhuurd).
+Je krijgt het nieuws, de pagina (bron 0) en soms andere officiële pagina's (bron 1 en verder). Bepaal per groep: "ja" (het geldt voor een gewoon lid van die groep, of voor het deel dat aan de genoemde voorwaarde voldoet), "nee" (het geldt niet voor die groep, of alleen in een uitzondering) of "onzeker" (de bronnen zeggen het niet en het volgt ook niet uit de aard van de maatregel). Een prijs in een winkel of een tarief geldt voor iedereen die het koopt. Bij belasting, aftrek, zorg, uitkeringen, stemmen en papieren hangt het vaak af van woonplaats, verzekering of nationaliteit: zeg daar alleen ja of nee als een zin uit de bronnen het laat zien, en geef die zin als citaat. Bij twijfel altijd "onzeker".
+"citaat": letterlijk en ononderbroken uit de bron met dat nummer (15 tot 250 tekens, Frans, zonder dubbele aanhalingstekens); leeg als er geen is. "uitleg": hoogstens 20 Nederlandse woorden, met de voorwaarde of uitzondering die de lezer moet kennen; alleen wat in de bronnen staat, niets uit eigen kennis.
+Antwoord uitsluitend met JSON: {"inwoner":{"uitkomst":"onzeker","bron":0,"citaat":"","uitleg":""},"niet_ingezetene":{"uitkomst":"onzeker","bron":0,"citaat":"","uitleg":""}}`;
+
+/** Leest de lezerscontrole en kijkt haar na: bij een gevoelig thema wordt ja of nee zonder letterlijk citaat "onzeker". Null bij een onbruikbaar antwoord. */
+export function leesLezers(ruw: string, thema: Thema, bronnen: Bewijs[]): Lezers | null {
+  const j = haalJson<Record<string, Record<string, unknown>>>(ruw);
+  if (!j || GROEPEN.some((g) => !["ja", "nee", "onzeker"].includes(String(j[g]?.uitkomst)))) return null;
+  const gevoelig = GEVOELIG.includes(thema);
+  const groepen = {} as Lezers["groepen"];
+  for (const g of GROEPEN) {
+    const x = j[g], bron = bronnen[Number(x.bron)] as Bewijs | undefined, citaat = String(x.citaat || "").slice(0, 600);
+    const bewezen = !!bron && citaatStaatErin(citaat, bron);
+    groepen[g] = { uitkomst: gevoelig && !bewezen ? "onzeker" : (x.uitkomst as "ja" | "nee" | "onzeker"), uitleg: String(x.uitleg || "").slice(0, 300), bron: bewezen ? bron!.url : null, citaat: bewezen ? citaat : "" };
+  }
+  const onzeker = GROEPEN.filter((g) => groepen[g].uitkomst === "onzeker");
+  if (gevoelig && onzeker.length) return { ok: false, groepen, reden: `voor wie: onzeker voor ${onzeker.map((g) => GROEP_NAAM[g]).join(" en ")} (${thema})` };
+  if (!GROEPEN.some((g) => groepen[g].uitkomst === "ja")) return { ok: false, groepen, reden: "voor wie: geldt voor geen van beide lezersgroepen zeker" };
+  return { ok: true, groepen, reden: "" };
+}
+const GROEP_NAAM: Record<Groep, string> = { inwoner: "wie vast in Frankrijk woont", niet_ingezetene: "wie in Nederland of België woont en een tweede huis in Frankrijk heeft" };
+
+/** Zegt een zin in de tekst dat het voor deze groep niet geldt? */
+function sluitUit(tekst: string, g: Groep): boolean {
+  const wie = g === "niet_ingezetene" ? /tweede (?:huis|woning)|niet-ingezeten|(?:buiten|niet (?:vast )?in) frankrijk|in nederland|in belgie|fiscaal inwoner|hoofdverblijf/ : /hoofdverblijf|vast in frankrijk|woon|inwoner/;
+  return tekst.split(/(?<=[.!?])\s+|\n+/).map(normaliseer).some((z) => wie.test(z) && /\b(?:niet|geen|alleen|uitsluitend)\b/.test(z));
+}
+const OVERZEE = /outre-mer|guadeloupe|martinique|guyane|reunion|mayotte|saint-pierre|saint-martin|saint-barth/;
+/** Vaste controles in code voor een overheidsbericht: lengte, vasteland, overzee en de groep waarvoor het niet geldt. */
+export function berichtControle(p: Pick<Pagina, "tekst">, l: Lezers, thema: Thema): (s: { kop: string; samenvatting: string; tekst: string }) => string[] {
+  const bron = normaliseer(p.tekst);
+  // Een eigen datum of bedrag voor overzee, met de opsomming eronder.
+  const eigenOverzee = bron.replace(/\n- /g, " - ").split("\n").some((a) => OVERZEE.test(a) && (franseDatums(a).some((d) => d.d) || /\d ?(?:€|%)/.test(a) || /dates differentes|baisse|specifique/.test(a)));
+  return (s) => {
+    const uit: string[] = [], alles = normaliseer(`${s.kop}\n${s.samenvatting}\n${s.tekst}`);
+    const n = s.tekst.split(/\s+/).filter(Boolean).length;
+    if (s.kop.length > MAX_KOP) uit.push(`kop telt ${s.kop.length} tekens, hoogstens ${MAX_KOP}: maak er een kop van vijf of zes woorden van`);
+    if (n < WOORDEN[0] || n > WOORDEN[1]) uit.push(`tekst telt ${n} woorden, moet ${WOORDEN[0]} tot ${WOORDEN[1]} zijn${n > WOORDEN[1] ? `: schrap minstens ${n - WOORDEN[1] + 10} woorden door hele zinnen weg te laten, eerst achtergrond, bijzaken en uitzonderingen die bijna niemand raken` : ""}`);
+    if (/vasteland|moederland/.test(alles) && !/continental/.test(bron)) uit.push("schrijf niet vasteland of moederland maar Europees Frankrijk (met Corsica)");
+    if (eigenOverzee && !/overzee|guadeloupe|martinique|guyana|reunion|mayotte|saint-/.test(alles)) uit.push("de pagina maakt onderscheid met de overzeese gebieden: noem dat in één zin");
+    for (const g of GROEPEN) if (l.groepen[g].uitkomst === "nee" && !sluitUit(`${s.samenvatting}\n${s.tekst}`, g)) uit.push(`zeg in de tekst dat het niet geldt voor ${GROEP_NAAM[g]}`);
+    if (thema === "belasting" && l.groepen.niet_ingezetene.uitkomst !== "ja" && /\bbelastingplichtig/.test(alles)) uit.push("schrijf niet belastingplichtig: ook iemand zonder woonplaats in Frankrijk kan dat zijn");
+    return uit;
+  };
+}
+
+/** Schrijfregels voor een kort overheidsbericht; ze gaan voor op de algemene opdracht. */
+export function schrijfOpdracht(o: Pick<Oordeel, "kern" | "soort" | "thema">, l: Lezers): string {
+  // Geldt het gewoon voor iedereen (een winkelprijs), dan hoeft de tekst daar niets over te zeggen: elke toevoeging staat niet in de bron.
+  const iedereen = !GEVOELIG.includes(o.thema) && GROEPEN.every((g) => l.groepen[g].uitkomst === "ja");
+  const wie = iedereen ? "- het geldt voor iedereen; zeg niets over nationaliteit, woonplaats of een tweede huis" : GROEPEN.map((g) => `- ${GROEP_NAAM[g]}: ${l.groepen[g].uitkomst === "ja" ? "geldt" : l.groepen[g].uitkomst === "nee" ? "geldt NIET" : "staat niet vast, beweer hier niets over"}${l.groepen[g].uitleg ? ` (${l.groepen[g].uitleg})` : ""}`).join("\n");
+  return `VOOR DIT BERICHT GELDEN DEZE REGELS; ze gaan voor op de regels hierboven:
+a. Schrijf alleen over dit punt: ${o.kern} Andere onderwerpen op de pagina laat je weg.
+b. De tekst heeft zes of zeven korte zinnen in twee alinea's, samen 100 tot 150 woorden; mik op 120. Kies wat telt en laat de rest weg, ook als het op de pagina staat. De kop telt vijf of zes woorden en hoogstens ${MAX_KOP} tekens.
+c. Begin met wat de lezer merkt of moet doen, met ${o.soort === "termijn" ? "de uiterste datum" : "de datum"} en het bedrag als die er zijn. Volg niet de volgorde van de pagina. Geen slotalinea "Wat betekent dit voor jou". Laat achtergrond, toezicht, geschiedenis van de wet en herhaling weg.
+d. Voor wie het geldt, nagekeken in officiële bronnen:
+${wie}
+${iedereen ? "" : "Zeg in de eerste of tweede alinea voor wie het niet geldt. "} Schrijf nooit alsof iets voor iedereen geldt ("wie belasting betaalt", "wie in Frankrijk ...") als dat hierboven niet staat.
+e. "France métropolitaine" of "métropole" is Europees Frankrijk met Corsica, nooit het vasteland. Heeft de pagina andere data of bedragen voor overzeese gebieden of enkele departementen, zeg dat dan in één zin.
+f. "Jusqu'au 10" is tot en met de tiende. Bij "à minuit" schrijf je tot het einde van die dag. De naam van een menu, formulier of dienst geef je ook in het Frans, hoogstens twee keer. Schrijf nooit een webadres: impots.gouv.fr heet "de site van de Franse belastingdienst".`;
 }
 
 // ---- Dubbel ---------------------------------------------------------------------------------------------------------------------------
@@ -187,6 +296,23 @@ export async function zoekDubbel(nieuws: { titel: string; kern: string }, bekend
   throw new Error("dubbelcontrole: onbruikbaar antwoord");
 }
 
+// ---- Bestaand bericht nakijken -------------------------------------------------------------------------------------------------------
+export interface Afwijking { zin: string; pagina: string; nu: string }
+export const SYSTEEM_BIJWERKEN = `Een pagina van de Franse overheid is bijgewerkt nadat wij er een bericht over schreven. Vergelijk ons bericht met de pagina van nu. Noem elke zin in ons bericht die volgens de pagina niet meer klopt: een andere datum, een ander bedrag, een andere voorwaarde, of iets dat is vervallen of besloten. Wat de pagina niet noemt telt niet, andere woorden voor hetzelfde ook niet, en een zin die nog waar is maar minder precies dan de pagina evenmin. Zet "nog_waar" op true als de zin op zichzelf nog klopt.
+Antwoord uitsluitend met JSON: {"afwijkingen":[{"nog_waar":false,"zin":"de hele zin, letterlijk uit ons bericht","pagina":"de zin die nu op de pagina staat, letterlijk in het Frans, zonder dubbele aanhalingstekens","nu":"wat er nu geldt, in één Nederlandse zin"}]}. Klopt alles nog, geef dan een lege lijst.`;
+/** De zinnen die niet meer kloppen; beide citaten zijn in code nagekeken. Een onbruikbaar antwoord is een fout, geen lege lijst. */
+export async function vergelijkBericht(b: { kop: string; samenvatting: string; tekst: string }, p: Pagina, client: ModelClient): Promise<Afwijking[]> {
+  const user = `ONS BERICHT\nKop: ${b.kop}\nSamenvatting: ${b.samenvatting}\nTekst:\n${b.tekst}\n\nPAGINA (bijgewerkt op ${p.bijgewerkt ?? p.gepubliceerd})\n${p.titel}\n${p.tekst}`;
+  for (let n = 0; n < 2; n++) {
+    const j = haalJson<{ afwijkingen?: unknown }>(await client.tekst({ label: "bijwerken", model: modelSynthese(), system: SYSTEEM_BIJWERKEN, user, maxTokens: 1500 }));
+    if (!j || !Array.isArray(j.afwijkingen)) continue;
+    const ons = { titel: `${b.kop}\n${b.samenvatting}`, tekst: b.tekst };
+    return (j.afwijkingen as Record<string, unknown>[]).filter((x) => x?.nog_waar !== true).map((x) => ({ zin: String(x?.zin || ""), pagina: String(x?.pagina || ""), nu: String(x?.nu || "").slice(0, 300) }))
+      .filter((x) => citaatStaatErin(x.zin, ons) && citaatStaatErin(x.pagina, p));
+  }
+  throw new Error("bijwerken: onbruikbaar antwoord");
+}
+
 // ---- De stap --------------------------------------------------------------------------------------------------------------------------
 export const UITKOMSTEN = ["afgewezen", "al een bericht", "bestaand bericht bijwerken", "dubbel", "wacht", "geschreven", "tegengehouden", "fout"] as const;
 /** Eén item in de stapdetails; hieruit leest een volgende ronde wat al behandeld is (er is geen tabel). */
@@ -196,6 +322,9 @@ export interface Regel {
   bericht?: { kop: string; samenvatting: string; tekst: string; categorie: string; relevantie: number; bronregel: string };
   controle?: { poortEersteVersie: string[]; feiten: { ernstig: number; klein: number; punten: Feitfout[] }[]; slot: string[] };
   berichtId?: string;
+  lezers?: Lezers;
+  /** Alleen bij "bestaand bericht bijwerken": de zinnen die niet meer kloppen, met wat de pagina nu zegt. */
+  bijwerken?: Afwijking[];
 }
 export interface Opties {
   opslag: Opslag; client: ModelClient | null; cfg: MotorConfig; nu: number;
@@ -217,6 +346,7 @@ export function bronregel(p: Pick<Pagina, "gepubliceerd" | "bijgewerkt">): strin
   return `Bron: Service-Public, bijgewerkt ${d} ${NL_MAAND[m - 1]} ${j}`;
 }
 const artikelId = (url: string) => (url.match(/\/actualites\/(A\d+)/) || [])[1] ?? null;
+const aantalZinnen = (a: Afwijking[] | undefined) => (a?.length ? `${a.length} ${a.length === 1 ? "zin klopt" : "zinnen kloppen"} niet meer` : "geen zin gevonden die niet meer klopt");
 const kort = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 200);
 
 /** Modelkosten van deze kalendermaand (Franse tijd) in dollar, uit de stap `verbruik` van de bewaarde rondes. */
@@ -281,7 +411,7 @@ export async function draaiOverheidsbericht(o: Opties, stand: OverheidsberichtSt
   const inBeeld = (await opslag.berichtenVoorRedactie(new Date(nu - DUBBEL_DAGEN * DAG).toISOString(), 1000)).filter((b) => b.status === "gepubliceerd" && Date.parse(b.gepubliceerdOp) <= nu);
   const bekend: Bekend[] = [...inBeeld.map((b) => ({ kop: b.kop, tekst: b.samenvatting, koppen: b.bronnen.map((x) => x.origineleKop).join(" "), datum: b.gepubliceerdOp })), ...geschreven];
   const vanOns = await opslag.berichtenMetBronUrl(open.map((i) => artikelId(i.url)).filter((x): x is string => !!x));
-  const keuze: { regel: Regel; pagina: Pagina; item: BronItem }[] = [];
+  const keuze: { regel: Regel; pagina: Pagina; item: BronItem; bewijs: Bewijs[] }[] = [];
 
   const mislukt = (r: Regel, e: unknown) => {
     const tijd = kort(e) === "tijdbudget op", v = eerder.get(r.url);
@@ -296,21 +426,29 @@ export async function draaiOverheidsbericht(o: Opties, stand: OverheidsberichtSt
     const vooraf = besteed();
     try {
       const p = await haalPaginaServicePublic(item.url, o.fetchFn);
-      Object.assign(regel, { gepubliceerd: p.gepubliceerd, bijgewerkt: p.bijgewerkt });
+      Object.assign(regel, { titel: regel.titel || p.titel, gepubliceerd: p.gepubliceerd, bijgewerkt: p.bijgewerkt });
       const laatste = p.bijgewerkt ?? p.gepubliceerd;
       const eigen = vanOns.filter((b) => b.url.includes(`/actualites/${artikelId(item.url)}`) && Date.parse(b.gepubliceerdOp) <= nu);
       const live = eigen.find((b) => b.status === "gepubliceerd" && b.redactie !== "weg");
       if (live) {
         const nieuwer = Date.parse(laatste) > Date.parse(live.gepubliceerdOp);
         regel.berichtId = live.berichtId;
-        zet(nieuwer ? "bestaand bericht bijwerken" : "al een bericht", `"${live.kop}" is al geplaatst uit deze pagina${nieuwer ? `; de pagina is daarna bijgewerkt op ${laatste}` : ""}`);
+        if (nieuwer) {
+          const b = await opslag.redactieBericht(live.berichtId);
+          regel.bijwerken = b ? await vergelijkBericht(b, p, client) : [];
+        }
+        zet(nieuwer ? "bestaand bericht bijwerken" : "al een bericht", `"${live.kop}" is al geplaatst uit deze pagina${nieuwer ? `; de pagina is daarna bijgewerkt op ${laatste}, ${aantalZinnen(regel.bijwerken)}` : ""}`);
         continue;
       }
       if (eigen.some((b) => b.redactie === "weg")) { zet("afgewezen", "de redactie haalde een bericht over deze pagina weg"); continue; }
       const v = eerder.get(item.url);
       if (v?.uitkomst === "geschreven" || v?.uitkomst === "bestaand bericht bijwerken") {
         // Proefstand: het proefbericht staat niet op de site, maar zou er bij stand aan wel staan.
-        zet("bestaand bericht bijwerken", `over deze pagina is al een proefbericht geschreven${v.bericht ? ` ("${v.bericht.kop}")` : ""}; de pagina is bijgewerkt op ${laatste}`);
+        if (v.bericht) {
+          regel.bericht = v.bericht; // meenemen, zodat een volgende wijziging weer te vergelijken is
+          regel.bijwerken = await vergelijkBericht(v.bericht, p, client);
+        }
+        zet("bestaand bericht bijwerken", `over deze pagina is al een proefbericht geschreven${v.bericht ? ` ("${v.bericht.kop}")` : ""}; de pagina is bijgewerkt op ${laatste}, ${aantalZinnen(regel.bijwerken)}`);
         continue;
       }
       const oud = Date.parse(p.gepubliceerd) < nu - OUD_DAGEN * DAG;
@@ -325,11 +463,21 @@ export async function draaiOverheidsbericht(o: Opties, stand: OverheidsberichtSt
       }
       regel.oordeel = oordeel;
       if (!oordeel.ja) { zet("afgewezen", oordeel.reden); continue; }
-      if (oud && !alineaHeeftDatum(oordeel.citaten.verandert!, p)) { zet("afgewezen", `oude pagina (gepubliceerd ${p.gepubliceerd}): de verandering heeft in de tekst geen datum`); continue; }
+      if (oud && !alineaHeeftDatum(oordeel.citaten.nieuws!, p)) { zet("afgewezen", `oude pagina (gepubliceerd ${p.gepubliceerd}): de verandering heeft in de tekst geen datum`); continue; }
       const dubbel = await zoekDubbel({ titel: p.titel, kern: oordeel.kern }, bekend, client);
       if (dubbel) { zet("dubbel", `staat al op de site: "${dubbel}"`); continue; }
+      // Voor wie geldt het? Vóór het schrijven, met de officiële pagina's waar deze pagina naar verwijst.
+      const bewijs: Bewijs[] = [{ url: item.url, titel: p.titel, tekst: p.tekst }];
+      const adressen = [...(VASTE_PAGINAS[oordeel.thema] ?? []), ...p.links].slice(0, MAX_BEWIJSPAGINAS);
+      for (const x of await Promise.all(adressen.map((u) => haalPagina(u, o.fetchFn).catch(() => null)))) if (x) bewijs.push({ url: x.url, titel: x.titel, tekst: x.tekst });
+      let lezers: Lezers | null = oordeel === v?.oordeel && v.lezers?.ok ? v.lezers : null;
+      const vraag = `Nieuws: ${oordeel.kern}\nBewijs op de pagina: ${Object.values(oordeel.citaten).join(" / ")}\n\n${bewijs.map((b, n) => `BRON ${n}: ${b.titel}\n${b.tekst}`).join("\n\n")}`;
+      for (let n = 0; n < 2 && !lezers; n++) lezers = leesLezers(await client.tekst({ label: "lezers", model: modelControle(), system: SYSTEEM_LEZERS, user: vraag, maxTokens: 3000 }), oordeel.thema, bewijs);
+      if (!lezers) throw new Error("lezerscontrole: onbruikbaar antwoord");
+      regel.lezers = lezers;
+      if (!lezers.ok) { zet("afgewezen", lezers.reden); continue; }
       zet("wacht", "gekozen, nog niet geschreven");
-      keuze.push({ regel, pagina: p, item });
+      keuze.push({ regel, pagina: p, item, bewijs });
     } catch (e) {
       mislukt(regel, e);
     } finally {
@@ -341,26 +489,36 @@ export async function draaiOverheidsbericht(o: Opties, stand: OverheidsberichtSt
   keuze.sort((a, b) => a.regel.oordeel!.datum!.localeCompare(b.regel.oordeel!.datum!));
   for (const k of keuze) {
     if (vandaag >= MAX_PER_DAG || o.verlopen?.()) break;
-    const { regel, pagina, item } = k;
+    const { regel, pagina, item, bewijs } = k, oordeel = regel.oordeel!, lezers = regel.lezers!;
     const vooraf = besteed();
     try {
-      const c: Cluster = { sleutel: item.url, items: [{ ...item, titel: pagina.titel, samenvatting: ontsnap(ontsnap(item.samenvatting)), gepubliceerdOp: `${pagina.bijgewerkt ?? pagina.gepubliceerd}T08:00:00.000Z`, artikelTekst: pagina.tekst }] };
-      const eerste = await synthetiseer(c, client);
+      const c: Cluster = { sleutel: item.url, items: [{ ...item, titel: pagina.titel, samenvatting: ontsnap(ontsnap(item.samenvatting)), gepubliceerdOp: `${pagina.bijgewerkt ?? pagina.gepubliceerd}T08:00:00.000Z`, artikelTekst: pagina.tekst }], opdracht: schrijfOpdracht(oordeel, lezers), controle: berichtControle(pagina, lezers, oordeel.thema) };
+      // De officiële pagina die bewijst voor wie het geldt hoort bij de bronnen, ook voor de feitencontrole.
+      for (const b of bewijs.slice(1)) if (GROEPEN.some((g) => lezers.groepen[g].bron === b.url)) c.items.push({ ...c.items[0], url: b.url, bronNaam: b.url.includes("impots.gouv.fr") ? "impots.gouv.fr" : item.bronNaam, titel: b.titel, samenvatting: "", artikelTekst: b.tekst });
+      let eerste = await synthetiseer(c, client);
       if (!eerste) { Object.assign(regel, { uitkomst: "afgewezen", reden: "schrijfmodel: te weinig inhoud of geen nieuwsfeit" }); continue; }
       const bericht = (s: Synthese) => ({ kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, relevantie: s.relevantie, bronregel: bronregel(pagina) });
       regel.bericht = bericht(eerste);
       // De gewone score telt hier niet (één bron en een datum op middernacht halen de drempel nooit); de relevantie-eis wel.
       if (eerste.relevantie < o.cfg.minRelevantie) { Object.assign(regel, { uitkomst: "afgewezen", reden: `relevantie ${eerste.relevantie}, onder ${o.cfg.minRelevantie}` }); continue; }
+      const vormEerste = kwaliteitsPoort(eerste, c, o.cfg).redenen;
+      // Lengte en kop: gericht laten bijwerken met de eigen vorige versie erbij. De gewone herkansing schrijft opnieuw en komt weer te lang uit (gemeten 30-12-2026).
+      for (let n = 0, punten = vormEerste; n < MAX_INKORTEN && punten.length; n++) {
+        const beter = leesSynthese(await client.tekst({ label: "inkorten", model: modelSynthese(), system: systeemSynthese(c), user: `${bouwInvoer(c)}${verbeterOpdracht(eerste, punten, true)}`, maxTokens: 4000, bewaar: "systeem" }));
+        if (!beter) break;
+        eerste = { ...eerste, kop: beter.kop, samenvatting: beter.samenvatting, tekst: beter.tekst };
+        punten = kwaliteitsPoort(eerste, c, o.cfg).redenen;
+      }
       const feiten: NonNullable<Regel["controle"]>["feiten"] = [];
       const volg: ModelClient = { tekst: async (a) => {
         const t = await client.tekst(a);
-        const f = a.label === "feitencontrole" ? leesFeiten(t, 1) : null;
+        const f = a.label === "feitencontrole" ? leesFeiten(t, c.items.length) : null;
         if (f) feiten.push({ ernstig: f.fouten.filter((x) => x.ernst === "ernstig").length, klein: f.fouten.filter((x) => x.ernst === "klein").length, punten: f.fouten });
         return t;
       } };
       const { s, uitslag } = await o.controleer(eerste, c, volg);
       regel.bericht = bericht(s);
-      regel.controle = { poortEersteVersie: kwaliteitsPoort(eerste, c, o.cfg).redenen, feiten, slot: uitslag.redenen };
+      regel.controle = { poortEersteVersie: vormEerste, feiten, slot: uitslag.redenen };
       vandaag += 1;
       // Zonder een geslaagde feitencontrole in deze ronde wordt er nooit geplaatst.
       if (!uitslag.ok || uitslag.redenen.length || !feiten.length) { Object.assign(regel, { uitkomst: "tegengehouden", reden: uitslag.redenen.join("; ") || "niet gecontroleerd" }); continue; }
