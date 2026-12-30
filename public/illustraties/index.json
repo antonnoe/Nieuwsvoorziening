@@ -6973,6 +6973,480 @@
    ],
    "svg": "/illustraties/economie-dag-belastingdatum-fr.svg",
    "png": "/illustraties/economie-dag-belastingdatum-fr.png"
+  },
+  {
+   "id": "toerisme-dag-crepes-chandeleur-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Crêpes bakken",
+   "beschrijving": "Kok gooit een crêpe omhoog boven het fornuis, een tweede hangt over de lamp, met een hoge stapel op een bord. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner crêpes",
+    "dagbanner chandeleur",
+    "dagbanner maria-lichtmis"
+   ],
+   "svg": "/illustraties/toerisme-dag-crepes-chandeleur-fr.svg",
+   "png": "/illustraties/toerisme-dag-crepes-chandeleur-fr.png"
+  },
+  {
+   "id": "toerisme-dag-carnaval-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Carnaval",
+   "beschrijving": "Praalwagen met een grote lachende nar in een straat vol confetti, slingers en verklede feestvierders. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner carnaval",
+    "dagbanner mardi gras"
+   ],
+   "svg": "/illustraties/toerisme-dag-carnaval-fr.svg",
+   "png": "/illustraties/toerisme-dag-carnaval-fr.png"
+  },
+  {
+   "id": "toerisme-dag-valentijn-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Valentijnsdag",
+   "beschrijving": "Stel aan een tafeltje met wijn en een roos voor een verlicht restaurant, met een hartjesballon en een kat met een vis. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner valentijnsdag"
+   ],
+   "svg": "/illustraties/toerisme-dag-valentijn-fr.svg",
+   "png": "/illustraties/toerisme-dag-valentijn-fr.png"
+  },
+  {
+   "id": "toerisme-dag-skivakantie-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Skivakantie",
+   "beschrijving": "Skiër ondersteboven in de sneeuw, stoeltjeslift, bergen en een houten chalet. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner skivakantie",
+    "dagbanner wintersportvakantie"
+   ],
+   "svg": "/illustraties/toerisme-dag-skivakantie-fr.svg",
+   "png": "/illustraties/toerisme-dag-skivakantie-fr.png"
+  },
+  {
+   "id": "toerisme-dag-grootmoederdag-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Grootmoederdag",
+   "beschrijving": "Oma breit in een rode stoel een heel lange sjaal, met een kat, tulpen en een theepot. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner grootmoederdag",
+    "dagbanner fête des grands-mères"
+   ],
+   "svg": "/illustraties/toerisme-dag-grootmoederdag-fr.svg",
+   "png": "/illustraties/toerisme-dag-grootmoederdag-fr.png"
+  },
+  {
+   "id": "toerisme-dag-aprilvis-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "1 april, poisson d’avril",
+   "beschrijving": "Man met baret die niet weet dat er papieren vissen op zijn rug hangen, met lachende kinderen en een hond. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner 1 april",
+    "dagbanner poisson d'avril"
+   ],
+   "svg": "/illustraties/toerisme-dag-aprilvis-fr.svg",
+   "png": "/illustraties/toerisme-dag-aprilvis-fr.png"
+  },
+  {
+   "id": "toerisme-dag-pasen-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Pasen",
+   "beschrijving": "Vliegende paasklokken, chocolade-eieren in een mand, een kip op een chocolade-ei en bloeiende bomen. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner pasen",
+    "dagbanner paasklokken"
+   ],
+   "svg": "/illustraties/toerisme-dag-pasen-fr.svg",
+   "png": "/illustraties/toerisme-dag-pasen-fr.png"
+  },
+  {
+   "id": "algemeen-dag-zomertijd-fr",
+   "categorie": "algemeen",
+   "groep": "dagbanners",
+   "naam": "De zomertijd begint",
+   "beschrijving": "Grote klok waarvan de wijzer vooruit gaat, een haan met slaapmuts, een vliegende pantoffel en een opkomende zon. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner zomertijd"
+   ],
+   "svg": "/illustraties/algemeen-dag-zomertijd-fr.svg",
+   "png": "/illustraties/algemeen-dag-zomertijd-fr.png"
+  },
+  {
+   "id": "toerisme-dag-koningsdag-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Koningsdag in Frankrijk",
+   "beschrijving": "Vrijmarktkleed met klompen, theepot en teddybeer op een Frans dorpsplein, oranje slingers en een buurman met stokbrood. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "nl",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner koningsdag"
+   ],
+   "svg": "/illustraties/toerisme-dag-koningsdag-nl.svg",
+   "png": "/illustraties/toerisme-dag-koningsdag-nl.png"
+  },
+  {
+   "id": "toerisme-dag-meiklokjes-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Meiklokjes op 1 mei",
+   "beschrijving": "Kraampje vol potten met lelietjes-van-dalen, een klant achter een reusachtig boeket en een hommel. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner 1 mei",
+    "dagbanner muguet",
+    "dagbanner lelietjes-van-dalen"
+   ],
+   "svg": "/illustraties/toerisme-dag-meiklokjes-fr.svg",
+   "png": "/illustraties/toerisme-dag-meiklokjes-fr.png"
+  },
+  {
+   "id": "algemeen-dag-bevrijding-herdenking-fr",
+   "categorie": "algemeen",
+   "groep": "dagbanners",
+   "naam": "Herdenking en bevrijding",
+   "beschrijving": "Gedenkteken met een krans tussen de Franse en de Nederlandse vlag, een brandende vlam, klaprozen en korenbloemen. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner 8 mei",
+    "dagbanner dodenherdenking",
+    "dagbanner bevrijdingsdag"
+   ],
+   "svg": "/illustraties/algemeen-dag-bevrijding-herdenking-fr.svg",
+   "png": "/illustraties/algemeen-dag-bevrijding-herdenking-fr.png"
+  },
+  {
+   "id": "toerisme-dag-moederdag-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Moederdag",
+   "beschrijving": "Ontbijt op bed met aangebrande toast, een croissant, bloemen en een scheve taart. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner moederdag"
+   ],
+   "svg": "/illustraties/toerisme-dag-moederdag-fr.svg",
+   "png": "/illustraties/toerisme-dag-moederdag-fr.png"
+  },
+  {
+   "id": "toerisme-dag-fete-de-la-musique-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Fête de la musique",
+   "beschrijving": "Straatband op een podium met lampjes in de avond, dansende buren en een zingende kat op het dak. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner fête de la musique"
+   ],
+   "svg": "/illustraties/toerisme-dag-fete-de-la-musique-fr.svg",
+   "png": "/illustraties/toerisme-dag-fete-de-la-musique-fr.png"
+  },
+  {
+   "id": "economie-dag-zomersoldes-fr",
+   "categorie": "economie en ondernemen",
+   "groep": "dagbanners",
+   "naam": "Zomersoldes",
+   "beschrijving": "Klant met een stapel zonnehoeden en volle tassen voor een winkel met zomerkleding. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner soldes d'été",
+    "dagbanner zomeruitverkoop"
+   ],
+   "svg": "/illustraties/economie-dag-zomersoldes-fr.svg",
+   "png": "/illustraties/economie-dag-zomersoldes-fr.png"
+  },
+  {
+   "id": "verkeer-dag-vertrek-zomervakantie-fr",
+   "categorie": "reizen en verkeer",
+   "groep": "dagbanners",
+   "naam": "Op weg naar de zomervakantie",
+   "beschrijving": "Volgeladen rode auto met een opblaaskrokodil op het dak en een hond uit het raam, langs lavendel en zee. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner vertrek zomervakantie",
+    "dagbanner drukte zomerverkeer"
+   ],
+   "svg": "/illustraties/verkeer-dag-vertrek-zomervakantie-fr.svg",
+   "png": "/illustraties/verkeer-dag-vertrek-zomervakantie-fr.png"
+  },
+  {
+   "id": "toerisme-dag-quatorze-juillet-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Quatorze juillet",
+   "beschrijving": "Bal op het dorpsplein met vuurwerk, vlaggetjes, dansende paren, een accordeonist en een dansende poedel. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner 14 juli",
+    "dagbanner quatorze juillet",
+    "dagbanner nationale feestdag"
+   ],
+   "svg": "/illustraties/toerisme-dag-quatorze-juillet-fr.svg",
+   "png": "/illustraties/toerisme-dag-quatorze-juillet-fr.png"
+  },
+  {
+   "id": "natuur-dag-vallende-sterren-fr",
+   "categorie": "natuur en rampen",
+   "groep": "dagbanners",
+   "naam": "Vallende sterren",
+   "beschrijving": "Twee mensen op een picknickkleed onder een nachtlucht met vallende sterren, met een slapende hond. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner vallende sterren",
+    "dagbanner perseïden"
+   ],
+   "svg": "/illustraties/natuur-dag-vallende-sterren-fr.svg",
+   "png": "/illustraties/natuur-dag-vallende-sterren-fr.png"
+  },
+  {
+   "id": "toerisme-dag-strand-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Zomer op het strand",
+   "beschrijving": "Twee badgasten onder een parasol en een grote meeuw die een frietje steelt. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner zomer op het strand"
+   ],
+   "svg": "/illustraties/toerisme-dag-strand-fr.svg",
+   "png": "/illustraties/toerisme-dag-strand-fr.png"
+  },
+  {
+   "id": "algemeen-dag-la-rentree-fr",
+   "categorie": "algemeen",
+   "groep": "dagbanners",
+   "naam": "La rentrée",
+   "beschrijving": "Kinderen met rugzakken gaan een dorpsschool in, een hond blijft teleurgesteld achter bij het hek. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner la rentrée",
+    "dagbanner eerste schooldag"
+   ],
+   "svg": "/illustraties/algemeen-dag-la-rentree-fr.svg",
+   "png": "/illustraties/algemeen-dag-la-rentree-fr.png"
+  },
+  {
+   "id": "toerisme-dag-druivenoogst-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "De druivenoogst",
+   "beschrijving": "Plukkers met een mand vol druiven tussen de wijnranken en een tractor met een volle kar. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner druivenoogst",
+    "dagbanner vendanges"
+   ],
+   "svg": "/illustraties/toerisme-dag-druivenoogst-fr.svg",
+   "png": "/illustraties/toerisme-dag-druivenoogst-fr.png"
+  },
+  {
+   "id": "toerisme-dag-rommelmarkt-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Rommelmarkt",
+   "beschrijving": "Kraam met een oude radio, een lamp en een vaas, een klant en een kat op een stoel. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner rommelmarkt",
+    "dagbanner vide-grenier"
+   ],
+   "svg": "/illustraties/toerisme-dag-rommelmarkt-fr.svg",
+   "png": "/illustraties/toerisme-dag-rommelmarkt-fr.png"
+  },
+  {
+   "id": "toerisme-dag-monumentendagen-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Monumentendagen",
+   "beschrijving": "Bezoekers in de rij voor een kasteel met open poort en een zwaaiend spookje in de toren. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner monumentendagen",
+    "dagbanner journées du patrimoine"
+   ],
+   "svg": "/illustraties/toerisme-dag-monumentendagen-fr.svg",
+   "png": "/illustraties/toerisme-dag-monumentendagen-fr.png"
+  },
+  {
+   "id": "politiek-dag-prinsjesdag-nl",
+   "categorie": "politiek",
+   "groep": "dagbanners",
+   "naam": "Prinsjesdag",
+   "beschrijving": "Gouden koets met twee paarden, de Nederlandse vlag en toeschouwers met uitbundige hoeden. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "nl",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner prinsjesdag"
+   ],
+   "svg": "/illustraties/politiek-dag-prinsjesdag-nl.svg",
+   "png": "/illustraties/politiek-dag-prinsjesdag-nl.png"
+  },
+  {
+   "id": "natuur-dag-paddenstoelen-fr",
+   "categorie": "natuur en rampen",
+   "groep": "dagbanners",
+   "naam": "Paddenstoelen en kastanjes",
+   "beschrijving": "Mand vol eekhoorntjesbrood in een herfstbos, kastanjes en een eekhoorn met een paddenstoel. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner paddenstoelen zoeken",
+    "dagbanner eekhoorntjesbrood"
+   ],
+   "svg": "/illustraties/natuur-dag-paddenstoelen-fr.svg",
+   "png": "/illustraties/natuur-dag-paddenstoelen-fr.png"
+  },
+  {
+   "id": "economie-dag-taxe-fonciere-fr",
+   "categorie": "economie en ondernemen",
+   "groep": "dagbanners",
+   "naam": "Aanslag taxe foncière",
+   "beschrijving": "Volle brievenbus, een huiseigenaar met rekenmachine en koffie voor een huis, en een slak met een huis op zijn rug. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner aanslag taxe foncière"
+   ],
+   "svg": "/illustraties/economie-dag-taxe-fonciere-fr.svg",
+   "png": "/illustraties/economie-dag-taxe-fonciere-fr.png"
+  },
+  {
+   "id": "toerisme-dag-halloween-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Halloween",
+   "beschrijving": "Verklede kinderen als heks en spook aan de deur, met uitgeholde pompoenen, een zwarte kat en vleermuizen. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner halloween"
+   ],
+   "svg": "/illustraties/toerisme-dag-halloween-fr.svg",
+   "png": "/illustraties/toerisme-dag-halloween-fr.png"
+  },
+  {
+   "id": "algemeen-dag-wintertijd-fr",
+   "categorie": "algemeen",
+   "groep": "dagbanners",
+   "naam": "De wintertijd begint",
+   "beschrijving": "Klok waarvan de wijzer teruggaat, een slaper met slaapmuts achter het raam en een verbaasde haan. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner wintertijd"
+   ],
+   "svg": "/illustraties/algemeen-dag-wintertijd-fr.svg",
+   "png": "/illustraties/algemeen-dag-wintertijd-fr.png"
+  },
+  {
+   "id": "algemeen-dag-wapenstilstand-fr",
+   "categorie": "algemeen",
+   "groep": "dagbanners",
+   "naam": "Wapenstilstand, 11 november",
+   "beschrijving": "Gedenkteken met een krans en Franse vlaggen onder een grijze lucht, met grote korenbloemen (bleuets). Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner 11 november",
+    "dagbanner wapenstilstand",
+    "dagbanner bleuet de france"
+   ],
+   "svg": "/illustraties/algemeen-dag-wapenstilstand-fr.svg",
+   "png": "/illustraties/algemeen-dag-wapenstilstand-fr.png"
+  },
+  {
+   "id": "toerisme-dag-beaujolais-nouveau-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Beaujolais nouveau",
+   "beschrijving": "Twee vrienden klinken in een café naast een wijnvat met een kat erop, met worst op een plank en een hond. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner beaujolais nouveau"
+   ],
+   "svg": "/illustraties/toerisme-dag-beaujolais-nouveau-fr.svg",
+   "png": "/illustraties/toerisme-dag-beaujolais-nouveau-fr.png"
+  },
+  {
+   "id": "natuur-dag-boom-planten-fr",
+   "categorie": "natuur en rampen",
+   "groep": "dagbanners",
+   "naam": "Een boom planten",
+   "beschrijving": "Tuinier plant een jonge boom met kluit, een hond graaft mee, met een spade en groene laarzen. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner sainte-catherine",
+    "dagbanner boom planten"
+   ],
+   "svg": "/illustraties/natuur-dag-boom-planten-fr.svg",
+   "png": "/illustraties/natuur-dag-boom-planten-fr.png"
+  },
+  {
+   "id": "toerisme-dag-sinterklaas-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Sinterklaasavond",
+   "beschrijving": "Schoen met een wortel bij de open haard, pepernoten op de vloer en een schimmel die door het raam kijkt. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "nl",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner sinterklaas",
+    "dagbanner pakjesavond"
+   ],
+   "svg": "/illustraties/toerisme-dag-sinterklaas-nl.svg",
+   "png": "/illustraties/toerisme-dag-sinterklaas-nl.png"
+  },
+  {
+   "id": "toerisme-dag-kerstmarkt-vin-chaud-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Kerst met vin chaud",
+   "beschrijving": "Besneeuwd kerstkraampje met een ketel warme wijn, een versierde boom en een sneeuwpop die een beker krijgt. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner kerst",
+    "dagbanner vin chaud"
+   ],
+   "svg": "/illustraties/toerisme-dag-kerstmarkt-vin-chaud-fr.svg",
+   "png": "/illustraties/toerisme-dag-kerstmarkt-vin-chaud-fr.png"
   }
  ]
 }
