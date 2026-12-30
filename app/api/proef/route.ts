@@ -5,7 +5,6 @@ import { maakModelClient, haalJson, type ModelAanroep, type ModelClient } from "
 import { controleerBronnen } from "@/lib/motor/bronnencontrole";
 import { draaiOogst } from "@/lib/motor/motor";
 import { maakOpslag, type Opslag } from "@/lib/motor/opslag";
-import { voorzeefOordeel } from "@/lib/motor/voorzeef";
 import { controleerFeiten } from "@/lib/motor/feitencontrole";
 import { bouwInvoer } from "@/lib/motor/synthese";
 import { verrijkMetArtikelen } from "@/lib/motor/artikel";
@@ -36,6 +35,8 @@ async function ronde(client: ModelClient, vanaf: number) {
     get(doel, p: string) {
       const w = (doel as unknown as Record<string, unknown>)[p];
       if (p === "openItems" && !vanaf) return async (s: string) => { const r = await doel.openItems(s); const h = new Set(r.map((i) => i.url)); return [...r, ...[...nieuweItems.values()].filter((i) => !h.has(i.url) && i.gepubliceerdOp >= s)].sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp)); };
+      if (p === "teHerschrijven" && !vanaf) return async () => [];
+      if (p === "laatsteRun") return async () => ({ ...(await doel.laatsteRun())!, gestartOp: new Date(Date.now() - 12 * 36e5).toISOString() });
       if (p === "teHerschrijven") return async (a: string, v: number) => (await doel.teHerschrijven(a, v, 20)).slice(vanaf, vanaf + 7);
       if (vanaf && p === "openItems") return async () => [];
       if (LEZEN.has(p)) return typeof w === "function" ? (w as (...a: unknown[]) => unknown).bind(doel) : w;
@@ -48,9 +49,10 @@ async function ronde(client: ModelClient, vanaf: number) {
       };
     },
   }) as Opslag;
-  const volg: ModelClient = { async tekst(a: ModelAanroep) { if (a.system.includes("eindredacteur")) { laatste = a.user.split("\n\nJe vorige versie")[0]; stappen.push("schrijf"); } if (a.system.startsWith("Je bent een strenge feiten")) { const r = await client.tekst(a); stappen.push(r.slice(0, 1500)); return r; } return client.tekst(a); } };
+  const volg: ModelClient = { verbruik: client.verbruik, verbruikPerLabel: client.verbruikPerLabel, async tekst(a: ModelAanroep) { if (Object.values(client.verbruikPerLabel!).reduce((t, x) => t + x.dollar, 0) > 0.7) throw new Error("proefgrens bereikt"); if (a.system.includes("eindredacteur")) { laatste = a.user.split("\n\nJe vorige versie")[0]; stappen.push("schrijf"); } if (a.system.startsWith("Je bent een strenge feiten")) { const r = await client.tekst(a); stappen.push(r.slice(0, 1500)); return r; } return client.tekst(a); } };
+  const t0 = Date.now();
   const r = await draaiOogst({ opslag, client: volg });
-  await bewaar(`v4-ruw-${vanaf}`, { aantallen: r.aantallen, stappen: r.stappen, fouten: r.fouten, tegengehouden, berichten: uit.map((u) => ({ ...u, invoer: undefined })) });
+  await bewaar(`v5-ruw-${vanaf}`, { duur: Math.round((Date.now() - t0) / 1000), aantallen: r.aantallen, stappen: r.stappen, fouten: r.fouten, tegengehouden, berichten: uit.map((u) => ({ ...u, invoer: undefined })) });
 }
 
 async function oud(client0: ModelClient, naam: string, model: string) {
@@ -71,22 +73,6 @@ async function oud(client0: ModelClient, naam: string, model: string) {
   await bewaar(naam, uit); await bewaar(`${naam}-kosten`, client0.verbruikPerLabel);
 }
 
-
-async function zeef(client: ModelClient) {
-  const sinds = new Date(Date.now() - 21 * 864e5).toISOString();
-  type R = { url: string; bron_id: string; bron_naam: string; regime: string; groep: string; taal: string; land: string; titel: string; samenvatting: string; gepubliceerd_op: string; verwerkt_op: string; verwerking: string; bericht_id: string | null };
-  const rijen: R[] = [];
-  for (let o = 0; ; o += 1000) { const d = await lees(`nv_bron_items?verwerkt_op=gte.${encodeURIComponent(sinds)}&verwerking=in.(concept,gepubliceerd,te_weinig_inhoud,geblokkeerd)&order=verwerkt_op,url&limit=1000&offset=${o}`); rijen.push(...d); if (d.length < 1000) break; }
-  const g = new Map<string, R[]>();
-  for (const r of rijen) { const k = r.bericht_id ?? r.verwerkt_op; g.set(k, [...(g.get(k) ?? []), r]); }
-  const uit: unknown[] = []; const l = [...g.entries()];
-  for (let s = 0; s < l.length; s += 15) uit.push(...await Promise.all(l.slice(s, s + 15).map(async ([k, rs]) => {
-    const items = rs.map((r) => ({ url: r.url, bronId: r.bron_id, bronNaam: r.bron_naam, regime: r.regime, groep: r.groep, taal: r.taal, land: r.land, titel: r.titel, samenvatting: r.samenvatting, gepubliceerdOp: r.gepubliceerd_op })) as BronItem[];
-    const o = await voorzeefOordeel({ sleutel: k, items }, client).catch((e) => ({ fout: String(e).slice(0, 100) }));
-    return { k, v: rs[0].verwerking, b: rs[0].bericht_id, nb: new Set(rs.map((r) => r.bron_id)).size, t: rs[0].titel.slice(0, 90), o };
-  })));
-  await bewaar("voorzeef", uit); await bewaar("voorzeef-kosten", client.verbruikPerLabel);
-}
 
 // Berichten met een bekende ernstige fout (oordeel Opus 30-12-2026, nagelezen). "zin" wordt als alinea teruggezet in de eindversie; zonder zin staat de fout er nog in.
 const GEVALLEN: { rij: string; id: string; zin?: string; kop?: string; sam?: string }[] = [
@@ -128,7 +114,7 @@ export async function GET(req: Request) {
   const client = maakModelClient(120_000);
   const doe: Record<string, () => Promise<void>> = {
     haiku1: () => oud(client!, "oud-haiku1", "claude-haiku-5-5"), haiku2: () => oud(client!, "oud-haiku2", "claude-haiku-5-5"),
-    zeef: () => zeef(client!), feiten: () => feiten(client!), ronde: () => ronde(client!, Number(q.get("vanaf") || 0)),
+    feiten: () => feiten(client!), ronde: () => ronde(client!, Number(q.get("vanaf") || 0)),
   };
   if (!client || !doe[deel]) return Response.json({ fout: "deel ontbreekt" }, { status: 400 });
   after(async () => { try { await doe[deel](); } catch (e) { await bewaar(`${deel}-fout`, String(e instanceof Error ? e.stack : e).slice(0, 1500)); } });

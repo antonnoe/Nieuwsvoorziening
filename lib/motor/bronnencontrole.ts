@@ -4,9 +4,9 @@
 // langs een tweede controle op een korte lijst met kop én omschrijving. Wat er niet bij hoort valt af en blijft open voor een volgende run.
 import { haalJson, type ModelClient } from "./ai";
 import { clusterHeuristisch, clusterSleutel } from "./cluster";
-import { modelSynthese } from "./config";
+import { modelGoedkoop, modelSynthese } from "./config";
 import { isKanttekeningItem } from "./kanttekening";
-import { overlap } from "./tekst";
+import { hashId, overlap } from "./tekst";
 import type { BronItem, Cluster } from "./types";
 
 /** Hooguit zoveel items uit de open voorraad worden per cluster als mogelijke extra bron voorgelegd. */
@@ -63,17 +63,20 @@ export function extraKandidaten(c: Cluster, los: BronItem[]): BronItem[] {
     .map((r) => r.x);
 }
 
-export interface BronnenControle { clusters: Cluster[]; gecontroleerd: number; afgevallen: number; toegevoegd: number; terugval: number; fout?: string }
+export interface BronnenControle { clusters: Cluster[]; gecontroleerd: number; afgevallen: number; toegevoegd: number; terugval: number; kansloos: number; eerderAfgekeurd: number; voorafAf: number; /** Lijsten (hash per url) waaruit geen bericht kwam; de volgende ronde hoeft die niet opnieuw te betalen. */ afgekeurd: string[][]; fout?: string }
 
 /**
  * Controleert elk cluster met meer dan één item. Eén cluster kan in meer groepen uiteenvallen; elke groep met genoeg bronnen wordt een eigen cluster.
+ * Kosten (30-12-2026): eerst wat zonder geld kan (te weinig verschillende bronnen, of alle artikelen zaten al in een lijst die de vorige ronde niets
+ * opleverde), dan het goedkope model. Ziet dat niet eens twee bronnen die bij elkaar horen, dan stopt het daar; al het andere beoordeelt het schrijfmodel.
  * Een cluster van één item (overheidsbron) gaat ongewijzigd door. `voorraad` is alles wat open staat; items die al in een ander cluster met genoeg
  * bronnen zitten worden niet als extra voorgelegd.
  */
-export async function controleerBronnen(clusters: Cluster[], voorraad: BronItem[], client: ModelClient, genoeg: (c: Cluster) => boolean): Promise<BronnenControle> {
+export async function controleerBronnen(clusters: Cluster[], voorraad: BronItem[], client: ModelClient, genoeg: (c: Cluster) => boolean, vorige?: { afgekeurd?: string[][] }): Promise<BronnenControle> {
   const bezet = new Set(clusters.flatMap((c) => c.items.map((i) => i.url)));
   const los = voorraad.filter((i) => !bezet.has(i.url));
-  const r: BronnenControle = { clusters: [], gecontroleerd: 0, afgevallen: 0, toegevoegd: 0, terugval: 0 };
+  const r: BronnenControle = { clusters: [], gecontroleerd: 0, afgevallen: 0, toegevoegd: 0, terugval: 0, kansloos: 0, eerderAfgekeurd: 0, voorafAf: 0, afgekeurd: [] };
+  const eerder = (vorige?.afgekeurd ?? []).filter(Array.isArray).map((l) => new Set(l));
   const gebruikt = new Set<string>();
   const uitkomst: { c: Cluster; items: BronItem[]; groepen: number[][] }[] = [];
   for (let s = 0; s < clusters.length; s += TEGELIJK) {
@@ -81,11 +84,20 @@ export async function controleerBronnen(clusters: Cluster[], voorraad: BronItem[
       if (c.items.length < 2) return { c, items: c.items, groepen: [[0]] };
       const eigen = c.items.slice(0, MAX_ITEMS_PER_CONTROLE);
       const items = [...eigen, ...extraKandidaten({ ...c, items: eigen }, los)];
+      // Zelfs met alle extra kandidaten samen te weinig verschillende bronnen: elke groep daaruit ook, dus geen aanroep (een overheidsbron kan alleen staan).
+      if (!items.some((i) => i.regime === "overheid") && !genoeg({ sleutel: "", items })) { r.kansloos += 1; return { c, items, groepen: [] }; }
+      const hashes = items.map((i) => hashId(i.url));
+      if (eerder.some((l) => hashes.every((h) => l.has(h)))) { r.eerderAfgekeurd += 1; r.afgekeurd.push(hashes); return { c, items, groepen: [] }; }
       const lijst = items.map((i, n) => `${n + 1}. ${i.titel.slice(0, 200)}\n   ${(i.samenvatting || "(geen omschrijving)").slice(0, 250)}`).join("\n");
       let groepen: number[][] | null = null;
       try {
-        groepen = leesGroepen(await client.tekst({ label: "bronnencontrole", model: modelSynthese(), system: SYSTEEM_BRONNENCONTROLE, user: lijst, maxTokens: 800 }), items.length);
-        if (!groepen) r.fout = "Bronnencontrole: onbruikbaar antwoord.";
+        const vooraf = items.some((i) => i.regime === "overheid") ? null : leesGroepen(await client.tekst({ label: "bronnencontrole_vooraf", model: modelGoedkoop(), system: SYSTEEM_BRONNENCONTROLE, user: lijst, maxTokens: 800 }).catch(() => ""), items.length);
+        if (vooraf && !vooraf.some((g) => new Set(g.map((n) => items[n].bronId)).size >= 2)) { r.voorafAf += 1; groepen = []; }
+        else {
+          groepen = leesGroepen(await client.tekst({ label: "bronnencontrole", model: modelSynthese(), system: SYSTEEM_BRONNENCONTROLE, user: lijst, maxTokens: 800 }), items.length);
+          if (!groepen) r.fout = "Bronnencontrole: onbruikbaar antwoord.";
+        }
+        if (groepen && !items.some((i) => i.regime === "overheid") && !groepen.some((g) => genoeg({ sleutel: "", items: g.map((n) => items[n]) }))) r.afgekeurd.push(hashes);
       } catch (e) {
         r.fout = (e instanceof Error ? e.message : String(e)).slice(0, 160);
       }

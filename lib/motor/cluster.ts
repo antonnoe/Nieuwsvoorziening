@@ -62,15 +62,19 @@ export async function clusterItems(
   if (client && items.length >= 2) {
     try {
       // Nieuwste eerst, begrensd.
-      const volgorde = items.map((_, i) => i).sort((a, b) => items[b].gepubliceerdOp.localeCompare(items[a].gepubliceerdOp)).slice(0, maxModelItems);
-      const lijst = volgorde.map((idx, n) => `${n + 1}. [${items[idx].taal}] ${items[idx].titel.slice(0, 160)}`).join("\n");
-      const antw = await client.tekst({ label: "clusteren", model: modelGoedkoop(), system: SYSTEEM, user: lijst, maxTokens: 2500 });
-      const j = haalJson<{ groepen?: unknown }>(antw);
-      if (!j || !Array.isArray(j.groepen)) throw new Error("Clustering: antwoord is geen JSON met groepen.");
-      for (const g of j.groepen) {
-        if (!Array.isArray(g)) continue;
-        const idxs = g.map((x) => volgorde[Number(x) - 1]).filter((x) => typeof x === "number");
-        for (let k = 1; k < idxs.length; k += 1) u.voeg(idxs[0], idxs[k]);
+      const volgorde = items.map((_, i) => i).sort((a, b) => items[b].gepubliceerdOp.localeCompare(items[a].gepubliceerdOp)).slice(0, Math.max(maxModelItems, items.length > 150 ? items.length : 0));
+      // Na een lang gat (meer dan 150 items) in vensters van maxModelItems die elkaar half overlappen: in een langere lijst gaat het model nummers verwisselen.
+      for (let v = 0; v === 0 || v + maxModelItems / 2 < volgorde.length; v += maxModelItems / 2) {
+        const venster = volgorde.slice(v, v + maxModelItems);
+        const lijst = venster.map((idx, n) => `${n + 1}. [${items[idx].taal}] ${items[idx].titel.slice(0, 160)}`).join("\n");
+        const antw = await client.tekst({ label: "clusteren", model: modelGoedkoop(), system: SYSTEEM, user: lijst, maxTokens: 2500 });
+        const j = haalJson<{ groepen?: unknown }>(antw);
+        if (!j || !Array.isArray(j.groepen)) throw new Error("Clustering: antwoord is geen JSON met groepen.");
+        for (const g of j.groepen) {
+          if (!Array.isArray(g)) continue;
+          const idxs = g.map((x) => venster[Number(x) - 1]).filter((x) => typeof x === "number");
+          for (let k = 1; k < idxs.length; k += 1) u.voeg(idxs[0], idxs[k]);
+        }
       }
       gebruiktModel = true;
     } catch (e) {
