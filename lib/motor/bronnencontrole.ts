@@ -63,7 +63,7 @@ export function extraKandidaten(c: Cluster, los: BronItem[]): BronItem[] {
     .map((r) => r.x);
 }
 
-export interface BronnenControle { clusters: Cluster[]; gecontroleerd: number; afgevallen: number; toegevoegd: number; terugval: number; kansloos: number; eerderAfgekeurd: number; voorafAf: number; /** Lijsten (hash per url) waaruit geen bericht kwam; de volgende ronde hoeft die niet opnieuw te betalen. */ afgekeurd: string[][]; fout?: string }
+export interface BronnenControle { clusters: Cluster[]; gecontroleerd: number; afgevallen: number; toegevoegd: number; terugval: number; kansloos: number; eerderAfgekeurd: number; voorafAf: number; bovenPlafond: number; /** Lijsten (hash per url) waaruit geen bericht kwam; de volgende ronde hoeft die niet opnieuw te betalen. */ afgekeurd: string[][]; fout?: string }
 
 /**
  * Controleert elk cluster met meer dan één item. Eén cluster kan in meer groepen uiteenvallen; elke groep met genoeg bronnen wordt een eigen cluster.
@@ -72,11 +72,12 @@ export interface BronnenControle { clusters: Cluster[]; gecontroleerd: number; a
  * Een cluster van één item (overheidsbron) gaat ongewijzigd door. `voorraad` is alles wat open staat; items die al in een ander cluster met genoeg
  * bronnen zitten worden niet als extra voorgelegd.
  */
-export async function controleerBronnen(clusters: Cluster[], voorraad: BronItem[], client: ModelClient, genoeg: (c: Cluster) => boolean, vorige?: { afgekeurd?: string[][] }): Promise<BronnenControle> {
+export async function controleerBronnen(clusters: Cluster[], voorraad: BronItem[], client: ModelClient, genoeg: (c: Cluster) => boolean, vorige?: { afgekeurd?: string[][] }, maxDuur = Infinity): Promise<BronnenControle> {
   const bezet = new Set(clusters.flatMap((c) => c.items.map((i) => i.url)));
   const los = voorraad.filter((i) => !bezet.has(i.url));
-  const r: BronnenControle = { clusters: [], gecontroleerd: 0, afgevallen: 0, toegevoegd: 0, terugval: 0, kansloos: 0, eerderAfgekeurd: 0, voorafAf: 0, afgekeurd: [] };
+  const r: BronnenControle = { clusters: [], gecontroleerd: 0, afgevallen: 0, toegevoegd: 0, terugval: 0, kansloos: 0, eerderAfgekeurd: 0, voorafAf: 0, bovenPlafond: 0, afgekeurd: [] };
   const eerder = (vorige?.afgekeurd ?? []).filter(Array.isArray).map((l) => new Set(l));
+  let duur = 0;
   const gebruikt = new Set<string>();
   const uitkomst: { c: Cluster; items: BronItem[]; groepen: number[][] }[] = [];
   for (let s = 0; s < clusters.length; s += TEGELIJK) {
@@ -93,7 +94,9 @@ export async function controleerBronnen(clusters: Cluster[], voorraad: BronItem[
       try {
         const vooraf = items.some((i) => i.regime === "overheid") ? null : leesGroepen(await client.tekst({ label: "bronnencontrole_vooraf", model: modelGoedkoop(), system: SYSTEEM_BRONNENCONTROLE, user: lijst, maxTokens: 800 }).catch(() => ""), items.length);
         if (vooraf && !vooraf.some((g) => new Set(g.map((n) => items[n].bronId)).size >= 2)) { r.voorafAf += 1; groepen = []; }
+        else if (duur >= maxDuur) { r.bovenPlafond += 1; return { c, items, groepen: [] }; }
         else {
+          duur += 1;
           groepen = leesGroepen(await client.tekst({ label: "bronnencontrole", model: modelSynthese(), system: SYSTEEM_BRONNENCONTROLE, user: lijst, maxTokens: 800 }), items.length);
           if (!groepen) r.fout = "Bronnencontrole: onbruikbaar antwoord.";
         }

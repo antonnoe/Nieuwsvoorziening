@@ -87,6 +87,9 @@ test("bronnencontrole: kansloos zonder aanroep, vooraf goedkoop, eerder afgekeur
   // Komt er een artikel bij, dan wordt het onderwerp gewoon opnieuw beoordeeld.
   const r3 = await controleerBronnen([cl(...c3.items, it("d", "Prix du gaz, suite"))], [], nep(() => G([1, 2, 3, 4])), drie, { afgekeurd: r1.afgekeurd });
   assert.equal(r3.clusters.length, 1);
+  // Het plafond geldt voor dure controles; wat erboven komt blijft open en wordt niet als afgekeurd onthouden.
+  const rp = await controleerBronnen([c3], [], nep(() => G([1, 2, 3])), drie, undefined, 0);
+  assert.deepEqual([rp.bovenPlafond, rp.clusters.length, rp.afgekeurd], [1, 0, []]);
   // Een storing van het goedkope model houdt niets tegen, en het laatste woord blijft bij het schrijfmodel.
   const m4 = nep((a) => (a.label === "bronnencontrole_vooraf" ? "stuk" : G([1, 2, 3])));
   assert.equal((await controleerBronnen([c3], [], m4, drie)).clusters.length, 1);

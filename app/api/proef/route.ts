@@ -52,7 +52,7 @@ async function ronde(client: ModelClient, vanaf: number) {
   const volg: ModelClient = { verbruik: client.verbruik, verbruikPerLabel: client.verbruikPerLabel, async tekst(a: ModelAanroep) { if (Object.values(client.verbruikPerLabel!).reduce((t, x) => t + x.dollar, 0) > 0.7) throw new Error("proefgrens bereikt"); if (a.system.includes("eindredacteur")) { laatste = a.user.split("\n\nJe vorige versie")[0]; stappen.push("schrijf"); } if (a.system.startsWith("Je bent een strenge feiten")) { const r = await client.tekst(a); stappen.push(r.slice(0, 1500)); return r; } return client.tekst(a); } };
   const t0 = Date.now();
   const r = await draaiOogst({ opslag, client: volg });
-  await bewaar(`v5-ruw-${vanaf}`, { duur: Math.round((Date.now() - t0) / 1000), aantallen: r.aantallen, stappen: r.stappen, fouten: r.fouten, tegengehouden, berichten: uit.map((u) => ({ ...u, invoer: undefined })) });
+  await bewaar(`v6-ruw-${vanaf}`, { duur: Math.round((Date.now() - t0) / 1000), aantallen: r.aantallen, stappen: r.stappen, fouten: r.fouten, tegengehouden, berichten: uit.map((u) => ({ ...u, invoer: undefined })) });
 }
 
 async function oud(client0: ModelClient, naam: string, model: string) {

@@ -75,10 +75,9 @@ export async function poortMetHerkansing(s: Synthese, c: Cluster, client: ModelC
   let uitslag = kwaliteitsPoort(s, c, cfg);
   if (!uitslag.ok) {
     try {
-      const vast = `${bouwInvoer(c)}${namenRegel(c)}`;
       const antw = await client.tekst({
-        label: "herkansing", model: modelSynthese(), system: systeemSynthese(c), maxTokens: 4000, bewaar: vast.length,
-        user: `${vast}\n\nJe vorige versie werd afgekeurd om deze redenen: ${uitslag.redenen.join("; ")}. Schrijf opnieuw en vermijd precies deze fouten.`,
+        label: "herkansing", model: modelSynthese(), system: systeemSynthese(c), maxTokens: 4000, bewaar: "systeem",
+        user: `${bouwInvoer(c)}${namenRegel(c)}\n\nJe vorige versie werd afgekeurd om deze redenen: ${uitslag.redenen.join("; ")}. Schrijf opnieuw en vermijd precies deze fouten.`,
       });
       const s2 = leesSynthese(antw);
       if (s2) {
@@ -99,7 +98,6 @@ export async function poortMetHerkansing(s: Synthese, c: Cluster, client: ModelC
  */
 export async function feitenMetVerbetering(eerste: Synthese, c: Cluster, client: ModelClient, cfg: MotorConfig): Promise<{ s: Synthese; uitslag: PoortUitslag }> {
   const invoer = bouwInvoer(c);
-  const vast = `${invoer}${namenRegel(c)}`;
   let s = eerste;
   for (let feitRondes = 0, vormRondes = 0; ; ) {
     const poort = kwaliteitsPoort(s, c, cfg);
@@ -116,7 +114,7 @@ export async function feitenMetVerbetering(eerste: Synthese, c: Cluster, client:
       if (feitRondes >= MAX_VERBETERRONDES) return { s, uitslag: { ok: false, redenen: ernstig } };
       feitRondes += 1;
     }
-    const beter = leesSynthese(await client.tekst({ label: "verbeteren", model: modelSynthese(), system: systeemSynthese(c), user: `${vast}${verbeterOpdracht(s, punten, !poort.ok)}`, maxTokens: 4000, bewaar: vast.length }));
+    const beter = leesSynthese(await client.tekst({ label: "verbeteren", model: modelSynthese(), system: systeemSynthese(c), user: `${invoer}${namenRegel(c)}${verbeterOpdracht(s, punten, !poort.ok)}`, maxTokens: 4000, bewaar: "systeem" }));
     if (!beter) return { s, uitslag: { ok: false, redenen: ["feitencontrole: verbeteren niet gelukt"] } };
     s = { ...eerste, kop: beter.kop, samenvatting: beter.samenvatting, tekst: beter.tekst };
   }
@@ -328,14 +326,14 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     for (const c of zekerDubbel) await o.opslag.markeerVerwerkt(c.items.map((i) => i.url), null, "dubbel").catch(() => {});
     genoegBronnen = genoegBronnen.filter((c) => !zekerDubbel.includes(c));
     aantallen.zekerDubbel = zekerDubbel.length;
-    // Ruim twee keer zoveel als er geschreven kan worden, op volgorde van verwachte relevantie; de rest blijft open.
-    genoegBronnen = kiesKandidaten(genoegBronnen, 2 * maxKandidaten, 2 * ruimte, voorrang);
+    // Op volgorde van verwachte relevantie: de dure controle geldt voor hooguit twee keer zoveel clusters als er geschreven kan worden, de rest blijft open.
+    genoegBronnen = kiesKandidaten(genoegBronnen, genoegBronnen.length, genoegBronnen.length, voorrang);
     // 30-12-2026: horen de bronnen echt bij elkaar? Vóór de dubbelcontrole, zodat een vreemd artikel ook niet als "dubbel" verdwijnt.
     if (o.client && genoegBronnen.length) {
-      const b = await controleerBronnen(genoegBronnen, volleVoorraad, o.client, heeftGenoeg, (vorigeRun?.stappen.find((x) => (x as StapResultaat).stap === "bronnencontrole") as StapResultaat | undefined)?.detail as { afgekeurd?: string[][] } | undefined);
+      const b = await controleerBronnen(genoegBronnen, volleVoorraad, o.client, heeftGenoeg, (vorigeRun?.stappen.find((x) => (x as StapResultaat).stap === "bronnencontrole") as StapResultaat | undefined)?.detail as { afgekeurd?: string[][] } | undefined, 2 * Math.min(maxKandidaten, ruimte));
       genoegBronnen = b.clusters;
       aantallen.bronnenAfgevallen = b.afgevallen;
-      noteer({ stap: "bronnencontrole", ok: !b.fout, aantal: b.clusters.length, fout: b.fout, detail: { gecontroleerd: b.gecontroleerd, afgevallen: b.afgevallen, toegevoegd: b.toegevoegd, terugval: b.terugval, kansloos: b.kansloos, eerderAfgekeurd: b.eerderAfgekeurd, voorafAf: b.voorafAf, afgekeurd: b.afgekeurd } });
+      noteer({ stap: "bronnencontrole", ok: !b.fout, aantal: b.clusters.length, fout: b.fout, detail: { gecontroleerd: b.gecontroleerd, afgevallen: b.afgevallen, toegevoegd: b.toegevoegd, terugval: b.terugval, kansloos: b.kansloos, eerderAfgekeurd: b.eerderAfgekeurd, voorafAf: b.voorafAf, bovenPlafond: b.bovenPlafond, afgekeurd: b.afgekeurd } });
     }
     aantallen.clustersGenoegBronnen = genoegBronnen.length;
     // Overheidsstroom: Nederlands binnenlands bestuur (R17) en Caribisch Nederland komen niet door, vóór de synthese.
