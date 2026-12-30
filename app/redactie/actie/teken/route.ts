@@ -1,4 +1,4 @@
-import { tekenClient, tekenVoorBericht } from "@/lib/redactie-acties";
+import { magBijBericht, tekenClient, tekenVoorBericht } from "@/lib/redactie-acties";
 import { eisJson, jsonUit } from "@/lib/redactie-http";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +13,7 @@ export async function POST(req: Request) {
   try {
     id = String(((await req.json()) as { id?: unknown }).id ?? "");
   } catch { /* geen json */ }
+  if (!(await magBijBericht(t.opslag, t.toegang, id))) return jsonUit({ ok: false, melding: "Dit bericht bestaat niet." }, 404);
   const u = await tekenVoorBericht(t.opslag, tekenClient(), id);
   return jsonUit(u, u.ok ? 200 : 422);
 }

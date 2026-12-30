@@ -1,3 +1,4 @@
+import GeldtVoor from "./GeldtVoor";
 import MiniBeeld from "./MiniBeeld";
 import { CATEGORIE_VOL, aantalBronnen } from "@/lib/site";
 import Terugvelden from "./Terugvelden";
@@ -25,6 +26,7 @@ export default function Rij({ b, extra, plaatsKnop, metUitleg }: { b: Opgeslagen
   return (
     <div className="rij-blok">
       {rij}
+      <GeldtVoor b={b} />
       <form method="post" action="/redactie/actie">
         <Terugvelden actie="plaats" id={b.id} terug="/redactie" />
         <button type="submit" className="rd-knop hoofd plaats-knop">Plaatsen</button>

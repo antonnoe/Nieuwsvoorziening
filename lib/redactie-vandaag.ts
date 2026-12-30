@@ -2,6 +2,7 @@
 // Los van de pagina zodat het getest kan worden.
 import type { OpgeslagenBericht } from "@/lib/motor/opslag";
 import { genoegBronnen, poortBlokkade } from "@/lib/redactie";
+import { isOverheidsvoorstel, leesVoorstel } from "@/lib/motor/overheidsvoorstel";
 import { veiligeUrl } from "@/lib/site";
 
 export const VANDAAG_DAGEN = 2;
@@ -21,6 +22,18 @@ export function verdeelVandaag(lijst: OpgeslagenBericht[]) {
     weg: lijst.filter((b) => b.redactie === "weg").sort(nieuwsteEerst),
   };
 }
+
+/** Overheidsvoorstellen blijven zo lang staan; het zijn er hooguit een per dag en de beheerder kijkt niet elke dag. */
+export const OVERHEID_DAGEN = 21;
+export const UITLEG_OVERHEID = "Kijk of het klopt voor je lezers. Het bericht gaat pas live als je op Plaatsen tikt.";
+/**
+ * Overheidsvoorstellen zijn alleen voor de beheerder. Voor een redacteur vallen ze overal weg (lijst, tegengehouden en weggehaald); bij de beheerder staan ze
+ * bovenaan de voorstellen.
+ */
+export function zichtbaarVoor<T extends OpgeslagenBericht>(lijst: T[], beheerder: boolean): T[] {
+  return beheerder ? lijst : lijst.filter((b) => !isOverheidsvoorstel(b));
+}
+export const overheidEerst = <T extends OpgeslagenBericht>(lijst: T[]): T[] => [...lijst.filter((b) => leesVoorstel(b)), ...lijst.filter((b) => !leesVoorstel(b))];
 
 /** Mag de redactie dit bericht alsnog plaatsen? Alleen een concept dat de kwaliteitspoort niet tegenhield en niet weg is. */
 export const magTochPlaatsen = (b: Pick<OpgeslagenBericht, "status" | "blokkadeRedenen" | "redactie" | "regime" | "bronnen">) => b.status === "concept" && !poortBlokkade(b) && genoegBronnen(b) && b.redactie !== "weg";

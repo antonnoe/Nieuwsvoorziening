@@ -125,3 +125,14 @@ body:has(.rd) .net, body:has(.rd) footer, body:has(.rd) .sla-over { display: non
 .rd .twee-velden > div { min-width: 0; }
 .rd label.vinkje { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 0; font-size: 16px; cursor: pointer; }
 .rd label.vinkje input { width: 24px; height: 24px; flex: none; accent-color: var(--maroon); }
+
+/* Overheidsvoorstel (30-12-2026): voor wie het geldt, boven de knop Plaatsen */
+.rd .geldt { border: 1.5px solid var(--lijn); border-radius: 12px; background: var(--kaart); padding: 12px 14px 4px; font-size: 15px; line-height: 1.45; }
+.rd .geldt-kop { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.rd .geldt dl { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.rd .geldt dt { color: var(--grijs); font-size: 14px; }
+.rd .geldt dd { margin: 0; overflow-wrap: anywhere; }
+.rd .geldt .ja { color: var(--groen); }
+.rd .geldt .nee { color: var(--maroon); }
+.rd .geldt a { display: flex; align-items: center; min-height: 48px; color: var(--maroon); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.rd form > .geldt + .stil { margin: 10px 0; }

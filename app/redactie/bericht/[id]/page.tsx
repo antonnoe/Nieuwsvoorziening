@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Beeld } from "../../../_componenten/Kaart";
+import GeldtVoor from "../../_componenten/GeldtVoor";
 import Melding from "../../_componenten/Melding";
 import Terugvelden from "../../_componenten/Terugvelden";
 import Uitklap from "../../_componenten/Uitklap";
@@ -8,7 +9,8 @@ import { ID_VORM, beeldbankKeuzes } from "@/lib/redactie-acties";
 import PeilBlok from "../../_componenten/PeilBlok";
 import { laadPeilBlok } from "@/lib/redactie-peil";
 import { eisToegang, leesMelding } from "@/lib/redactie-pagina";
-import { UITLEG_VOORSTELLEN, magTochPlaatsen } from "@/lib/redactie-vandaag";
+import { isOverheidsvoorstel, leesVoorstel } from "@/lib/motor/overheidsvoorstel";
+import { UITLEG_OVERHEID, UITLEG_VOORSTELLEN, magTochPlaatsen } from "@/lib/redactie-vandaag";
 import { CATEGORIEEN, leesKanalen, type Kanaal } from "@/lib/motor/types";
 import { CATEGORIE_VOL, HERFORMULERING, aantalBronnen } from "@/lib/site";
 
@@ -22,7 +24,9 @@ export default async function BerichtScherm({ params, searchParams }: { params: 
   const melding = leesMelding(await searchParams);
   if (!opslag || !ID_VORM.test(id)) notFound();
   const b = await opslag.redactieBericht(id).catch(() => null);
-  if (!b) notFound();
+  // Een overheidsvoorstel is alleen voor de beheerder.
+  if (!b || (toegang.rol !== "beheerder" && isOverheidsvoorstel(b))) notFound();
+  const voorstel = leesVoorstel(b);
   const pad = `/redactie/bericht/${id}`;
   const keuzes = await beeldbankKeuzes(opslag, b);
   const peilData = await laadPeilBlok(opslag, b, toegang.rol === "beheerder");
@@ -40,7 +44,7 @@ export default async function BerichtScherm({ params, searchParams }: { params: 
       </p>
       <h1>{b.kop}</h1>
       <p className="samenvatting">{b.samenvatting}</p>
-      <details className="tekst">
+      <details className="tekst" open={!!voorstel}>
         <summary>Tekst lezen</summary>
         {alinea.map((a, n) => <p key={n}>{a}</p>)}
         <p className="herformulering">{HERFORMULERING}</p>
@@ -50,8 +54,9 @@ export default async function BerichtScherm({ params, searchParams }: { params: 
       {magTochPlaatsen(b) && (
         <form method="post" action="/redactie/actie">
           <Terugvelden actie="plaats" id={id} terug="/redactie" />
-          <p className="stil">{UITLEG_VOORSTELLEN}</p>
-          <button type="submit" className="rd-knop hoofd">Toch plaatsen</button>
+          <GeldtVoor b={b} />
+          <p className="stil">{voorstel ? UITLEG_OVERHEID : UITLEG_VOORSTELLEN}</p>
+          <button type="submit" className="rd-knop hoofd">{voorstel ? "Plaatsen" : "Toch plaatsen"}</button>
         </form>
       )}
       <div className="knop-rij">

@@ -1,6 +1,7 @@
 // Opslag: Supabase via de REST-interface (geen extra afhankelijkheid), met een
 // geheugenvariant voor tests en droge runs. Elke methode gooit bij een storing;
 // de motor vangt dat per stap op.
+import { isOverheidsvoorstel } from "./overheidsvoorstel";
 import { herstelKop } from "./kopcorrectie";
 import { leesKanalen, leesSignaal, groenePeil, isOverheidThema, type Signaal, type BeeldCredit, type Bericht, type BronItem, type Kanaal, type PeilBesluit, type PeilKoppeling, type PeilSignaalIn, type PeilSignaalRij } from "./types";
 import { zoekSamenvoeging } from "./peilbeoordeling";
@@ -162,6 +163,8 @@ export interface Opslag {
   zetKanaal(id: string, kanaal: Kanaal, aan: boolean): Promise<void>;
   /** Redactie: status op gepubliceerd zetten (alleen na controle op poortblokkade door de aanroeper). */
   zetStatus(id: string, status: "gepubliceerd", gepubliceerdOp?: string): Promise<void>;
+  /** Vervangt de redenen bij een concept (overheidsvoorstel waarvan de pagina veranderde). Raakt een geplaatst bericht nooit. */
+  zetBlokkadeRedenen(id: string, redenen: string[]): Promise<void>;
   /** Redactie: markeer voor herschrijven door stap 6a van de volgende oogst (regelversie 0). Gooit niets weg. */
   markeerHerschrijven(id: string): Promise<void>;
   /** Redactie: handmatige correctie; zet `handmatig_op`. Gooit MigratieOntbreekt zolang de migratie niet is toegepast. */
@@ -459,7 +462,7 @@ export class GeheugenOpslag implements Opslag {
     return this.berichtenLijst.filter((b) => b.gepubliceerdOp >= sinds).flatMap((b) => b.bronnen.map((x) => x.origineleKop));
   }
   async recenteBronKoppenMetDatum(sinds: string) {
-    return this.berichtenLijst.filter((b) => b.gepubliceerdOp >= sinds).flatMap((b) => b.bronnen.map((x) => ({ kop: x.origineleKop, datum: x.datum || b.gepubliceerdOp })));
+    return this.berichtenLijst.filter((b) => b.gepubliceerdOp >= sinds && !isOverheidsvoorstel(b)).flatMap((b) => b.bronnen.map((x) => ({ kop: x.origineleKop, datum: x.datum || b.gepubliceerdOp })));
   }
   private sleutelId = new Map<string, string>();
   async slaBerichtOp(b: Bericht) {
@@ -605,6 +608,10 @@ export class GeheugenOpslag implements Opslag {
   async zetStatus(id: string, status: "gepubliceerd", gepubliceerdOp?: string) {
     const b = this.berichtenLijst.find((x) => x.id === id);
     if (b) ((b.status = status), gepubliceerdOp && (b.gepubliceerdOp = gepubliceerdOp));
+  }
+  async zetBlokkadeRedenen(id: string, redenen: string[]) {
+    const b = this.berichtenLijst.find((x) => x.id === id && x.status !== "gepubliceerd");
+    if (b) b.blokkadeRedenen = redenen;
   }
   async markeerHerschrijven(id: string) {
     const b = this.berichtenLijst.find((x) => x.id === id);
@@ -1055,7 +1062,10 @@ export class SupabaseOpslag implements Opslag {
     return (await this.leesAlles(`nv_bronnen_per_bericht?datum=gte.${encodeURIComponent(sinds)}&select=originele_kop&order=id.asc`)).map((r) => String(r.originele_kop));
   }
   async recenteBronKoppenMetDatum(sinds: string) {
-    return (await this.leesAlles(`nv_bronnen_per_bericht?datum=gte.${encodeURIComponent(sinds)}&select=originele_kop,datum&order=id.asc`)).map((r) => ({ kop: String(r.originele_kop), datum: String(r.datum ?? "") }));
+    return (await this.leesAlles(`nv_bronnen_per_bericht?datum=gte.${encodeURIComponent(sinds)}&select=originele_kop,datum,nv_berichten(status,blokkade_redenen)&order=id.asc`))
+      // Een overheidsvoorstel dat nog niet geplaatst is mag persnieuws over hetzelfde niet als dubbel laten verdwijnen.
+      .filter((r) => { const b = r.nv_berichten as Rij | null; return !b || !isOverheidsvoorstel({ status: String(b.status), blokkadeRedenen: (b.blokkade_redenen as string[]) || [] }); })
+      .map((r) => ({ kop: String(r.originele_kop), datum: String(r.datum ?? "") }));
   }
   async slaBerichtOp(b: Bericht) {
     // Handmatige correctie gaat voor: bestaat het bericht al met handmatig_op of redactie, dan niet schrijven.
@@ -1297,6 +1307,10 @@ export class SupabaseOpslag implements Opslag {
   async zetStatus(id: string, status: "gepubliceerd", gepubliceerdOp?: string) {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return;
     await this.vraag(`nv_berichten?id=eq.${id}`, { method: "PATCH", prefer: "return=minimal", body: JSON.stringify(gepubliceerdOp ? { status, gepubliceerd_op: gepubliceerdOp } : { status }) });
+  }
+  async zetBlokkadeRedenen(id: string, redenen: string[]) {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+    await this.vraag(`nv_berichten?id=eq.${id}&status=neq.gepubliceerd`, { method: "PATCH", prefer: "return=minimal", body: JSON.stringify({ blokkade_redenen: redenen }) });
   }
   async markeerHerschrijven(id: string) {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return;

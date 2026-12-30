@@ -713,7 +713,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
   }
 
   // 8. Overheidsbericht (30-12-2026): eigen rij voor Service-Public, na al het gewone werk en met een eigen tijdbudget. In stand "proef" komt het resultaat
-  // alleen in de stapdetails: niets in nv_berichten, geen item gemarkeerd. Een fout of tijdafkap breekt de ronde nooit; wat al gedaan is blijft in de details.
+  // alleen in de stapdetails: niets in nv_berichten, geen item gemarkeerd. In stand "voorstel" wordt het een concept dat alleen de beheerder ziet. Een fout of tijdafkap breekt de ronde nooit; wat al gedaan is blijft in de details.
   const overheidStand = cfg.overheidsbericht ?? "uit";
   if (overheidStand !== "uit") {
     const regels: OverheidRegel[] = [];
@@ -728,19 +728,20 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
           // Na 80% van het budget begint er geen nieuwe modelaanroep meer; de harde afkap hieronder is het vangnet.
           verlopen: () => gestopt || Date.now() > tot - budget * 0.2,
           controleer: (s, c, client) => poortMetHerkansing(s, c, client, cfg),
-          plaats: async (s, c) => {
-            if ((await o.opslag.telGepubliceerdSinds(dagStart(nu))) >= cfg.maxBerichtenPerDag) throw new Error("dag vol");
+          plaats: async (s, c, voorstel) => {
+            if (voorstel === null && (await o.opslag.telGepubliceerdSinds(dagStart(nu))) >= cfg.maxBerichtenPerDag) throw new Error("dag vol");
             const beeld = await beeldResultaat({ kop: s.kop, samenvatting: s.samenvatting, categorie: s.categorie, zoektermen: s.beeldZoektermen, zoekterm: s.beeldZoekterm, client: o.client, vermijd, recent }, beeldGen).catch(() => null);
             const b: Bericht = {
-              soort: "overheid", regime: "overheid", kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, score: berekenScore(c, s.relevantie, nu), status: "gepubliceerd",
-              blokkadeRedenen: [], portemonnee: s.portemonnee === true, digitaal: s.digitaal === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true, beeldUrl: beeld?.url ?? null, beeldCredit: beeld?.credit ?? null,
+              soort: "overheid", regime: "overheid", kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, score: berekenScore(c, s.relevantie, nu), status: voorstel === null ? "gepubliceerd" : "concept",
+              blokkadeRedenen: voorstel === null ? [] : [voorstel], portemonnee: s.portemonnee === true, digitaal: s.digitaal === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true, beeldUrl: beeld?.url ?? null, beeldCredit: beeld?.credit ?? null,
               peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: c.items.map((i) => ({ naam: i.bronNaam, origineleKop: i.titel, datum: i.gepubliceerdOp, url: i.url })), gepubliceerdOp: new Date(nu).toISOString(),
               sleutel: hashId(c.items.map((i) => i.url).sort().join("|")), regelversie: REGELVERSIE,
             };
             if (gestopt) throw new Error("tijdbudget op");
             const id = await o.opslag.slaBerichtOp(b);
             berichten.push({ ...b, id });
-            await o.opslag.markeerVerwerkt(c.items.map((i) => i.url), id, "gepubliceerd").catch(() => {});
+            // Ook een voorstel is verwerkt: anders maakt de gewone rij er een tweede bericht van met dezelfde sleutel.
+            await o.opslag.markeerVerwerkt(c.items.map((i) => i.url), id, b.status).catch(() => {});
             return id;
           },
         }, overheidStand),

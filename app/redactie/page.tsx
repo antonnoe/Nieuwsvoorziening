@@ -8,7 +8,8 @@ import { TIJDELIJK_MELDING } from "@/lib/redactie-melding";
 import { laadPeilVragen } from "@/lib/redactie-peil";
 import { redenTekst } from "@/lib/redactie";
 import { laadUitlegIds } from "@/lib/uitleg";
-import { UITLEG_VOORSTELLEN, VANDAAG_DAGEN, verdeelVandaag } from "@/lib/redactie-vandaag";
+import { isOverheidsvoorstel, leesVoorstel } from "@/lib/motor/overheidsvoorstel";
+import { OVERHEID_DAGEN, UITLEG_OVERHEID, UITLEG_VOORSTELLEN, VANDAAG_DAGEN, overheidEerst, verdeelVandaag, zichtbaarVoor } from "@/lib/redactie-vandaag";
 
 type SP = Promise<{ m?: string; ok?: string }>;
 
@@ -16,12 +17,18 @@ export default async function Vandaag({ searchParams }: { searchParams: SP }) {
   const { toegang, opslag } = await eisToegang();
   const melding = leesMelding(await searchParams);
   if (!opslag) return <p className="melding fout">{TIJDELIJK_MELDING}</p>;
-  const lijst = await opslag.berichtenVoorRedactie(new Date(Date.now() - VANDAAG_DAGEN * 86400_000).toISOString(), 500).catch(() => null);
+  const beheerder = toegang.rol === "beheerder";
+  const recent = await opslag.berichtenVoorRedactie(new Date(Date.now() - VANDAAG_DAGEN * 86400_000).toISOString(), 500).catch(() => null);
+  // Overheidsvoorstellen (alleen beheerder) blijven langer staan dan twee dagen.
+  const ouder = beheerder ? (await opslag.berichtenVoorRedactie(new Date(Date.now() - OVERHEID_DAGEN * 86400_000).toISOString(), 1000).catch(() => [])).filter((b) => isOverheidsvoorstel(b) && !recent?.some((x) => x.id === b.id)) : [];
+  const lijst = recent && zichtbaarVoor([...recent, ...ouder], beheerder);
   const tips = (await opslag.radarOpen(50).catch(() => [])).length;
   const peilVragen = toegang.rol === "beheerder" ? ((await laadPeilVragen(opslag)) || []).length : 0;
   const korten = await opslag.overheidKortLijst({ limiet: 100, sindsIso: new Date(Date.now() - VANDAAG_DAGEN * 86400_000).toISOString(), metWeg: true }).catch(() => []);
   const kortenLive = korten.filter((k) => k.redactie !== "weg");
-  const { live, voorstellen, tegengehouden, weg } = verdeelVandaag(lijst || []);
+  const { live, voorstellen: alleVoorstellen, tegengehouden, weg } = verdeelVandaag(lijst || []);
+  const voorstellen = overheidEerst(alleVoorstellen);
+  const overheid = voorstellen.filter((b) => leesVoorstel(b));
   const metUitleg = await laadUitlegIds([...live, ...voorstellen]);
   return (
     <>
@@ -38,8 +45,14 @@ export default async function Vandaag({ searchParams }: { searchParams: SP }) {
       {voorstellen.length > 0 && (
         <section className="voorstellen">
           <h2>Voorstellen ({voorstellen.length})</h2>
-          <p className="stil">{UITLEG_VOORSTELLEN}</p>
-          <div className="lijst">{voorstellen.map((b) => <Rij key={b.id} b={b} plaatsKnop metUitleg={metUitleg.has(b.id)} />)}</div>
+          {overheid.length > 0 && (
+            <>
+              <p className="stil"><b>Van de overheid.</b> {UITLEG_OVERHEID}</p>
+              <div className="lijst">{overheid.map((b) => <Rij key={b.id} b={b} plaatsKnop metUitleg={metUitleg.has(b.id)} />)}</div>
+            </>
+          )}
+          {voorstellen.length > overheid.length && <p className="stil">{UITLEG_VOORSTELLEN}</p>}
+          <div className="lijst">{voorstellen.slice(overheid.length).map((b) => <Rij key={b.id} b={b} plaatsKnop metUitleg={metUitleg.has(b.id)} />)}</div>
         </section>
       )}
       {korten.length > 0 && (

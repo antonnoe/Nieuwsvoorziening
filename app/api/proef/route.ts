@@ -10,9 +10,9 @@ import type { BronItem, StapResultaat } from "@/lib/motor/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 800;
-const GRENS = 1.3;
+const GRENS = 1.9;
 /** Vooraf vastgelegd: bij dit bedrag begint er geen nieuw item meer. */
-const STOP = 1.05;
+const STOP = 1.7;
 const U = process.env.SUPABASE_URL!, K = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const H = { apikey: K, authorization: `Bearer ${K}`, "content-type": "application/json" };
 const lees = async (p: string) => { const r = await fetch(`${U}/rest/v1/${p}`, { headers: H, cache: "no-store" }); if (!r.ok) throw new Error(`${r.status} ${await r.text()}`); return r.json(); };
@@ -28,13 +28,13 @@ async function doe(naam: string, alleen: string[] | null) {
   const lijst = [...items.values()].filter((i) => !alleen || alleen.some((a) => i.url.endsWith(a))).sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp));
   const totaal = new Map<string, number>(); let som = 0;
   // Elk item als eigen dag: geen daglimiet, "nu" is de avond van zijn feeddag. Een later bijgewerkte pagina krijgt een tweede beurt op de dag van de wijziging.
-  const speel = async (item: BronItem, eerdere: { gestartOp: string; stappen: unknown[] }[], beurt: string) => {
-    const nu = Date.parse(item.gepubliceerdOp) + 18 * 36e5;
+  const speel = async (item: BronItem, eerdere: { gestartOp: string; stappen: unknown[] }[], beurt: string, later?: number) => {
+    const nu = later ?? Date.parse(item.gepubliceerdOp) + 18 * 36e5;
     const client = maakModelClient(120_000)!;
     const tel = () => Object.values(client.verbruikPerLabel!).reduce((t, x) => t + x.dollar, 0);
     const volg: ModelClient = { verbruik: client.verbruik, verbruikPerLabel: client.verbruikPerLabel, tekst: async (a) => { if (som > GRENS) throw new Error("proefgrens bereikt"); const v = tel(); try { return await client.tekst(/overheid:(oordeel|lezers)/.test(a.label ?? "") ? { ...a, bewaar: "systeem" } : a); } finally { som += tel() - v; } } };
     const opslag = new Proxy(echt, { get(doel, p: string) {
-      if (p === "radarOverheidItems") return async () => [item];
+      if (p === "radarOverheidItems") return async () => (later ? [] : [item]);
       if (p === "stappenSinds") return async () => eerdere;
       if (p === "berichtenVoorRedactie") return async (s: string) => alle.filter((b) => b.gepubliceerdOp >= s);
       if (p === "berichtenMetBronUrl") return doel.berichtenMetBronUrl.bind(doel);
@@ -51,11 +51,13 @@ async function doe(naam: string, alleen: string[] | null) {
     for (let i = rij.shift(); i; i = som < STOP ? rij.shift() : undefined) {
       const { nu, stap } = await speel(i, [], "eerste");
       const r = ((stap.detail as { regels?: Regel[] })?.regels ?? [])[0];
+      // Te vroege termijn: het bronitem is dan al weg, alleen de bewaarde lijst uit de vorige ronde is er nog. "Nu" is 40 dagen voor de termijn.
+      if (r?.uitkomst === "te vroeg") { await speel(i, [{ gestartOp: new Date(nu).toISOString(), stappen: [stap] }], "teruggekomen", Date.parse(r.oordeel!.datum!) - 40 * 864e5 + 17 * 36e5); continue; }
       if (r?.bijgewerkt && Date.parse(r.bijgewerkt) > Date.parse(i.gepubliceerdOp) + 26 * 36e5) await speel({ ...i, gepubliceerdOp: `${r.bijgewerkt}T00:00:00.000Z` }, [{ gestartOp: new Date(nu).toISOString(), stappen: [stap] }], "na wijziging");
     }
   }));
   const runs = await echt.stappenSinds(new Date(Date.now() - 32 * 864e5).toISOString());
-  await bewaar(`${naam}-klaar`, { runs: runs.length, maand: maandkosten(runs, Date.now()), items: lijst.length, over: rij.length, dollar: som, labels: Object.fromEntries(totaal) });
+  await bewaar(`${naam}-klaar`, { runs: runs.length, koppen: (await echt.recenteBronKoppenMetDatum(new Date(Date.now() - 48 * 36e5).toISOString())).length, maand: maandkosten(runs, Date.now()), items: lijst.length, over: rij.length, dollar: som, labels: Object.fromEntries(totaal) });
 }
 
 export async function GET(req: Request) {

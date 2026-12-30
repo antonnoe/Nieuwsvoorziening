@@ -3,11 +3,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { ModelAanroep, ModelClient } from "../lib/motor/ai";
-import { laadConfig } from "../lib/motor/config";
-import { draaiOogst } from "../lib/motor/motor";
+import { laadConfig, leesOverheidsberichtStand } from "../lib/motor/config";
+import { draaiOogst, poortMetHerkansing } from "../lib/motor/motor";
 import { GeheugenOpslag } from "../lib/motor/opslag";
 import * as ob from "../lib/motor/overheidsbericht";
-import type { Bericht, StapResultaat } from "../lib/motor/types";
+import { isOverheidsvoorstel, leesVoorstel, voorstelReden } from "../lib/motor/overheidsvoorstel";
+import type { Bericht, Cluster, StapResultaat, Synthese } from "../lib/motor/types";
+import { poortBlokkade, redenTekst } from "../lib/redactie";
+import { magBijBericht, voerActieUit } from "../lib/redactie-acties";
+import type { Toegang } from "../lib/redactie-toegang";
+import { magTochPlaatsen, overheidEerst, zichtbaarVoor } from "../lib/redactie-vandaag";
 import { bron, item } from "./helpers";
 
 const html = (a: string) => readFileSync(new URL(`./fixtures/service-public/${a}.html`, import.meta.url), "utf8");
@@ -23,7 +28,7 @@ const oordeel = (a: string, o: Record<string, unknown> = {}, datum = /1er janvie
 };
 const SYNTHESE = { publiceren: true, kop: "Sigaretten duurder vanaf januari", samenvatting: "Vanaf 1 januari betaal je in Frankrijk voor sommige merken sigaretten en shag meer dan nu.", tekst: `${"Wie in Frankrijk rookt, betaalt vanaf begin januari voor een aantal merken een hoger bedrag. ".repeat(5)}\n\n${"De nieuwe prijzen gelden in alle tabakswinkels en worden daar duidelijk opgehangen door de winkelier. ".repeat(3)}`, categorie: "economie en ondernemen", relevantie: 70, portemonnee: true, signaal: null, digitaal: false, beeldZoektermen: [] };
 
-const groep = (uitkomst: string, citaat = "", bron = 0) => ({ uitkomst, bron, citaat, uitleg: "" });
+const groep = (uitkomst: string, citaat = "", bron = 0, voorwaarde = "", woorden: string[] = []) => ({ uitkomst, bron, citaat, voorwaarde, woorden });
 const LEZERS = { inwoner: groep("ja"), niet_ingezetene: groep("ja") };
 type Antw = { lezers?: unknown; bijwerken?: unknown; oordeel?: (a: ModelAanroep) => unknown; dubbel?: unknown; synthese?: unknown; feiten?: unknown };
 /** Nepmodel dat ook de kosten per label bijhoudt, zoals de echte client. */
@@ -43,7 +48,7 @@ const fetchPagina = (extra: Record<string, string> = {}) => (async (u: string | 
   const a = (String(u).match(/\/(A\d+)$/) || [])[1];
   return a ? new Response(extra[a] ?? html(a), { status: 200, headers: { "content-type": "text/html" } }) : new Response("<rss><channel></channel></rss>", { status: 200 });
 }) as typeof fetch;
-const ronde = async (opslag: GeheugenOpslag, x: Antw, o: { stand?: "uit" | "proef" | "aan"; nu?: number; extra?: Record<string, string>; prijs?: number } = {}) => {
+const ronde = async (opslag: GeheugenOpslag, x: Antw, o: { stand?: "uit" | "proef" | "voorstel" | "aan"; nu?: number; extra?: Record<string, string>; prijs?: number } = {}) => {
   const { client, labels } = model(x, o.prijs);
   const r = await draaiOogst({ opslag, client, nu: o.nu ?? NU, config: { ...laadConfig(), overheidsbericht: o.stand ?? "proef", maxSynthesesPerRun: 0 }, bronnen: [bron()], peil: [], generator: null, fetchFn: fetchPagina(o.extra) });
   const stap = r.stappen.find((s) => s.stap === ob.STAP) as StapResultaat | undefined;
@@ -51,7 +56,7 @@ const ronde = async (opslag: GeheugenOpslag, x: Antw, o: { stand?: "uit" | "proe
 };
 const geplaatst = (kop: string, koppen: string[], o: Partial<Bericht> = {}): Bericht => ({ kop, samenvatting: kop, tekst: "x", categorie: "algemeen", score: 80, regime: "pers", status: "gepubliceerd", blokkadeRedenen: [], beeldUrl: "x", peil: { raakt: [], mogelijkGewijzigd: [] }, bronnen: koppen.map((k, n) => ({ naam: "x", origineleKop: k, datum: "2026-12-10T08:00:00Z", url: `https://x.test/${kop.length}/${n}` })), gepubliceerdOp: "2026-12-10T08:00:00.000Z", sleutel: kop, regelversie: 2, ...o });
 
-test("schakelaar: de repo staat op proef of uit, nooit op aan; onbekend is uit", () => {
+test("schakelaar: de repo staat nooit op aan", () => {
   assert.notEqual(laadConfig().overheidsbericht, "aan");
 });
 
@@ -183,7 +188,7 @@ test("oude pagina, overzicht, bijgewerkte pagina en een bericht dat al bestaat",
 });
 
 test("ernstige fout houdt tegen; relevantie te laag en publiceren=false ook; nooit plaatsen", async () => {
-  const doe = async (x: Antw, stand: "proef" | "aan" = "aan") => {
+  const doe = async (x: Antw, stand: "proef" | "voorstel" = "voorstel") => {
     const opslag = new GeheugenOpslag();
     await opslag.upsertItems([sp("A16993", TABAK)]);
     const r = await ronde(opslag, { oordeel: () => oordeel("A16993"), ...x }, { stand });
@@ -199,18 +204,76 @@ test("ernstige fout houdt tegen; relevantie te laag en publiceren=false ook; noo
   assert.equal(u.regel.uitkomst, "afgewezen"); assert.equal(u.berichten.length, 0);
 });
 
-test("stand aan plaatst één overheidsbericht met bronregel; stand uit doet niets", async () => {
+test("stand voorstel: een concept voor de beheerder, nergens zichtbaar, persnieuws wordt er niet door verdrongen", async () => {
   const opslag = new GeheugenOpslag();
   await opslag.upsertItems([sp("A16993", TABAK)]);
-  const uit = await ronde(opslag, {}, { stand: "uit" });
-  assert.equal(uit.stap, undefined); assert.deepEqual(uit.labels, []);
-  const { regels } = await ronde(opslag, { oordeel: () => oordeel("A16993") }, { stand: "aan" });
-  const b = await opslag.berichten({ limiet: 9 });
-  assert.equal(b.length, 1);
-  assert.equal(b[0].id, regels[0].berichtId);
-  assert.equal(b[0].soort, "overheid");
-  assert.ok(b[0].tekst.endsWith("\n\nBron: Service-Public, bijgewerkt 9 december 2026."));
-  assert.doesNotMatch(b[0].tekst, /officieel/i);
+  const lezers = { inwoner: groep("ja", "", 0, "alleen voor bepaalde merken", ["merken"]), niet_ingezetene: groep("ja", "", 0, "alleen voor bepaalde merken", ["merken"]) };
+  const { regels, r } = await ronde(opslag, { oordeel: () => oordeel("A16993"), lezers }, { stand: "voorstel" });
+  assert.equal(regels[0].uitkomst, "geschreven", regels[0].reden); assert.equal(regels[0].reden, "klaargezet als voorstel");
+  const b = (await opslag.redactieBericht(regels[0].berichtId!))!;
+  assert.deepEqual([b.status, b.soort], ["concept", "overheid"]);
+  assert.ok(b.tekst.endsWith("\n\nBron: Service-Public, bijgewerkt 9 december 2026.")); assert.doesNotMatch(b.tekst, /officieel/i);
+  assert.deepEqual(leesVoorstel(b), { bronregel: "Bron: Service-Public, bijgewerkt 9 december 2026", url: url("A16993"), geldt: [{ groep: "inwoner", uitkomst: "ja", voorwaarde: "alleen voor bepaalde merken" }, { groep: "niet_ingezetene", uitkomst: "ja", voorwaarde: "alleen voor bepaalde merken" }] });
+  assert.equal(poortBlokkade(b), false); assert.equal(magTochPlaatsen(b), true);
+  // Nergens zichtbaar zolang het een concept is.
+  assert.equal((await opslag.berichten({ limiet: 9 })).length, 0); assert.equal(await opslag.bericht(b.id), null);
+  assert.deepEqual(await opslag.tellingenSinds("2026-01-01"), {}); assert.equal(await opslag.telGepubliceerdSinds("2026-01-01"), 0);
+  assert.equal((await opslag.berichten({ limiet: 9, kanaal: "zijbalk" })).length, 0);
+  assert.doesNotMatch(JSON.stringify(r.aantallen), /voorstel/i);
+  assert.deepEqual(await opslag.recenteBronKoppenMetDatum("2026-01-01"), []);
+  assert.ok(!(await opslag.openItems("2026-12-01")).some((i) => i.url === url("A16993")), "de gewone rij maakt er geen tweede bericht van");
+});
+
+test("voorstel: alleen de beheerder ziet en plaatst het, ook server-side", async () => {
+  const opslag = new GeheugenOpslag();
+  const id = "11111111-1111-4111-8111-111111111111";
+  const reden = voorstelReden({ geldt: [], bronregel: "Bron: Service-Public, bijgewerkt 9 december 2026", url: url("A16993") });
+  await opslag.slaBerichtOp({ ...geplaatst("Tabak duurder", ["Tabac"], { regime: "overheid", soort: "overheid", status: "concept", blokkadeRedenen: [reden], beeldUrl: "https://nieuws.infofrankrijk.com/x.svg" }), id });
+  const lijst = await opslag.berichtenVoorRedactie("2026-01-01", 9);
+  assert.equal(zichtbaarVoor(lijst, false).length, 0); assert.equal(zichtbaarVoor(lijst, true).length, 1);
+  const vrijwilliger: Toegang = { rol: "redacteur", naam: "V", id: "r1" } as Toegang, beheerder = { rol: "beheerder", naam: "B" } as Toegang;
+  for (const actie of ["plaats", "weg", "bewerk", "kanalen", "beeld"]) assert.equal((await voerActieUit(opslag, vrijwilliger, { actie, id, kop: "Andere kop", samenvatting: "Lange genoeg samenvatting" }, fetch, { client: null })).melding, "Dit bericht bestaat niet.", actie);
+  assert.equal(await magBijBericht(opslag, vrijwilliger, id), false);
+  assert.equal((await opslag.redactieBericht(id))!.status, "concept");
+  const u = await voerActieUit(opslag, beheerder, { actie: "plaats", id }, fetch, { client: null });
+  assert.equal(u.ok, true, u.melding);
+  const b = (await opslag.redactieBericht(id))!;
+  assert.equal(b.status, "gepubliceerd"); assert.equal(isOverheidsvoorstel(b), false);
+  assert.equal(await magBijBericht(opslag, vrijwilliger, id), true, "eenmaal geplaatst is het een gewoon bericht");
+  // Een voorstel staat bovenaan.
+  const oud = { ...b, id: "x", status: "concept" as const, blokkadeRedenen: [], regime: "pers" as const };
+  assert.equal(overheidEerst([oud, { ...b, status: "concept" }])[0].id, id);
+});
+
+test("voorstel: verandert de pagina en klopt een zin niet meer, dan kan het niet meer geplaatst worden", async () => {
+  const opslag = new GeheugenOpslag();
+  await opslag.upsertItems([sp("A16993", TABAK)]);
+  const een = await ronde(opslag, { oordeel: () => oordeel("A16993") }, { stand: "voorstel" });
+  const id = een.regels[0].berichtId!;
+  const nieuw = html("A16993").replace("Publié le 09 décembre 2026", "Publié le 09 décembre 2026 - Mise à jour le 11 décembre 2026");
+  await opslag.opruimen("2099-01-01"); await opslag.upsertItems([sp("A16993", TABAK, "2026-12-10T23:00:00.000Z")]);
+  const zinNu = zin("A16993", /1er janvier/);
+  const twee = await ronde(opslag, { bijwerken: { afwijkingen: [{ zin: SYNTHESE.samenvatting, pagina: zinNu, nu: "De prijzen gaan op 1 februari omhoog." }] } }, { stand: "voorstel", nu: NU + 24 * 36e5, extra: { A16993: nieuw } });
+  assert.equal(twee.regels[0].uitkomst, "bestaand bericht bijwerken", twee.regels[0].reden);
+  const b = (await opslag.redactieBericht(id))!;
+  assert.equal(magTochPlaatsen(b), false); assert.equal(isOverheidsvoorstel(b), true);
+  assert.match(redenTekst(b)!, /^De overheidspagina bijgewerkt op 2026-12-11: .* 1 februari/);
+});
+
+test("stand aan werkt niet zonder de aparte bevestiging in de code; stand uit doet niets; onbekend is uit", async () => {
+  assert.equal(ob.VANZELF_PLAATSEN_BEVESTIGD, false);
+  assert.deepEqual(["uit", "proef", "voorstel", "aan", "AAN", null, true].map(leesOverheidsberichtStand), ["uit", "proef", "voorstel", "aan", "uit", "uit", "uit"]);
+  const opslag = new GeheugenOpslag();
+  await opslag.upsertItems([sp("A16993", TABAK)]);
+  assert.equal((await ronde(opslag, {}, { stand: "uit" })).stap, undefined);
+  const aan = await ronde(opslag, { oordeel: () => oordeel("A16993") }, { stand: "aan" });
+  assert.match(String(aan.stap?.detail?.overgeslagen), /niet bevestigd/); assert.deepEqual(aan.labels, []);
+  assert.equal((await opslag.berichtenVoorRedactie("2026-01-01", 9)).length, 0);
+  // Met de bevestiging erbij plaatst hij wel, zonder voorstelreden.
+  const gezien: (string | null)[] = [];
+  const o = { opslag, client: model({ oordeel: () => oordeel("A16993") }).client, cfg: laadConfig(), nu: NU, vers: [], fetchFn: fetchPagina(), controleer: (s: Synthese, c: Cluster, k: ModelClient) => poortMetHerkansing(s, c, k, laadConfig()), plaats: async (_s: Synthese, _c: Cluster, v: string | null) => (gezien.push(v), "id") };
+  await ob.draaiOverheidsbericht({ ...o, bevestigd: true }, "aan");
+  assert.deepEqual(gezien, [null]);
 });
 
 test("kostenstop: boven 50 dollar in deze kalendermaand doet de stap niets en zegt dat", async () => {
@@ -251,7 +314,7 @@ test("termijn: ook zonder verandering, alleen binnen zes weken en niet voorbij",
   assert.equal(lees("2026-11-27T17:00:00Z").ja, true);
   assert.equal(lees("2026-12-15T17:00:00Z").ja, true, "op de dag zelf");
   assert.match(lees("2026-12-16T05:00:00Z").reden, /al voorbij/);
-  assert.match(lees("2026-10-20T05:00:00Z").reden, /zes weken/);
+  assert.equal(lees("2026-10-20T05:00:00Z").teVroeg, true); assert.equal(lees("2026-10-20T05:00:00Z").ja, false);
   assert.ok(ob.datumInCitaat("2027-01-01", "les propriétaires devront dès 2027 déclarer"));
 });
 
@@ -273,6 +336,7 @@ test("lezerscontrole: bij belasting telt alleen een letterlijk bewijs, onzeker i
   assert.equal(lees({ inwoner: ja, niet_ingezetene: groep("onzeker") }).ok, false);
   assert.equal(lees({ inwoner: groep("ja"), niet_ingezetene: groep("onzeker") }, "overig").ok, true, "een winkelprijs mag, de tekst beweert er dan niets over");
   assert.equal(lees({ inwoner: groep("nee"), niet_ingezetene: groep("onzeker") }, "overig").ok, false);
+  assert.equal(lees({ inwoner: ja, niet_ingezetene: groep("onzeker") }, "nationaliteit").ok, false);
   assert.equal(ob.leesLezers('{"inwoner":{}}', "overig", bron), null);
 
   const kijk = ob.berichtControle({ tekst: bron[0].tekst }, u, "belasting");
@@ -313,7 +377,7 @@ test("lezerscontrole houdt het bericht tegen vóór het schrijven", async () => 
 test("schrijfopdracht: eigen lengte vervangt de algemene, uitsluiting staat erin, gewone berichten blijven gelijk", async () => {
   const { systeemSynthese, SYSTEEM_SYNTHESE } = await import("../lib/motor/synthese");
   assert.equal(systeemSynthese({ sleutel: "", items: [item()] }), SYSTEEM_SYNTHESE);
-  const l = ob.leesLezers(JSON.stringify({ inwoner: groep("ja"), niet_ingezetene: { ...groep("nee"), uitleg: "Kost $1 minder" } }), "overig", [])!;
+  const l = ob.leesLezers(JSON.stringify({ inwoner: groep("ja"), niet_ingezetene: { ...groep("nee"), voorwaarde: "Kost $1 minder" } }), "overig", [])!;
   const t = systeemSynthese({ sleutel: "", items: [item()], opdracht: ob.schrijfOpdracht({ kern: "Iets.", soort: "verandering", thema: "overig" }, l) });
   assert.doesNotMatch(t, /200 tot 300 woorden|sluit dan af met een alinea/);
   assert.match(t, /geldt NIET \(Kost \$1 minder\)/);
@@ -333,4 +397,96 @@ test("te lang: gericht inkorten met de vorige versie erbij, daarna pas de feiten
   assert.equal(regel.uitkomst, "geschreven", regel.reden);
   assert.match(regel.controle!.poortEersteVersie.join(), /schrap minstens/);
   assert.deepEqual(labels, ["overheid:oordeel", "overheid:lezers", "overheid:synthese", "overheid:inkorten", "overheid:feitencontrole"]);
+});
+
+// ---- Laatste herstelronde (30-12-2026): voorwaarden, verhuur, aansluiting, bewaarde termijnen
+const kort = (zinnen: string) => ({ kop: "Een korte kop", samenvatting: "Een samenvatting.", tekst: `${"woord ".repeat(100)}.\n\n${zinnen}` });
+
+test("verhuur, geval DPE: verhuurverbod zonder te zeggen welke verhuur houdt het bericht tegen", () => {
+  const dpe = { titel: "Nouveau calcul du DPE", tekst: "Depuis le 1er janvier 2025, les logements classés G ne peuvent plus être proposés à la location." };
+  assert.equal(ob.gaatOverVerhuur(dpe), true); assert.equal(ob.gaatOverVerhuur(pagina("A16993")), false);
+  const l = ob.leesLezers(JSON.stringify(LEZERS), "overig", [])!, kijk = ob.berichtControle(dpe, l, "overig");
+  const fout = kijk(kort("Sinds 1 januari 2025 mogen woningen met label G niet meer worden verhuurd.")).join();
+  assert.match(fout, /ook of de regel voor vakantieverhuur geldt/); assert.match(fout, /hoofdverblijf van de huurder/);
+  assert.deepEqual(kijk(kort("Een woning met label G mag je niet meer verhuren als hoofdverblijf van de huurder. Voor vakantieverhuur gelden andere regels.")), []);
+  assert.deepEqual(kijk(kort("De nieuwe berekening kan je label verbeteren.")), [], "verhuur weglaten mag");
+});
+
+test("voorwaarde, geval huurverhoging: gaat naar de schrijver en moet in de tekst staan, ook als het voor beide groepen geldt", () => {
+  const v = "alleen als hoofdverblijf van de huurder, niet in elke gemeente met woningtekort";
+  const l = ob.leesLezers(JSON.stringify({ inwoner: groep("ja", "", 0, v, ["hoofdverblijf", "niet in elke gemeente"]), niet_ingezetene: groep("ja", "", 0, v, ["hoofdverblijf", "niet in elke gemeente"]) }), "overig", [])!;
+  assert.deepEqual(ob.voorwaarden(l), [{ voorwaarde: v, woorden: ["hoofdverblijf", "niet in elke gemeente"] }]);
+  const o = ob.schrijfOpdracht({ kern: "Huurbeperking verlengd.", soort: "verandering", thema: "overig" }, l);
+  assert.match(o, /MOET in de tekst staan/); assert.ok(o.includes(v));
+  const kijk = ob.berichtControle({ tekst: "x" }, l, "overig");
+  assert.match(kijk(kort("Wie vast verhuurt mag de huur beperkt verhogen; vakantieverhuur valt erbuiten.")).join(), /noem de voorwaarde.*"hoofdverblijf" en "niet in elke gemeente"/);
+  assert.deepEqual(kijk(kort("Dit geldt bij verhuur als hoofdverblijf, niet voor vakantieverhuur. Het geldt niet in elke gemeente met woningtekort.")), []);
+  // Zonder opgegeven woorden kiest de code er zelf een.
+  assert.deepEqual(ob.leesLezers(JSON.stringify({ inwoner: groep("ja", "", 0, "alleen bij winterbanden"), niet_ingezetene: groep("ja") }), "overig", [])!.groepen.inwoner.woorden, ["winterbanden"]);
+});
+
+test("verhuur: F2042 en F1314 worden altijd gelezen, met de zinnen die verderop staan", async () => {
+  const fiche = `<h1>Encadrement des loyers</h1><p>${"Une première phrase générale sur le logement et son bail, sans rien de précis. ".repeat(2)}</p>${Array.from({ length: 20 }, (_, n) => `<p>Paragraphe numéro ${n} avec une longue explication qui ne concerne pas du tout notre question ici, vraiment.</p>`).join("")}<p>Les logements sociaux, les meublés de tourisme : titleContent et les sous-locations sont soumis à d'autres règles.</p>`;
+  const f = ob.leesFiche(fiche, "u", /meublés de tourisme/)!;
+  assert.match(f.tekst, /les meublés de tourisme et les sous-locations/);
+  assert.ok(f.tekst.length < 6100);
+  const opslag = new GeheugenOpslag(), gelezen: string[] = [];
+  await opslag.upsertItems([sp("A16993", TABAK)]);
+  const huur = html("A16993").replace('data-test="contenu-texte">', 'data-test="contenu-texte">Les bailleurs peuvent réviser le loyer de leur logement une fois par an. ');
+  const f2 = (async (u: string) => (gelezen.push(String(u)), /vosdroits/.test(String(u)) ? new Response(fiche, { status: 200 }) : fetchPagina({ A16993: huur })(u))) as typeof fetch;
+  await draaiOogst({ opslag, client: model({ oordeel: () => oordeel("A16993") }).client, nu: NU, config: { ...laadConfig(), overheidsbericht: "proef", maxSynthesesPerRun: 0 }, bronnen: [bron()], peil: [], generator: null, fetchFn: f2 });
+  for (const u of ob.VERHUUR_PAGINAS) assert.ok(gelezen.includes(u), u);
+});
+
+test("zorg en pensioen: de aansluiting beslist, niet de woonplaats; belasting blijft streng", () => {
+  const bron = [{ url: "a", titel: "Franchises médicales", tekst: "Le plafond annuel des franchises passe de 100 à 140 euros pour les assurés de l'Assurance maladie." }];
+  const lees = (aansluiting: unknown, thema: ob.Thema = "zorg") => ob.leesLezers(JSON.stringify({ inwoner: groep("onzeker"), niet_ingezetene: groep("onzeker"), aansluiting }), thema, bron)!;
+  const goed = { naam: "Assurance maladie", bron: 0, citaat: "pour les assurés de l'Assurance maladie" };
+  const l = lees(goed);
+  assert.equal(l.ok, true); assert.equal(l.aansluiting?.naam, "Assurance maladie");
+  assert.equal(lees({ naam: "Assurance maladie", bron: 0, citaat: "een zin die er niet staat" }).ok, false);
+  assert.equal(lees({ naam: "Agirc-Arrco", bron: 0, citaat: goed.citaat }).ok, false, "de naam moet in het citaat staan");
+  assert.equal(lees(goed, "belasting").ok, false, "aansluiting helpt niet bij belasting");
+  const kijk = ob.berichtControle({ tekst: bron[0].tekst }, l, "zorg");
+  assert.match(kijk(kort("Het plafond gaat omhoog.")).join(), /noem in de samenvatting of de eerste alinea de aansluiting/);
+  const s = { ...kort("Het plafond gaat omhoog."), samenvatting: "Dit geldt als je bent ingeschreven bij de Assurance maladie." };
+  assert.deepEqual(kijk(s), []);
+  assert.match(kijk({ ...s, tekst: `${s.tekst} Dit geldt alleen als je in Frankrijk woont.` }).join(), /niets over woonplaats/);
+  assert.match(ob.schrijfOpdracht({ kern: "x", soort: "verandering", thema: "zorg" }, l), /aangesloten bij of geld krijgt van Assurance maladie/);
+  assert.equal(ob.gegevensVoorstel(l, pagina("A16993"), url("A16993")).geldt[1].voorwaarde, "als je bent aangesloten bij Assurance maladie");
+});
+
+test("termijn te vroeg (A16903, taxe d'habitation): bewaard, ook na 30 dagen opruimen en een uitgevallen ronde, en zes weken vooraf terug", async () => {
+  const D = "La taxe d'habitation sur les résidences secondaires doit être payée au plus tard le 15 décembre 2026.";
+  const thrs = `<h1 id="titlePage" data-test="titre-page">Taxe d'habitation sur les résidences secondaires</h1><p data-test="date-page">Publié le 07 octobre 2026 - Service Public</p><p data-test="contenu-texte">${D}</p><footer id="footer">`;
+  const termijn = () => ({ kern: "Taxe d'habitation tweede huis uiterlijk 15 december", soort: "termijn", thema: "overig", nieuws: { ja: true, citaat: D }, datum: { ja: true, citaat: D, dag: "2026-12-15" }, particulier: { ja: true, citaat: D }, merkbaar: { ja: true, citaat: D }, overzicht: false, tijdloos: false, reden: "" });
+  const extra = { A16903: thrs }, x: Antw = { oordeel: termijn, dubbel: { kop: null, verhouding: "anders" } };
+  const opslag = new GeheugenOpslag();
+  await opslag.upsertItems([sp("A16903", "Taxe d'habitation", "2026-10-06T22:00:00.000Z")]);
+  const bewaard = (s: StapResultaat | undefined) => ((s?.detail as { bewaard: ob.Bewaard[] }).bewaard).map((b) => `${b.url.slice(-6)} ${b.dag}`);
+  const een = await ronde(opslag, x, { extra, nu: Date.parse("2026-10-07T17:00:00Z") });
+  assert.equal(een.regels[0].uitkomst, "te vroeg"); assert.deepEqual(bewaard(een.stap), ["A16903 2026-12-15"]);
+  // Volgende ronde: geen nieuw oordeel, wel doorgegeven. Het bronitem en de eerste ronde worden daarna opgeruimd.
+  const twee = await ronde(opslag, x, { extra, nu: Date.parse("2026-10-20T17:00:00Z") });
+  assert.deepEqual(twee.labels, []); assert.deepEqual(bewaard(twee.stap), ["A16903 2026-12-15"]);
+  await opslag.opruimen("2099-01-01"); opslag.runs = opslag.runs.slice(-1);
+  // Een ronde die afbrak schreef geen lijst; die telt niet als lege lijst.
+  await opslag.slaRunOp({ gestartOp: "2026-10-25T03:00:00.000Z", droog: false, stappen: [{ stap: ob.STAP, ok: false, fout: "x", detail: { stand: "proef", regels: [] } }], aantallen: {}, fouten: [] });
+  // Kostenstop: niets te doen, maar de lijst gaat mee.
+  await opslag.slaRunOp({ gestartOp: "2026-10-31T03:00:00.000Z", droog: false, stappen: [{ stap: "verbruik", ok: true, detail: { dollar: 60 } }], aantallen: {}, fouten: [] });
+  const stop = await ronde(opslag, x, { extra, nu: Date.parse("2026-10-31T17:00:00Z") });
+  assert.match(String(stop.stap?.detail?.overgeslagen), /kostenstop/); assert.deepEqual(bewaard(stop.stap), ["A16903 2026-12-15"]);
+  const terug = await ronde(opslag, x, { extra, nu: Date.parse("2026-11-04T17:00:00Z") });
+  assert.equal(terug.regels[0]?.uitkomst, "geschreven", terug.regels[0]?.reden);
+  assert.deepEqual(bewaard(terug.stap), [], "afgehandeld: van de lijst");
+  assert.deepEqual((await ronde(opslag, x, { extra, nu: Date.parse("2026-11-05T17:00:00Z") })).labels, []);
+});
+
+test("bewaarde termijnen (A17346, woningaangifte): een regel uit een afgebroken ronde telt mee; een afgehandelde gaat eraf", () => {
+  const regel = (uitkomst: ob.Regel["uitkomst"]) => ({ url: url("A17346"), titel: "Déclaration de biens immobiliers", feedDatum: "2026-04-20T00:00:00.000Z", uitkomst, reden: "", oordeel: { ja: false, reden: "", kern: "Bewoning opgeven uiterlijk 30 juni", datum: "2026-06-30", citaten: {}, soort: "termijn", thema: "belasting", teVroeg: true } }) as ob.Regel;
+  const run = (detail: unknown) => ({ stappen: [{ stap: ob.STAP, ok: true, detail }] });
+  assert.equal(ob.leesBewaard([run({ regels: [regel("te vroeg")] })]).get(url("A17346"))?.dag, "2026-06-30");
+  assert.equal(ob.leesBewaard([run({ regels: [regel("te vroeg")] }), run({ regels: [regel("wacht")] })]).size, 1);
+  assert.equal(ob.leesBewaard([run({ regels: [regel("te vroeg")] }), run({ regels: [regel("geschreven")] })]).size, 0);
+  assert.equal(ob.leesBewaard([run({ regels: [], bewaard: [] })]).size, 0);
 });
