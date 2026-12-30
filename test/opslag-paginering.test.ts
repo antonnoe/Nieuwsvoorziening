@@ -15,9 +15,10 @@ const rij = (bron: string, naam: string, url: string, datum: string, titel: stri
 
 const MIDI = rij("midilibre", "Midi Libre", "https://midilibre.test/a", "2026-11-26T08:00:00.000Z", "Taxe foncière : les propriétaires doivent s'attendre à une hausse", "La revalorisation de la taxe foncière.");
 const SUD = rij("sudouest", "Sud Ouest", "https://sudouest.test/a", "2026-11-27T08:00:00.000Z", "Taxe foncière 2027 : elle augmentera d'au moins 3,2 % selon l'Insee", "La taxe foncière augmentera.");
+const FIG = rij("lefigaro", "Le Figaro", "https://lefigaro.test/a", "2026-11-27T09:00:00.000Z", "Taxe foncière : la hausse confirmée pour les propriétaires", "La taxe foncière augmente.");
 // 1500 nieuwere items (1 december, ander onderwerp): de nieuwste 1000 liggen allemaal na de items van de tip.
 const VULLING: R[] = Array.from({ length: 1500 }, (_, n) => rij(`bron${n % 7}`, `Bron ${n % 7}`, `https://v.test/${n}`, new Date(Date.parse("2026-12-01T00:00:00.000Z") + n * 60_000).toISOString(), `Voetbal uitslag ${n}`));
-const TABEL: R[] = [MIDI, SUD, ...VULLING];
+const TABEL: R[] = [MIDI, SUD, FIG, ...VULLING];
 
 /** Nep-PostgREST: filtert op gepubliceerd_op en url, sorteert, past offset toe en kapt af op 1000 rijen, zoals Supabase. */
 function nepSupabase(opslagTip: R) {
@@ -55,7 +56,7 @@ const tipRij = (extra: R = {}): R => ({
 test("radarPersItems: meer dan 1000 items in het venster komen allemaal binnen, ook de oudste", async () => {
   const { opslag, verzoeken } = nepSupabase(tipRij());
   const items = await opslag.radarPersItems("2026-11-22T00:00:00.000Z");
-  assert.equal(items.length, 1502);
+  assert.equal(items.length, 1503);
   assert.ok(items.some((i) => i.url === MIDI.url) && items.some((i) => i.url === SUD.url));
   assert.ok(verzoeken.length >= 2);
 });
@@ -70,7 +71,7 @@ test("een limit boven 1000 wordt gepagineerd, niet stil afgekapt", async () => {
   const { opslag } = nepSupabase(tipRij());
   const lees = (opslag as unknown as { lees(p: string): Promise<R[]> }).lees.bind(opslag);
   const rijen = await lees("nv_bron_items?regime=eq.pers&order=gepubliceerd_op.desc&limit=2000");
-  assert.equal(rijen.length, 1502);
+  assert.equal(rijen.length, 1503);
 });
 
 test("koppeling: met 1500 nieuwere items vindt de koppeling toch Sud Ouest en Midi Libre", async () => {
@@ -82,17 +83,17 @@ test("koppeling: met 1500 nieuwere items vindt de koppeling toch Sud Ouest en Mi
   const client: ModelClient = {
     async tekst(a) {
       if (a.system === SYSTEEM_RADAR_ZOEKTERMEN) return JSON.stringify({ zoektermen: ["taxe foncière"] });
-      if (a.system === SYSTEEM_RADAR_PERSKEUZE) return JSON.stringify({ ids: [idVan(a.user, "3,2 %"), idVan(a.user, "doivent s'attendre")] });
+      if (a.system === SYSTEEM_RADAR_PERSKEUZE) return JSON.stringify({ ids: [idVan(a.user, "3,2 %"), idVan(a.user, "doivent s'attendre"), idVan(a.user, "la hausse confirmée")] });
       return '{"id": null}';
     },
   };
   const ctx: KoppelContext = { client, ...gegevens, klaar: () => false, budget: { bevestig: 3, bronkeuze: 1, perskeuze: 3 }, gebruikt: { bevestig: 0, bronkeuze: 0, perskeuze: 0 } };
   const k = await koppelBronnen({ werktitel: "taxe foncière verhoogd in 2027", zoektermen: [], persSinds: sinds }, ctx);
-  assert.deepEqual(k.pers.map((i) => i.bronNaam).sort(), ["Midi Libre", "Sud Ouest"]);
+  assert.deepEqual(k.pers.map((i) => i.bronNaam).sort(), ["Le Figaro", "Midi Libre", "Sud Ouest"]);
 });
 
 test("Maak bericht: persbronnen van de tip die ouder zijn dan de nieuwste 1000 items geven niet 'niet meer beschikbaar'", async () => {
-  const bron = [{ naam: "Sud Ouest", url: SUD.url, datum: SUD.gepubliceerd_op }, { naam: "Midi Libre", url: MIDI.url, datum: MIDI.gepubliceerd_op }];
+  const bron = [{ naam: "Sud Ouest", url: SUD.url, datum: SUD.gepubliceerd_op }, { naam: "Midi Libre", url: MIDI.url, datum: MIDI.gepubliceerd_op }, { naam: "Le Figaro", url: FIG.url, datum: FIG.gepubliceerd_op }];
   const { opslag } = nepSupabase(tipRij({ status: "klaar voor redactie", primaire_bron: { persbronnen: bron } }));
   const client: ModelClient = { async tekst() { return "geen json"; } };
   const u = await maakBerichtUitTip({ opslag, client, fetchFn: (async () => { throw new Error("geen net"); }) as unknown as typeof fetch, nu: NU, peil: [], generator: null }, ID);

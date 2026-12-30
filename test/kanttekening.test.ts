@@ -147,7 +147,8 @@ test("synthese-opdracht: de NL/BE-regel staat er alleen als het cluster een Nede
 // ---- 4. Poort --------------------------------------------------------------------------------------------
 const basisTekst = "De Europese Commissie wil dat lidstaten vaker tijdelijke controles aan de binnengrenzen van het Schengengebied mogen invoeren. Het voorstel past in een bredere herziening van de regels, die nu nog moet worden besproken met de lidstaten en het Europees Parlement.\n\nVoor reizigers in Frankrijk verandert voorlopig niets, omdat het voorstel nog geen wet is. Frankrijk voert al langer controles uit aan een deel van de grens.";
 const syn = (tekst: string): Synthese => ({ kop: "Brussel wil meer controles aan binnengrenzen", samenvatting: "De Europese Commissie stelt strengere controles aan de binnengrenzen voor.", tekst, categorie: "politiek", relevantie: 80, portemonnee: false, signaal: null, beeldZoekterm: "", beeldZoektermen: [] });
-const cfg = laadConfig();
+// Deze tests gaan over het mechaniek met kleine sets; de regel van minstens drie bronnen staat in test/drie-bronnen.test.ts.
+const cfg = { ...laadConfig(), minBronnenPers: 2 };
 
 test("poort: een alinea 'In Nederland/België' zonder NL/BE-bron is een poortreden; met zo'n bron niet; bedragen in die alinea moeten in een bron staan", () => {
   const nlAlinea = "\n\nIn Nederland wordt vooral benadrukt dat het voorstel de vrije doorgang voor pendelaars kan raken.";

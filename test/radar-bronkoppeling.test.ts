@@ -105,17 +105,18 @@ const persItem = (bronId: string, naam: string, n: number, titel: string, o: Par
 const PERS_A = persItem("lemonde", "Le Monde", 1, "Inondations dans le Pas-de-Calais: l'état de catastrophe naturelle reconnu");
 const PERS_B = persItem("francebleu", "France Bleu", 2, "Pas-de-Calais: catastrophe naturelle reconnue après les inondations, déclarer ses dégâts avant le 28 décembre");
 const PERS_C = persItem("lemonde", "Le Monde", 3, "Pas-de-Calais: nouvelles inondations, catastrophe naturelle");
+const PERS_D = persItem("sudouest", "Sud Ouest", 5, "Inondations : la catastrophe naturelle reconnue pour le Pas-de-Calais, ce que doivent faire les sinistrés");
 const PERS_X = persItem("voorbeeld", "Andere zaak", 4, "Football: résultats du week-end");
 
-test("terugval persbronnen: model kiest twee items van verschillende bronnen, de tipgevers zijn nooit kandidaat", async () => {
-  const c = model((a) => a.system === SYSTEEM_RADAR_PERSKEUZE ? JSON.stringify({ ids: [idVan(a.user, "déclarer ses dégâts"), idVan(a.user, "l'état de catastrophe")] }) : '{"id": null}');
+test("terugval persbronnen: model kiest drie items van verschillende bronnen, de tipgevers zijn nooit kandidaat", async () => {
+  const c = model((a) => a.system === SYSTEEM_RADAR_PERSKEUZE ? JSON.stringify({ ids: [idVan(a.user, "déclarer ses dégâts"), idVan(a.user, "l'état de catastrophe"), idVan(a.user, "les sinistrés")] }) : '{"id": null}');
   const verboden = persItem("connexionfrance", "The Connexion", 5, "Pas-de-Calais floods: natural disaster status", { url: "https://www.connexionfrance.com/news/x" });
   const nl = persItem("fa", "Frankrijk Actueel", 6, "Rampstatus Pas-de-Calais erkend", { url: "https://frankrijkactueel.nl/x" });
-  const pers = persKandidaten([PERS_A, PERS_B, PERS_C, PERS_X, verboden, nl]);
-  assert.deepEqual(pers.map((i) => i.bronId).sort(), ["francebleu", "lemonde", "lemonde", "voorbeeld"]);
+  const pers = persKandidaten([PERS_A, PERS_B, PERS_C, PERS_D, PERS_X, verboden, nl]);
+  assert.deepEqual(pers.map((i) => i.bronId).sort(), ["francebleu", "lemonde", "lemonde", "sudouest", "voorbeeld"]);
   const k = await koppelBronnen({ werktitel: RAMP_TIP, zoektermen: ["catastrophe naturelle", "inondations Pas-de-Calais"] }, ctx(c, { overheid: [KERST], pers }));
   assert.equal(k.overheid.length, 0);
-  assert.deepEqual(new Set(k.pers.map((i) => i.bronId)), new Set(["lemonde", "francebleu"]));
+  assert.deepEqual(new Set(k.pers.map((i) => i.bronId)), new Set(["lemonde", "francebleu", "sudouest"]));
   assert.ok(!c.aanroepen.some((a) => /Football/.test(a.user)), "sport valt al in de voorselectie af");
 });
 
@@ -194,8 +195,8 @@ const synthese = JSON.stringify({ publiceren: true, kop: "Natuurramp erkend in h
 
 test("Maak bericht uit persbronnen: dezelfde synthese en poort, werktitel en tipgever niet naar het model, tip wordt al gepubliceerd", async () => {
   const opslag = new GeheugenOpslag();
-  await opslag.upsertItems([PERS_A, PERS_B]);
-  opslag.radarRijen.push(tipRij({ id: "11111111-1111-1111-1111-111111111111", werktitel: RAMP_TIP, status: "klaar voor redactie", persBronnen: [PERS_A, PERS_B].map((i) => ({ naam: i.bronNaam, url: i.url, datum: i.gepubliceerdOp })) }));
+  await opslag.upsertItems([PERS_A, PERS_B, PERS_D]);
+  opslag.radarRijen.push(tipRij({ id: "11111111-1111-1111-1111-111111111111", werktitel: RAMP_TIP, status: "klaar voor redactie", persBronnen: [PERS_A, PERS_B, PERS_D].map((i) => ({ naam: i.bronNaam, url: i.url, datum: i.gepubliceerdOp })) }));
   const c = model((a) => (a.system.includes("groepeert") ? '{"groepen":[]}' : synthese));
   const NIETS = (async () => new Response("x", { status: 404 })) as unknown as typeof fetch;
   const u = await maakBerichtUitTip({ opslag, client: c, fetchFn: NIETS, nu, peil: [], generator: null }, "11111111-1111-1111-1111-111111111111");
@@ -203,17 +204,17 @@ test("Maak bericht uit persbronnen: dezelfde synthese en poort, werktitel en tip
   if (!u.ok) return;
   const b = await opslag.redactieBericht(u.berichtId);
   assert.equal(b?.regime, "pers");
-  assert.deepEqual(new Set(b?.bronnen.map((x) => x.url)), new Set([PERS_A.url, PERS_B.url]));
+  assert.deepEqual(new Set(b?.bronnen.map((x) => x.url)), new Set([PERS_A.url, PERS_B.url, PERS_D.url]));
   const invoer = c.aanroepen.map((a) => `${a.system}\n${a.user}`).join("\n");
   assert.ok(!invoer.includes(RAMP_TIP) && !/rampstatus erkend/.test(invoer), "werktitel gaat niet naar het model");
   assert.ok(!/connexion|frankrijkactueel/i.test(invoer));
   assert.equal(opslag.radarRijen[0].status, "al gepubliceerd");
 });
 
-test("Maak bericht uit persbronnen: zijn er niet meer twee verschillende bronnen beschikbaar, dan een melding en blijft de tip open", async () => {
+test("Maak bericht uit persbronnen: zijn er niet meer drie verschillende bronnen beschikbaar, dan een melding en blijft de tip open", async () => {
   const opslag = new GeheugenOpslag();
-  await opslag.upsertItems([PERS_A, PERS_C]); // beide Le Monde
-  opslag.radarRijen.push(tipRij({ status: "klaar voor redactie", persBronnen: [PERS_A, PERS_C].map((i) => ({ naam: i.bronNaam, url: i.url, datum: i.gepubliceerdOp })) }));
+  await opslag.upsertItems([PERS_A, PERS_B, PERS_C]); // twee media: Le Monde (2x) en France Bleu
+  opslag.radarRijen.push(tipRij({ status: "klaar voor redactie", persBronnen: [PERS_A, PERS_B, PERS_C].map((i) => ({ naam: i.bronNaam, url: i.url, datum: i.gepubliceerdOp })) }));
   const u = await maakBerichtUitTip({ opslag, client: model(() => synthese), fetchFn: (async () => new Response("x", { status: 404 })) as unknown as typeof fetch, nu, peil: [], generator: null }, "11111111-1111-1111-1111-111111111111");
   assert.equal(u.ok, false);
   assert.equal(u.ok ? "" : u.melding, MELDING_PERSBRONNEN_WEG);
@@ -262,6 +263,7 @@ test("al gepubliceerd: de opruimstap sluit open tips in de opslag (geen model)",
 const RUIS = Array.from({ length: 200 }, (_, n) => persItem(`bron${n % 7}`, `Bron ${n % 7}`, 10 + n, `Actualité régionale numéro ${n}: travaux sur la route départementale`));
 const GAS1 = persItem("economiematin", "Économie Matin", 400, "Gaz : combien allez-vous réellement payer en plus dès le 1er décembre ?");
 const GAS2 = persItem("sudouest", "Sud Ouest", 401, "Hausse du prix du gaz, Smic revalorisé… ce qui change au 1er décembre");
+const GAS3 = persItem("midilibre", "Midi Libre", 402, "Prix du gaz : la hausse du 1er décembre expliquée aux ménages");
 const GASTIP = "gasprijs stijgt en nieuwe vervoersregels per 1 december";
 
 test("01-12: met Franse zoektermen vinden losse kernwoorden (gaz) de echte koppen tussen 200 andere", () => {
@@ -270,10 +272,10 @@ test("01-12: met Franse zoektermen vinden losse kernwoorden (gaz) de echte koppe
   assert.deepEqual(k.slice(0, 2).map((i) => i.bronNaam).sort(), ["Sud Ouest", "Économie Matin"].sort());
 });
 
-test("01-12: herkoppelen zonder zoektermen: model maakt Franse zoektermen, kiest daarna de twee gasartikelen", async () => {
+test("01-12: herkoppelen zonder zoektermen: model maakt Franse zoektermen, kiest daarna de drie gasartikelen", async () => {
   const c = model((a) => a.system === SYSTEEM_RADAR_ZOEKTERMEN ? '{"zoektermen": ["prix du gaz", "hausse du gaz", "1er décembre"]}'
-    : a.system === SYSTEEM_RADAR_PERSKEUZE ? JSON.stringify({ ids: [idVan(a.user, "combien allez-vous"), idVan(a.user, "Hausse du prix du gaz")] }) : '{"id": null}');
-  const k = await koppelBronnen({ werktitel: GASTIP, zoektermen: [] }, ctx(c, { overheid: [], pers: [...RUIS, GAS1, GAS2] }));
-  assert.deepEqual(k.pers.map((i) => i.bronNaam).sort(), ["Sud Ouest", "Économie Matin"].sort());
+    : a.system === SYSTEEM_RADAR_PERSKEUZE ? JSON.stringify({ ids: [idVan(a.user, "combien allez-vous"), idVan(a.user, "Hausse du prix du gaz"), idVan(a.user, "expliquée aux ménages")] }) : '{"id": null}');
+  const k = await koppelBronnen({ werktitel: GASTIP, zoektermen: [] }, ctx(c, { overheid: [], pers: [...RUIS, GAS1, GAS2, GAS3] }));
+  assert.deepEqual(k.pers.map((i) => i.bronNaam).sort(), ["Midi Libre", "Sud Ouest", "Économie Matin"].sort());
   assert.match(c.aanroepen.find((x) => x.system === SYSTEEM_RADAR_PERSKEUZE)!.system, /minstens één van die maatregelen/);
 });

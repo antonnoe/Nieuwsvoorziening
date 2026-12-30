@@ -377,9 +377,11 @@ test("redenTekst: gewone taal per reden, null bij geplaatst", async () => {
   assert.equal(redenTekst(c("geblokkeerd", ["tekst te kort of leeg"])), "De tekst is te kort.");
   assert.equal(redenTekst(c("geblokkeerd", ['model praat over invoer: "volgens de bronnen"'])), "De tekst praat over zijn eigen bronnen.");
   assert.equal(redenTekst(c("concept", ["herschrijven: relevantie 40 onder 60"])), "Te weinig van belang voor onze lezers.");
+  const drie = ["A", "B", "C"].map((naam) => ({ naam, origineleKop: "k", datum: "2026-11-26", url: `https://${naam}.fr/x` }));
+  assert.equal(redenTekst(c("concept", [], { regime: "pers", bronnen: drie })), "Te weinig van belang voor onze lezers.");
   const twee = [{ naam: "A", origineleKop: "k", datum: "2026-11-26", url: "https://a.fr/x" }, { naam: "B", origineleKop: "k", datum: "2026-11-26", url: "https://b.fr/x" }];
-  assert.equal(redenTekst(c("concept", [], { regime: "pers", bronnen: twee })), "Te weinig van belang voor onze lezers.");
-  assert.equal(redenTekst(c("concept", [], { regime: "pers", bronnen: [{ naam: "A", origineleKop: "k", datum: "2026-11-26", url: "https://a.fr/x" }] })), "Maar één bron gevonden.");
+  assert.equal(redenTekst(c("concept", [], { regime: "pers", bronnen: twee })), "Minder dan drie bronnen gevonden.");
+  assert.equal(redenTekst(c("concept", [], { regime: "pers", bronnen: [{ naam: "A", origineleKop: "k", datum: "2026-11-26", url: "https://a.fr/x" }] })), "Minder dan drie bronnen gevonden.");
   assert.equal(redenTekst(c("geblokkeerd", ["bedrag niet in bron: 5"])), "Niet geplaatst door de controle.");
 });
 

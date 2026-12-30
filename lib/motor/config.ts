@@ -41,7 +41,7 @@ const STANDAARD: MotorConfig = {
   publiceerDrempel: 55,
   minRelevantie: 50,
   venstersUren: 36,
-  minBronnenPers: 2,
+  minBronnenPers: 3,
   voorkeurBronnenPers: 3,
   minBronnenOverheid: 1,
   maxItemsPerBron: 25,
@@ -128,6 +128,8 @@ function model(env: string | undefined, standaard: string): string {
   const v = String(env || "").trim();
   return MODELNAAM.test(v) ? v : standaard;
 }
+/** Besluit opdrachtgever 30-12-2026 (auteursrecht): een persbericht komt ALTIJD uit minstens drie verschillende bronnen. Ook voor tips en voor "Plaatsen" in de redactie-app. */
+export const MIN_PERSBRONNEN = 3;
 export const modelSynthese = () => model(process.env.NIEUWS_MODEL_SYNTHESE, "claude-sonnet-5-5");
 export const modelGoedkoop = () => model(process.env.NIEUWS_MODEL_GOEDKOOP, "claude-haiku-5-5");
 

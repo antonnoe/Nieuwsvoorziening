@@ -6,7 +6,7 @@ import { geheim } from "@/lib/beheer";
 import { bronDomein } from "@/lib/motor/api";
 import { soortVan, type OpgeslagenBericht, type Opslag } from "@/lib/motor/opslag";
 import { CATEGORIEEN, KANALEN, PEIL_BESLUITEN, RADAR_BESLUITEN, leesKanalen, type Bericht, type Kanaal, type PeilBesluit, type PeilSignaalRij, type RadarBesluit } from "@/lib/motor/types";
-import { laadConfig } from "@/lib/motor/config";
+import { laadConfig, MIN_PERSBRONNEN } from "@/lib/motor/config";
 
 export const REDACTIE_ORIGIN = "https://nlfr-menu.vercel.app";
 
@@ -72,11 +72,15 @@ export const isPoortReden = (r: string) => !r.startsWith("herschrijven:");
 /** Blokkeert de kwaliteitspoort dit bericht? Geblokkeerd, of een concept met een poortreden. */
 export const poortBlokkade = (b: Pick<OpgeslagenBericht, "status" | "blokkadeRedenen">) => b.status === "geblokkeerd" || b.blokkadeRedenen.some(isPoortReden);
 
+/** Drie verschillende media (besluit 30-12-2026); een bericht dat alleen uit een overheidsbron komt valt erbuiten. */
+export const genoegBronnen = (b: Pick<OpgeslagenBericht, "regime" | "bronnen">) => b.regime === "overheid" || new Set(b.bronnen.map((x) => x.naam.split(" — ")[0])).size >= MIN_PERSBRONNEN;
+
 /** Waarom staat een bericht niet geplaatst? Gewone taal; null als het geplaatst is. */
 export function nietGeplaatstReden(b: OpgeslagenBericht): string | null {
   if (b.status === "gepubliceerd") return null;
   const redenen = b.blokkadeRedenen;
   if (poortBlokkade(b)) return `Kwaliteitspoort: ${redenen.filter(isPoortReden).join("; ") || "geblokkeerd"}.`;
+  if (!redenen.length && !genoegBronnen(b)) return "Minder dan drie verschillende bronnen.";
   const c = laadConfig();
   if (redenen.length) return `${redenen.join("; ")}.`;
   return `Score ${b.score} of relevantie onder de drempel (plaatsen vanaf score ${c.publiceerDrempel} en relevantie ${c.minRelevantie}).`;
@@ -92,9 +96,7 @@ export function redenTekst(b: OpgeslagenBericht): string | null {
   if (r.includes("praat over invoer")) return "De tekst praat over zijn eigen bronnen.";
   if (r.includes("relevantie") && r.includes("onder")) return "Te weinig van belang voor onze lezers.";
   if (!b.blokkadeRedenen.length) {
-    const c = laadConfig();
-    const min = b.regime === "overheid" ? c.minBronnenOverheid : c.minBronnenPers;
-    if (b.bronnen.length > 0 && b.bronnen.length < min) return "Maar één bron gevonden.";
+    if (!genoegBronnen(b)) return "Minder dan drie bronnen gevonden.";
     if (b.status === "concept") return "Te weinig van belang voor onze lezers.";
   }
   return "Niet geplaatst door de controle.";
@@ -107,7 +109,7 @@ export function redactieVorm(b: OpgeslagenBericht) {
     geplaatst: b.status === "gepubliceerd",
     reden,
     redenTekst: redenTekst(b),
-    kanPlaatsen: b.status === "concept" && !poortBlokkade(b) && b.redactie !== "weg",
+    kanPlaatsen: b.status === "concept" && !poortBlokkade(b) && genoegBronnen(b) && b.redactie !== "weg",
     handmatigOp: b.handmatigOp ?? null,
     herschrijfGemarkeerd: b.regelversie === 0,
     id: b.id,

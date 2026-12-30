@@ -81,7 +81,10 @@ export async function haalPagina(url: string, fetchFn: typeof fetch = fetch, tim
 
 /** Vult artikelTekst voor hooguit `max` bronnen per cluster, parallel. Geeft het aantal gelukte terug. */
 export async function verrijkMetArtikelen(c: Cluster, fetchFn: typeof fetch = fetch, max = 4): Promise<number> {
-  const items = c.items.filter((i) => !isVerbodenBron(i.url)).slice(0, max);
+  // Eerst één artikel per medium, zodat de tekst echt uit verschillende bronnen komt (30-12-2026), daarna de rest.
+  const toegestaan = c.items.filter((i) => !isVerbodenBron(i.url));
+  const eerste = toegestaan.filter((i, n) => toegestaan.findIndex((x) => x.bronId === i.bronId) === n);
+  const items = [...eerste, ...toegestaan.filter((i) => !eerste.includes(i))].slice(0, max);
   const teksten = await Promise.all(items.map((i) => haalArtikelTekst(i.url, fetchFn)));
   let n = 0;
   items.forEach((i, k) => {

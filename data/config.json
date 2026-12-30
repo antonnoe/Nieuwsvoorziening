@@ -3,7 +3,7 @@
   "publiceerDrempel": 55,
   "minRelevantie": 50,
   "venstersUren": 36,
-  "minBronnenPers": 2,
+  "minBronnenPers": 3,
   "voorkeurBronnenPers": 3,
   "minBronnenOverheid": 1,
   "maxItemsPerBron": 25,

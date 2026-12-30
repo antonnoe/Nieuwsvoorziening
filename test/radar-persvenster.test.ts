@@ -30,7 +30,7 @@ const model = (f: (a: { system: string; user: string }) => string): ModelClient 
 };
 const zoeker = () => model((a) => {
   if (a.system === SYSTEEM_RADAR_ZOEKTERMEN) return JSON.stringify({ zoektermen: ["taxe foncière", "hausse taxe foncière"] });
-  if (a.system === SYSTEEM_RADAR_PERSKEUZE) return JSON.stringify({ ids: [idVan(a.user, "3,2 %"), idVan(a.user, "doivent s'attendre")] });
+  if (a.system === SYSTEEM_RADAR_PERSKEUZE) return JSON.stringify({ ids: [idVan(a.user, "3,2 %"), idVan(a.user, "doivent s'attendre"), idVan(a.user, "la hausse confirmée")] });
   return '{"id": null}';
 });
 
@@ -75,7 +75,7 @@ test("Maak bericht bij een tip zonder bronnen: eerst live zoeken, persbronnen bi
   opslag.radarRijen.push(tip({ beoordeeldOp: new Date(NU - 86400_000).toISOString() })); // geen bronnen, niet eenmalig herkoppeld
   const c = model((a) => {
     if (a.system === SYSTEEM_RADAR_ZOEKTERMEN) return JSON.stringify({ zoektermen: ["taxe foncière", "hausse taxe foncière"] });
-    if (a.system === SYSTEEM_RADAR_PERSKEUZE) return JSON.stringify({ ids: [idVan(a.user, "3,2 %"), idVan(a.user, "doivent s'attendre")] });
+    if (a.system === SYSTEEM_RADAR_PERSKEUZE) return JSON.stringify({ ids: [idVan(a.user, "3,2 %"), idVan(a.user, "doivent s'attendre"), idVan(a.user, "la hausse confirmée")] });
     if (a.system.includes("groepeert")) return '{"groepen":[]}';
     return SYNTHESE;
   });
@@ -83,9 +83,9 @@ test("Maak bericht bij een tip zonder bronnen: eerst live zoeken, persbronnen bi
   assert.ok(u.ok, u.ok ? "" : u.melding);
   if (!u.ok) return;
   const t = opslag.radarRijen[0];
-  assert.ok((t.persBronnen ?? []).length >= 2, "persbronnen bij de tip bewaard (of tip al gekoppeld)");
+  assert.ok((t.persBronnen ?? []).length >= 3, "persbronnen bij de tip bewaard (of tip al gekoppeld)");
   const b = await opslag.redactieBericht(u.berichtId);
-  assert.deepEqual(new Set(b?.bronnen.map((x) => x.url)), new Set([SUD.url, MIDI.url]));
+  assert.deepEqual(new Set(b?.bronnen.map((x) => x.url)), new Set([SUD.url, MIDI.url, FIGARO.url]));
   const invoer = c.aanroepen.filter((a) => a.system !== SYSTEEM_RADAR_ZOEKTERMEN && a.system !== SYSTEEM_RADAR_PERSKEUZE).map((a) => `${a.system}\n${a.user}`).join("\n");
   assert.ok(!invoer.includes(WERKTITEL), "werktitel gaat niet naar de synthese");
   assert.ok(!/connexion|frankrijkactueel/i.test(invoer));
@@ -98,7 +98,7 @@ test("Maak bericht bij een tip zonder bronnen: vindt het niets (of maar één br
   const c = model((a) => (a.system === SYSTEEM_RADAR_ZOEKTERMEN ? JSON.stringify({ zoektermen: ["taxe foncière"] }) : '{"ids": []}'));
   const u = await maakBerichtUitTip({ opslag, client: c, fetchFn: GEEN_NET, nu: NU, peil: [], generator: null }, ID);
   assert.deepEqual(u, { ok: false, melding: MELDING_GEEN_BRON });
-  assert.equal(MELDING_GEEN_BRON, "Er zijn geen twee onafhankelijke nieuwsbronnen over dit onderwerp gevonden. Plak een link van een overheidspagina, of wijs de tip af.");
+  assert.equal(MELDING_GEEN_BRON, "Er zijn geen drie onafhankelijke nieuwsbronnen over dit onderwerp gevonden. Plak een link van een overheidspagina, of wijs de tip af.");
   assert.equal(opslag.radarRijen[0].besluit, null);
   assert.equal(opslag.berichtenLijst.length, 0);
 });

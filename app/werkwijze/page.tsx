@@ -21,7 +21,7 @@ export default function Werkwijze() {
             <h2 className="titel">Zo werken wij</h2>
             <div className="tekst">
               <h3>Eigen samenvattingen uit meerdere bronnen</h3>
-        <p>Dagelijks lezen wij de nieuwsfeeds van Franse, Belgische en Nederlandse media en van Franse overheidssites. Over elk onderwerp schrijven wij een eigen samenvatting in gewoon Nederlands. Wij vertalen geen artikelen en nemen geen artikeltekst over. Voor een bericht gebruiken wij in de regel minstens twee onafhankelijke bronnen; bij een mededeling van de overheid zelf kan één bron genoeg zijn.</p>
+        <p>Dagelijks lezen wij de nieuwsfeeds van Franse, Belgische en Nederlandse media en van Franse overheidssites. Over elk onderwerp schrijven wij een eigen samenvatting in gewoon Nederlands. Wij vertalen geen artikelen en nemen geen artikeltekst over. Voor een bericht gebruiken wij altijd minstens drie verschillende bronnen; bij een mededeling van de overheid zelf kan één bron genoeg zijn.</p>
         <p>Onder elk bericht staat een bronnenblok met per bron de naam, de oorspronkelijke kop, de datum en een link naar het origineel. Namen van kranten en sites staan alleen daar.</p>
 
         <h3>Controle vóór plaatsing</h3>

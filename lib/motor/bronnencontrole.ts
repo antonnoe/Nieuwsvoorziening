@@ -10,7 +10,7 @@ import { overlap } from "./tekst";
 import type { BronItem, Cluster } from "./types";
 
 /** Hooguit zoveel items uit de open voorraad worden per cluster als mogelijke extra bron voorgelegd. */
-export const MAX_EXTRA_PER_CLUSTER = 5;
+export const MAX_EXTRA_PER_CLUSTER = 8;
 /** Hooguit zoveel items per controle: een langere lijst wordt weer onbetrouwbaar. */
 export const MAX_ITEMS_PER_CONTROLE = 30;
 const TEGELIJK = 5;

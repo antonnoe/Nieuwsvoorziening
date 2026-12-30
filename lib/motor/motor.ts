@@ -258,7 +258,8 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
   try {
     const bronKoppen = await o.opslag.recenteBronKoppenMetDatum(new Date(nu - 48 * 3600_000).toISOString()).catch(() => [] as { kop: string; datum: string }[]);
     const heeftGenoeg = (c: Cluster) => (clusterRegime(c) === "overheid" ? aantalBronnen(c) >= cfg.minBronnenOverheid : aantalBronnen(c) >= cfg.minBronnenPers);
-    let genoegBronnen = clusters.filter(heeftGenoeg);
+    // Met een model gaan ook clusters met één bron te weinig de bronnencontrole in: die zoekt in de hele voorraad naar een passende extra bron.
+    let genoegBronnen = clusters.filter((c) => heeftGenoeg(c) || (!!o.client && aantalBronnen(c) >= Math.max(2, cfg.minBronnenPers - 1)));
     aantallen.clustersVoorControle = genoegBronnen.length;
     // 30-12-2026: horen de bronnen echt bij elkaar? Vóór de dubbelcontrole, zodat een vreemd artikel ook niet als "dubbel" verdwijnt.
     if (o.client && genoegBronnen.length) {

@@ -8,7 +8,7 @@
 // eigen opslag (nv_bron_items); nooit een verzonnen url. Wat hier uitkomt is alleen zichtbaar voor de redactie
 // (GET/POST /api/redactie); publieke API's, RSS en pagina's tonen niets van de radar.
 import { haalJson, type ModelClient } from "./ai";
-import { modelGoedkoop, CONNEXION_SITEMAP_URL, kaleHost, isVerbodenBron } from "./config";
+import { MIN_PERSBRONNEN, modelGoedkoop, CONNEXION_SITEMAP_URL, kaleHost, isVerbodenBron } from "./config";
 import { laadBronnenLijst, actieveRadarBronnen } from "./bronnenlijst";
 import { leesFeed } from "./feeds";
 import { hashId, normaliseer } from "./tekst";
@@ -500,7 +500,7 @@ export async function koppelBronnen(g: { werktitel: string; zoektermen: string[]
   // Persvenster per tip: alleen items vanaf het begin van het venster van déze tip (de lijst kan voor meer tips ruimer geladen zijn).
   const persPool = g.persSinds ? c.pers.filter((i) => i.gepubliceerdOp >= g.persSinds!) : c.pers;
   let kand = zoekPersItems(g.werktitel, termen, persPool);
-  if (kand.length < 2 && !termen.length && c.budget.perskeuze > 0 && !c.klaar()) {
+  if (kand.length < MIN_PERSBRONNEN && !termen.length && c.budget.perskeuze > 0 && !c.klaar()) {
     // Geen Franse zoektermen (herkoppelen): eerst laten maken, dan opnieuw zoeken in het hele venster.
     try {
       const antw = await c.client.tekst({ model: modelGoedkoop(), maxTokens: 120, system: SYSTEEM_RADAR_ZOEKTERMEN, user: g.werktitel });
@@ -512,7 +512,7 @@ export async function koppelBronnen(g: { werktitel: string; zoektermen: string[]
     if (termen.length) kand = zoekPersItems(g.werktitel, termen, persPool);
   }
   g = { ...g, zoektermen: termen };
-  if (kand.length >= 2 && c.budget.perskeuze > 0 && !c.klaar()) {
+  if (kand.length >= MIN_PERSBRONNEN && c.budget.perskeuze > 0 && !c.klaar()) {
     c.budget.perskeuze -= 1;
     c.gebruikt.perskeuze += 1;
     const lijst = itemIds(kand);
@@ -525,8 +525,8 @@ export async function koppelBronnen(g: { werktitel: string; zoektermen: string[]
     } catch {
       pers = [];
     }
-    // Minstens twee onafhankelijke bronnen (verschillende bron_id's); anders niets.
-    if (new Set(pers.map((i) => i.bronId)).size < 2) pers = [];
+    // Minstens drie onafhankelijke bronnen (verschillende bron_id's); anders niets.
+    if (new Set(pers.map((i) => i.bronId)).size < MIN_PERSBRONNEN) pers = [];
   }
   return { overheid: [], pers };
 }

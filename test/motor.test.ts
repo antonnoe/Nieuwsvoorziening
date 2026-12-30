@@ -8,7 +8,8 @@ import { beeldVoor } from "../lib/motor/beeld";
 import { bron, klein, rss } from "./helpers";
 
 const nu = Date.now();
-const cfg = laadConfig();
+// Deze tests gaan over het mechaniek met kleine sets; de regel van minstens drie bronnen staat in test/drie-bronnen.test.ts.
+const cfg = { ...laadConfig(), minBronnenPers: 2 };
 const tekst =
   "De afvalophaal in Marseille ligt sinds maandag stil door een staking van de vuilnismensen. Op straat stapelen de zakken zich op en het gemeentebestuur zoekt naar een oplossing met de vakbonden. Bewoners en toeristen in de havenstad merken het vooral in de drukke wijken bij de haven, waar de hoeveelheid afval snel toeneemt. Wie er verblijft, kan het best de aanwijzingen van de gemeente volgen.";
 const synthese = (o: Record<string, unknown> = {}) =>
@@ -141,5 +142,5 @@ test("bronnenlijst en config zijn geldig", () => {
   assert.equal(new Set(lijst.map((b) => b.id)).size, lijst.length);
   for (const g of ["fr_pers", "nl_vl_pers", "buitenlandse_pers", "overheid"]) assert.ok(lijst.some((b) => b.groep === g), g);
   assert.ok(lijst.some((b) => b.groep === "overheid" && b.domein.endsWith(".gouv.fr") && b.status === "ACTIVE"));
-  assert.equal(cfg.minBronnenPers, 2);
+  assert.equal(laadConfig().minBronnenPers, 3);
 });

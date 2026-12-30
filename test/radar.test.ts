@@ -316,7 +316,7 @@ test("tabel ontbreekt: de radar slaat over zonder aanvraag of modelkosten, en de
   const feedB = rss([{ titel: "Grève des éboueurs à Marseille: les ordures s'entassent", url: "https://b.test/1", datum: new Date(nu - 7200_000), omschrijving: "La grève des éboueurs paralyse Marseille." }]);
   const fetchFn = (async (u: string) => (String(u).includes("a.test") ? new Response(feed) : String(u).includes("b.test") ? new Response(feedB) : new Response("x", { status: 500 }))) as unknown as typeof fetch;
   const client = klein([(a) => (a.system.includes("groepeert") ? '{"groepen":[]}' : JSON.stringify({ publiceren: true, kop: "Staking vuilnisophaal legt Marseille lam", samenvatting: "De vuilnisophaal in Marseille ligt stil door een staking en de afvalbergen groeien snel.", tekst, categorie: "algemeen", relevantie: 80 }))]);
-  const uit = await draaiOogst({ opslag, client, nu, config: laadConfig(), bronnen: [bron({ id: "a", feed: "https://a.test/feed" }), bron({ id: "b", naam: "Sud Ouest", feed: "https://b.test/feed" })], fetchFn, peil: [], generator: null });
+  const uit = await draaiOogst({ opslag, client, nu, config: { ...laadConfig(), minBronnenPers: 2 }, bronnen: [bron({ id: "a", feed: "https://a.test/feed" }), bron({ id: "b", naam: "Sud Ouest", feed: "https://b.test/feed" })], fetchFn, peil: [], generator: null });
   assert.equal(uit.berichten.length, 1);
   const stap = uit.stappen.find((s) => s.stap === "radar")!;
   assert.equal(stap.ok, true);

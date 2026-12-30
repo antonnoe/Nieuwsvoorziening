@@ -1,7 +1,7 @@
 // Het scherm Vandaag van de redactie-app (28-11-2026): wat live staat, wat de machine niet plaatste en wat is weggehaald, plus het mini-beeld.
 // Los van de pagina zodat het getest kan worden.
 import type { OpgeslagenBericht } from "@/lib/motor/opslag";
-import { poortBlokkade } from "@/lib/redactie";
+import { genoegBronnen, poortBlokkade } from "@/lib/redactie";
 import { veiligeUrl } from "@/lib/site";
 
 export const VANDAAG_DAGEN = 2;
@@ -23,7 +23,7 @@ export function verdeelVandaag(lijst: OpgeslagenBericht[]) {
 }
 
 /** Mag de redactie dit bericht alsnog plaatsen? Alleen een concept dat de kwaliteitspoort niet tegenhield en niet weg is. */
-export const magTochPlaatsen = (b: Pick<OpgeslagenBericht, "status" | "blokkadeRedenen" | "redactie">) => b.status === "concept" && !poortBlokkade(b) && b.redactie !== "weg";
+export const magTochPlaatsen = (b: Pick<OpgeslagenBericht, "status" | "blokkadeRedenen" | "redactie" | "regime" | "bronnen">) => b.status === "concept" && !poortBlokkade(b) && genoegBronnen(b) && b.redactie !== "weg";
 
 /** De url voor het mini-beeld: de opgeslagen beeld_url (ook als die relatief of met spaties is opgeslagen), anders de PNG van een illustratie; anders null. */
 export function miniBeeldUrl(b: Pick<OpgeslagenBericht, "beeldUrl" | "beeldCredit">): string | null {

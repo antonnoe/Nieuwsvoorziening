@@ -19,7 +19,7 @@ const id = (n: number) => `${String(n).padStart(8, "0")}-1111-1111-1111-11111111
 const bericht = (n: number, o: Partial<OpgeslagenBericht> = {}): OpgeslagenBericht => ({
   id: id(n), soort: "pers", kop: `Kop ${n}`, samenvatting: "Samenvatting.", tekst: "Tekst.", categorie: "algemeen", score: 80, regime: "pers", status: "gepubliceerd",
   blokkadeRedenen: [], portemonnee: false, signaal: null, signaalBeoordeeld: true, beeldUrl: null, beeldCredit: null, peil: { raakt: [], mogelijkGewijzigd: [] },
-  bronnen: [{ naam: "Bron", origineleKop: "Titre", datum: "2026-11-26T07:00:00.000Z", url: "https://www.service-public.fr/a" }], gepubliceerdOp: new Date(nu - n * 60_000).toISOString(), regelversie: 2, ...o,
+  bronnen: ["Bron", "Midi Libre", "Sud Ouest"].map((naam) => ({ naam, origineleKop: "Titre", datum: "2026-11-26T07:00:00.000Z", url: `https://www.service-public.fr/${naam.length}` })), gepubliceerdOp: new Date(nu - n * 60_000).toISOString(), regelversie: 2, ...o,
 } as OpgeslagenBericht);
 const redacteur = { rol: "redacteur" as const, naam: "Marijke", id: "x" };
 const html = (b: OpgeslagenBericht) => renderToStaticMarkup(createElement(Rij, { b }));

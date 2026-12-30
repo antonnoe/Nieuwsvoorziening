@@ -12,7 +12,7 @@ import { haalPagina, verrijkMetArtikelen } from "@/lib/motor/artikel";
 import { laadBronnenLijst } from "@/lib/motor/bronnenlijst";
 import { actieveGenerator, beeldResultaat, fotoSleutel, type BeeldGenerator } from "@/lib/motor/beeld";
 import "@/lib/motor/beeld-unsplash";
-import { REGELVERSIE, isVerbodenBron, laadConfig, type MotorConfig } from "@/lib/motor/config";
+import { MIN_PERSBRONNEN, REGELVERSIE, isVerbodenBron, laadConfig, type MotorConfig } from "@/lib/motor/config";
 import { poortMetHerkansing } from "@/lib/motor/motor";
 import type { Opslag } from "@/lib/motor/opslag";
 import { laadPeil, peilKoppeling } from "@/lib/motor/peil";
@@ -24,7 +24,7 @@ import { leesSignaal, type Bericht, type BronItem, type Cluster, type PeilKoppel
 
 export const MELDING_GEEN_OVERHEIDSLINK = "Dit is geen overheidspagina. Gebruik een link van een .gouv.fr-site, service-public.fr, overheid.nl, rijksoverheid.nl of een andere publieke instelling.";
 export const MELDING_LINK_ONLEESBAAR = "Deze pagina kon niet worden gelezen. Controleer de link, of probeer een andere pagina van de overheid.";
-export const MELDING_GEEN_BRON = "Er zijn geen twee onafhankelijke nieuwsbronnen over dit onderwerp gevonden. Plak een link van een overheidspagina, of wijs de tip af.";
+export const MELDING_GEEN_BRON = "Er zijn geen drie onafhankelijke nieuwsbronnen over dit onderwerp gevonden. Plak een link van een overheidspagina, of wijs de tip af.";
 export const MELDING_PERSBRONNEN_WEG = "De nieuwsberichten bij deze tip zijn niet meer beschikbaar. Plak de link van een overheidspagina.";
 export const MELDING_AL_AFGEHANDELD = "Deze tip is al afgehandeld.";
 export const MELDING_GEEN_BERICHT = "Er is geen bericht van te maken: de bronnen bevatten te weinig nieuws. De tip blijft staan.";
@@ -146,11 +146,11 @@ export async function maakBerichtUitTip(o: MaakOpties, tipId: string, link?: str
     linkTeksten.set(r.item.url, r.tekst);
   } else if (!primair.length && tip.persBronnen?.length) {
     // Terugval persbronnen (een overheidsbron of geplakte link heeft altijd voorrang): de nieuwsitems van de tip uit onze eigen opslag,
-    // minstens twee van verschillende bronnen. Van de tipgever zelf komt niets mee.
+    // minstens drie van verschillende bronnen. Van de tipgever zelf komt niets mee.
     const urls = new Set(tip.persBronnen.map((b) => b.url));
     // Per url opgehaald, niet uit een venster met limiet: een tip van vorige week valt anders buiten de nieuwste 1000 rijen.
     const pers = persKandidaten(await opslag.radarItemsPerUrl([...urls]).catch(() => [] as BronItem[])).filter((i) => urls.has(i.url));
-    if (new Set(pers.map((i) => i.bronId)).size < 2) return { ok: false, melding: MELDING_PERSBRONNEN_WEG };
+    if (new Set(pers.map((i) => i.bronId)).size < MIN_PERSBRONNEN) return { ok: false, melding: MELDING_PERSBRONNEN_WEG };
     primair = pers.map((i) => ({ ...i }));
   } else if (!bekend.length) {
     // 03-12-2026: geen overheidsbron, geen persbronnen, geen link: eerst live zoeken met het persvenster rond de signaaldatum van de tip.
@@ -165,8 +165,8 @@ export async function maakBerichtUitTip(o: MaakOpties, tipId: string, link?: str
     const ctx: KoppelContext = { client: o.client, ...gegevens, klaar: () => false, budget: { bevestig: 3, bronkeuze: 1, perskeuze: 3 }, gebruikt: { bevestig: 0, bronkeuze: 0, perskeuze: 0 } };
     const k = await koppelBronnen({ werktitel: tip.werktitel, zoektermen: [], persSinds: sinds }, ctx).catch(() => ({ overheid: [] as BronItem[], pers: [] as BronItem[] }));
     const gevonden = k.overheid.length ? k.overheid : k.pers;
-    // Minstens twee verschillende bronnen voor pers; een overheidsbron mag er één zijn.
-    if (!gevonden.length || (!k.overheid.length && new Set(gevonden.map((i) => i.bronId)).size < 2)) return { ok: false, melding: MELDING_GEEN_BRON };
+    // Minstens drie verschillende bronnen voor pers; een overheidsbron mag er één zijn.
+    if (!gevonden.length || (!k.overheid.length && new Set(gevonden.map((i) => i.bronId)).size < MIN_PERSBRONNEN)) return { ok: false, melding: MELDING_GEEN_BRON };
     const bron = gevonden.map((i) => ({ naam: i.bronNaam, url: i.url, datum: i.gepubliceerdOp }));
     await opslag.radarBijwerkBron(tipId, {
       status: "klaar voor redactie", primaireBron: k.overheid.length ? bron : null, persBronnen: k.overheid.length ? null : bron, beoordeeldOp: new Date(nu).toISOString(),

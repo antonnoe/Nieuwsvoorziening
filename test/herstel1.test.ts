@@ -11,7 +11,8 @@ import type { BeeldGenerator } from "../lib/motor/beeld";
 import type { Cluster, Synthese } from "../lib/motor/types";
 import { bron, item, klein, rss } from "./helpers";
 
-const cfg = laadConfig();
+// Deze tests gaan over het mechaniek met kleine sets; de regel van minstens drie bronnen staat in test/drie-bronnen.test.ts.
+const cfg = { ...laadConfig(), minBronnenPers: 2 };
 const pcfg = { minTekstTekens: 280, minKopTekens: 15, minSamenvattingTekens: 40 };
 const cluster: Cluster = { sleutel: "k", items: [item(), item({ url: "https://voorbeeld.test/b", bronId: "m" })] };
 const alinea = "De prijs van diesel aan de Franse pomp stijgt deze week opnieuw en dat merkt iedereen die er woont of reist aan de maandelijkse kosten van de auto. ";
