@@ -73,7 +73,7 @@ export default async function Voorpagina({ searchParams }: { searchParams: SP })
               {CATEGORIE_KNOP[c]}
             </a>
           ))}
-          {knopDigitaal && <a className={`pil${digitaal ? " aan" : ""}`} href={digitaal ? "/" : href({ digitaal: true })} aria-pressed={digitaal}>Digitale veiligheid</a>}
+          {knopDigitaal && <a className={`pil veilig${digitaal ? " aan" : ""}`} href={digitaal ? "/" : href({ digitaal: true })} aria-pressed={digitaal}>Digitale veiligheid</a>}
           <a className="pil geld" href={peil ? "/" : href({ peil: true })} aria-pressed={peil}>€ Raakt uw portemonnee</a>
         </nav>
 

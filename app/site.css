@@ -24,6 +24,8 @@ a:focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; border-
 .kaart h3 a::after, .hoofd h2 a::after { content: ""; position: absolute; inset: 0; }
 
 /* voorpagina */
+/* Knop Digitale veiligheid: op de telefoon direct na de euroknop, anders valt hij buiten beeld. */
+@media (max-width: 640px) { .pil.veilig:not(.aan) { order: 1; } }
 .pil.geld[aria-pressed="true"] { background: var(--groen); border-color: var(--groen); color: var(--kaart); }
 .meer { display: flex; justify-content: center; gap: 10px; }
 .leeg { text-align: center; padding: 64px 0; color: var(--grijs); }
