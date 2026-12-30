@@ -4,7 +4,7 @@ import { maakModelClient, type ModelClient } from "@/lib/motor/ai";
 import { laadConfig } from "@/lib/motor/config";
 import { poortMetHerkansing } from "@/lib/motor/motor";
 import { maakOpslag, type Opslag } from "@/lib/motor/opslag";
-import { BRON_ID, draaiOverheidsbericht, maandkosten, STAP, type Regel } from "@/lib/motor/overheidsbericht";
+import { BRON_ID, deeltOnderwerp, draaiOverheidsbericht, maandkosten, zoekDubbel, STAP, type Regel } from "@/lib/motor/overheidsbericht";
 import type { BronItem, StapResultaat } from "@/lib/motor/types";
 
 export const dynamic = "force-dynamic";
@@ -54,6 +54,29 @@ async function doe(naam: string, alleen: string[] | null) {
   await bewaar(`${naam}-klaar`, { runs: runs.length, maand: maandkosten(runs, Date.now()), items: lijst.length, dollar: som, labels: Object.fromEntries(totaal) });
 }
 
+/** Dubbelcontrole apart, elk geval vier keer, met de berichten zoals ze op dat moment op de site stonden. */
+const DUBBEL: [string, string, string, string][] = [
+  ["gas", "2026-12-10T17:00", "Le prix repère de vente de gaz va augmenter de 3,9 % TTC au 1er janvier 2027", "De referentieprijs voor gas stijgt per 1 januari 2027 met 3,9 procent."],
+  ["tabak", "2026-12-12T17:00", "Les prix du tabac vont augmenter au 1er janvier 2027", "Tabaksprijzen stijgen per 1 januari 2027, tot 1,40 euro per pakje sigaretten."],
+  ["post", "2026-12-08T17:00", "Quels tarifs pour les timbres et les colis en 2027 ?", "Postzegels en pakketten worden per 1 januari 2027 gemiddeld 6,73 procent duurder."],
+  ["soldes-voor", "2026-12-23T18:00", "Quelles sont les dates des soldes d'hiver 2027 ?", "Winteruitverkoop 2027 duurt uitzonderlijk vijf weken, van 6 januari tot 9 februari."],
+  ["soldes-na", "2026-12-29T18:00", "Quelles sont les dates des soldes d'hiver 2027 ?", "Winteruitverkoop 2027 duurt uitzonderlijk vijf weken, van 6 januari tot 9 februari."],
+  ["verkiezing-voor", "2026-12-23T17:00", "Les nouvelles dates de l'élection présidentielle de 2027 sont annoncées", "Presidentsverkiezing vervroegd: eerste ronde 11 april, tweede ronde 25 april 2027."],
+  ["verkiezing-na", "2026-12-23T20:00", "Les nouvelles dates de l'élection présidentielle de 2027 sont annoncées", "Presidentsverkiezing vervroegd: eerste ronde 11 april, tweede ronde 25 april 2027."],
+  ["smic", "2026-11-27T17:00", "Le Smic augmente de 1,6 % au 1er décembre 2026", "Het Franse minimumloon stijgt per 1 december 2026 met 1,6 procent."],
+  ["volmacht", "2026-12-23T20:00", "Une date limite est instaurée pour le dépôt des demandes de procuration", "Stemvolmacht moet vanaf april 2027 uiterlijk de vrijdag voor de stemming zijn aangevraagd."],
+];
+async function dubbel(naam: string) {
+  const alle = (await maakOpslag()!.berichtenVoorRedactie("2026-10-01T00:00:00Z", 1000)).filter((b) => b.status === "gepubliceerd");
+  const client = maakModelClient(120_000)!;
+  const uit = await Promise.all(DUBBEL.map(async ([id, op, titel, kern]) => {
+    const nu = Date.parse(`${op}:00Z`);
+    const bekend = alle.filter((b) => Date.parse(b.gepubliceerdOp) <= nu && Date.parse(b.gepubliceerdOp) >= nu - 21 * 864e5).map((b) => ({ kop: b.kop, tekst: b.samenvatting, koppen: b.bronnen.map((x) => x.origineleKop).join(" "), datum: b.gepubliceerdOp }));
+    return { id, bekend: bekend.length, lijkend: bekend.filter((b) => deeltOnderwerp(`${kern} ${titel}`, `${b.kop} ${b.tekst} ${b.koppen}`)).length, uitkomst: await Promise.all([1, 2, 3, 4].map(() => zoekDubbel({ titel, kern }, bekend, client).catch(String))) };
+  }));
+  await bewaar(`${naam}-klaar`, { uit, labels: client.verbruikPerLabel });
+}
+
 export async function GET(req: Request) {
   if (process.env.VERCEL_ENV === "production") return Response.json({ fout: "alleen in de testomgeving" }, { status: 404 });
   const q = new URL(req.url).searchParams, naam = (q.get("naam") ?? "").replace(/[^a-z0-9-]/g, "");
@@ -61,6 +84,6 @@ export async function GET(req: Request) {
   // Een naam draait één keer: een herhaald verzoek start niets.
   if ((await lees(`nv_proef?naam=eq.${naam}-start&select=id`)).length) return Response.json({ fout: "draait al of is klaar" }, { status: 409 });
   await bewaar(`${naam}-start`, null);
-  after(async () => { try { await doe(naam, q.get("alleen")?.split(",") ?? null); } catch (e) { await bewaar(`${naam}-fout`, String(e instanceof Error ? e.stack : e).slice(0, 1500)); } });
+  after(async () => { try { if (naam.startsWith("dub")) await dubbel(naam); else await doe(naam, q.get("alleen")?.split(",") ?? null); } catch (e) { await bewaar(`${naam}-fout`, String(e instanceof Error ? e.stack : e).slice(0, 1500)); } });
   return Response.json({ gestart: naam });
 }

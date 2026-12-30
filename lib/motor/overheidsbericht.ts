@@ -156,25 +156,31 @@ export function deeltOnderwerp(a: string, b: string): boolean {
   return [...onderwerpen(a)].some((w) => B.some((x) => x === w || (Math.min(x.length, w.length) >= 3 && (x.startsWith(w) || w.startsWith(x)))));
 }
 
-export interface Bekend { kop: string; tekst: string }
-export const SYSTEEM_DUBBEL = `Je krijgt een nieuw overheidsbericht en een lijst koppen van berichten die al op onze site staan. Staat precies hetzelfde nieuws er al: dezelfde maatregel of dezelfde verandering, over hetzelfde onderwerp? Hetzelfde thema, dezelfde ingangsdatum of allebei een prijsstijging is niet genoeg: "tabak duurder per 1 januari" en "gas duurder per 1 januari" zijn twee verschillende berichten, en een Europees plan is iets anders dan een Franse prijsverhoging. Een besluit is ander nieuws dan een eerder bericht dat er overleg, een plan, een voorstel of een verwachting was: "datum opnieuw bespreekbaar" is dus niet hetzelfde als "datum vervroegd". Bij twijfel is het antwoord null. De meeste nieuwe berichten staan er nog niet.
+/** Een geplaatst bericht: `tekst` is de samenvatting, `koppen` de originele bronkoppen (alleen om het onderwerp te herkennen). */
+export interface Bekend { kop: string; tekst: string; koppen?: string; datum?: string }
+export const SYSTEEM_DUBBEL = `Je krijgt een nieuw overheidsbericht en een paar berichten die al op onze site staan en een woord delen. Vertelt een daarvan de lezer al hetzelfde nieuws: dezelfde maatregel, verandering of prijsstijging van hetzelfde? Een andere bewoording of meer details maakt het geen ander nieuws: "gasprijs stijgt 3,9% in januari" en "referentieprijs voor gas 3,9 procent hoger per 1 januari" zijn hetzelfde.
+Ander nieuws is het wel als het over iets anders gaat (tabak duurder en gas duurder), als het eerdere bericht alleen een plan, overleg of verwachting meldde en er nu een besluit is ("datum opnieuw bespreekbaar" en "datum vervroegd"), of als het eerdere bericht het onderwerp maar zijdelings noemt.
 Antwoord uitsluitend met JSON: {"kop": "<de kop van dat bericht, letterlijk overgenomen>"} of {"kop": null}.`;
+/** Hooguit zoveel berichten met een gedeeld onderwerpwoord gaan naar het model, nieuwste eerst. */
+const MAX_LIJKEND = 30;
 /**
- * Kop van het geplaatste bericht met hetzelfde nieuws, of null. Het schrijfmodel wijst aan met de letterlijke kop (in de proef van 30-12-2026 noemde het goedkope
- * model een nummer en verdween de tabaksprijs achter een bericht over voedselprijzen). De code laat het alleen gelden als de kop bestaat en zelf het onderwerp
- * noemt. Een modelfout gaat omhoog: het item blijft dan open.
+ * Kop van het geplaatste bericht met hetzelfde nieuws, of null. De code kiest eerst de berichten die een onderwerpwoord delen: tabak komt zo nooit naast gas te
+ * liggen. Alleen daarover oordeelt het schrijfmodel, met de letterlijke kop als antwoord (in de proef van 30-12-2026 kreeg het goedkope model alle koppen met een
+ * nummer en verdween de tabaksprijs achter een bericht over voedselprijzen). Een modelfout gaat omhoog: het item blijft dan open.
  */
 export async function zoekDubbel(nieuws: { titel: string; kern: string }, bekend: Bekend[], client: ModelClient): Promise<string | null> {
-  if (!bekend.length) return null;
-  const user = `Nieuw: ${nieuws.kern}\nFranse kop: ${nieuws.titel}\n\nAl op de site:\n${bekend.map((b) => `- ${b.kop}`).join("\n")}`;
+  const lijkend = bekend.filter((b) => deeltOnderwerp(`${nieuws.kern} ${nieuws.titel}`, `${b.kop} ${b.tekst} ${b.koppen ?? ""}`))
+    .sort((a, b) => (b.datum ?? "").localeCompare(a.datum ?? "")).slice(0, MAX_LIJKEND);
+  if (!lijkend.length) return null;
+  const user = `Nieuw: ${nieuws.kern}\nFranse kop: ${nieuws.titel}\n\nAl op de site:\n${lijkend.map((b) => `- Kop: ${b.kop}\n  ${b.datum ? `(${b.datum.slice(0, 10)}) ` : ""}${b.tekst.slice(0, 240)}`).join("\n")}`;
   // Koppen met een aanhalingsteken breken de JSON; daarom geldt ook een bekende kop die gewoon in het antwoord staat.
   for (let n = 0; n < 2; n++) {
     const ruw = await client.tekst({ label: "dubbel", model: modelSynthese(), system: SYSTEEM_DUBBEL, user, maxTokens: 200 });
     const j = haalJson<{ kop?: unknown }>(ruw);
     if (j ? j.kop === null : /"kop"\s*:\s*null/.test(ruw)) return null;
-    const b = bekend.find((x) => vlak(j ? String(j.kop ?? "") : ruw).includes(vlak(x.kop)));
-    if (b) return deeltOnderwerp(`${nieuws.kern} ${nieuws.titel}`, b.kop) ? b.kop : null;
-    if (j && typeof j.kop === "string" && j.kop) return null; // een kop die niet bestaat
+    const b = lijkend.find((x) => vlak(j ? String(j.kop ?? "") : ruw).includes(vlak(x.kop)));
+    if (b) return b.kop;
+    if (j && typeof j.kop === "string" && j.kop) return null; // een kop die niet in de lijst staat
   }
   throw new Error("dubbelcontrole: onbruikbaar antwoord");
 }
@@ -247,7 +253,7 @@ export async function draaiOverheidsbericht(o: Opties, stand: OverheidsberichtSt
         eerder.set(x.url, x);
         // Een tegengehouden bericht telt mee voor de dag: het heeft evenveel gekost.
         if ((x.uitkomst === "geschreven" || x.uitkomst === "tegengehouden") && r.gestartOp >= dagStart(nu)) vandaag += 1;
-        if (x.uitkomst === "geschreven" && x.bericht) geschreven.push({ kop: x.bericht.kop, tekst: `${x.bericht.samenvatting} ${x.titel}` });
+        if (x.uitkomst === "geschreven" && x.bericht) geschreven.push({ kop: x.bericht.kop, tekst: x.bericht.samenvatting, koppen: x.titel, datum: r.gestartOp });
       }
     }
   }
@@ -271,7 +277,7 @@ export async function draaiOverheidsbericht(o: Opties, stand: OverheidsberichtSt
   const basis = metLabel(echt, "overheid");
   const client: ModelClient = { tekst: (a) => { if (o.verlopen?.()) throw new Error("tijdbudget op"); return basis.tekst(a); } };
   const inBeeld = (await opslag.berichtenVoorRedactie(new Date(nu - DUBBEL_DAGEN * DAG).toISOString(), 1000)).filter((b) => b.status === "gepubliceerd" && Date.parse(b.gepubliceerdOp) <= nu);
-  const bekend: Bekend[] = [...inBeeld.map((b) => ({ kop: b.kop, tekst: `${b.samenvatting} ${b.bronnen.map((x) => x.origineleKop).join(" ")}` })), ...geschreven];
+  const bekend: Bekend[] = [...inBeeld.map((b) => ({ kop: b.kop, tekst: b.samenvatting, koppen: b.bronnen.map((x) => x.origineleKop).join(" "), datum: b.gepubliceerdOp })), ...geschreven];
   const vanOns = await opslag.berichtenMetBronUrl(open.map((i) => artikelId(i.url)).filter((x): x is string => !!x));
   const keuze: { regel: Regel; pagina: Pagina; item: BronItem }[] = [];
 
