@@ -296,7 +296,7 @@ test("overzee en vasteland: alleen als de pagina het onderscheid maakt", () => {
 test("bijwerken: noemt de zin die niet meer klopt, met de zin van de pagina; verzonnen citaten vallen af", async () => {
   const b = { kop: "Winteruitverkoop begint 6 januari", samenvatting: "Vier weken koopjes.", tekst: "De koopjes beginnen op 6 januari. Ze duren tot en met 2 februari." };
   const paginaZin = "la durée des soldes d’hiver 2027 à 5 semaines";
-  const x = { afwijkingen: [{ zin: "Ze duren tot en met 2 februari.", pagina: paginaZin, nu: "Ze duren tot en met 9 februari." }, { zin: "Deze zin schreven wij nooit.", pagina: paginaZin, nu: "x" }] };
+  const x = { afwijkingen: [{ zin: "Ze duren tot en met 2 februari.", pagina: paginaZin, nu: "Ze duren tot en met 9 februari." }, { nog_waar: true, zin: "De koopjes beginnen op 6 januari.", pagina: paginaZin, nu: "x" }, { zin: "Deze zin schreven wij nooit.", pagina: paginaZin, nu: "x" }] };
   const u = await ob.vergelijkBericht(b, pagina("A17952"), model({ bijwerken: x }).client);
   assert.deepEqual(u, [x.afwijkingen[0]]);
   await assert.rejects(ob.vergelijkBericht(b, pagina("A17952"), model({ bijwerken: "geen json" }).client));
@@ -308,4 +308,15 @@ test("lezerscontrole houdt het bericht tegen vóór het schrijven", async () => 
   const { regels, labels } = await ronde(opslag, { oordeel: () => oordeel("A16993", { thema: "belasting" }), lezers: { inwoner: groep("ja"), niet_ingezetene: groep("onzeker") } });
   assert.match(regels[0].reden, /voor wie: onzeker/);
   assert.deepEqual(labels, ["overheid:oordeel", "overheid:lezers"]);
+});
+
+test("schrijfopdracht: eigen lengte vervangt de algemene, uitsluiting staat erin, gewone berichten blijven gelijk", async () => {
+  const { systeemSynthese, SYSTEEM_SYNTHESE } = await import("../lib/motor/synthese");
+  assert.equal(systeemSynthese({ sleutel: "", items: [item()] }), SYSTEEM_SYNTHESE);
+  const l = ob.leesLezers(JSON.stringify({ inwoner: groep("ja"), niet_ingezetene: { ...groep("nee"), uitleg: "Kost $1 minder" } }), "overig", [])!;
+  const t = systeemSynthese({ sleutel: "", items: [item()], opdracht: ob.schrijfOpdracht({ kern: "Iets.", soort: "verandering", thema: "overig" }, l) });
+  assert.doesNotMatch(t, /200 tot 300 woorden|sluit dan af met een alinea/);
+  assert.match(t, /geldt NIET \(Kost \$1 minder\)/);
+  assert.match(t, /Schrijf Franse eigennamen/, "de rest van regel 4 blijft staan");
+  assert.match(t, /Antwoord uitsluitend met JSON: \{"publiceren"/);
 });

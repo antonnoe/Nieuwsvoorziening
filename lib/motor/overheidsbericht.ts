@@ -118,7 +118,7 @@ export interface Oordeel {
 }
 
 export const SYSTEEM_OORDEEL = `Je beoordeelt of een pagina van de Franse overheid nieuws is voor Nederlanders en Belgen die in Frankrijk wonen of er een (tweede) huis hebben. De meesten wonen er vast: het zijn huiseigenaren, huurders, verhuurders, werkenden, gepensioneerden en ouders. Anderen hebben er alleen een tweede huis. Het is genoeg als het één van die groepen raakt: wijs nooit iets af omdat bezitters van een tweede huis het niet merken, en ook niet omdat vaste bewoners het niet merken.
-Zoek op de pagina het ene punt dat voor deze lezers het belangrijkst is en beoordeel alleen dat punt. Noemt een pagina meer termijnen of regels, kies dan het punt dat huiseigenaren, verhuurders of gewone inwoners geld of een plicht kost. Een nieuwe plicht of betaaldatum halverwege of onderaan de pagina gaat voor op het hoofdonderwerp als dat maar in enkele plaatsen geldt.
+Zoek op de pagina het ene punt dat voor deze lezers het belangrijkst is en beoordeel alleen dat punt. Noemt een pagina meer termijnen of regels, kies dan het punt dat huiseigenaren, verhuurders of gewone inwoners geld of een plicht kost. Een uiterste betaaldatum gaat voor op een datum om een betaalwijze te kiezen. Een nieuwe plicht of betaaldatum halverwege of onderaan de pagina gaat voor op het hoofdonderwerp als dat maar in enkele plaatsen geldt.
 Vier eisen, alle vier nodig. Geef per eis true of false en een citaat dat het bewijst: letterlijk en ononderbroken overgenomen uit de paginatekst (15 tot 200 tekens, in het Frans, niets weglaten of verbeteren; kies een stuk zonder dubbele aanhalingstekens). Vind je geen letterlijk bewijs, dan is de eis false.
 1. nieuws: er begint, stopt of verandert iets (zet "soort" op "verandering"), of er loopt een termijn af om te betalen, aangifte te doen of iets te melden voor huiseigenaren, verhuurders of inwoners (zet "soort" op "termijn"; dan hoeft er niets te veranderen). Uitleg van regels die al golden, een advies, een rapport, een hulpmiddel op een site, een kalender met uitbetaaldagen of een rechterlijke uitspraak in één zaak telt niet.
 2. datum: de dag waarop dat ingaat of uiterlijk moet, met die dag in het citaat. Zet hem ook in "dag" als jjjj-mm-dd (noemt de pagina alleen een maand, dan de eerste dag daarvan; alleen een jaar, dan 1 januari). De datum van publicatie van de pagina of van een decreet is niet de ingangsdatum, tenzij de pagina zegt dat het toen inging.
@@ -193,7 +193,7 @@ export const SYSTEEM_LEZERS = `Je controleert voor wie een maatregel van de Fran
 - inwoner: woont vast in Frankrijk en is daar fiscaal inwoner.
 - niet_ingezetene: woont in Nederland of België en heeft een tweede huis in Frankrijk (soms verhuurd).
 Je krijgt het nieuws, de pagina (bron 0) en soms andere officiële pagina's (bron 1 en verder). Bepaal per groep: "ja" (het geldt voor een gewoon lid van die groep, of voor het deel dat aan de genoemde voorwaarde voldoet), "nee" (het geldt niet voor die groep, of alleen in een uitzondering) of "onzeker" (de bronnen zeggen het niet en het volgt ook niet uit de aard van de maatregel). Een prijs in een winkel of een tarief geldt voor iedereen die het koopt. Bij belasting, aftrek, zorg, uitkeringen, stemmen en papieren hangt het vaak af van woonplaats, verzekering of nationaliteit: zeg daar alleen ja of nee als een zin uit de bronnen het laat zien, en geef die zin als citaat. Bij twijfel altijd "onzeker".
-"citaat": letterlijk en ononderbroken uit de bron met dat nummer (15 tot 250 tekens, Frans, zonder dubbele aanhalingstekens); leeg als er geen is. "uitleg": hoogstens 20 Nederlandse woorden, met de voorwaarde of uitzondering die de lezer moet kennen.
+"citaat": letterlijk en ononderbroken uit de bron met dat nummer (15 tot 250 tekens, Frans, zonder dubbele aanhalingstekens); leeg als er geen is. "uitleg": hoogstens 20 Nederlandse woorden, met de voorwaarde of uitzondering die de lezer moet kennen; alleen wat in de bronnen staat, niets uit eigen kennis.
 Antwoord uitsluitend met JSON: {"inwoner":{"uitkomst":"onzeker","bron":0,"citaat":"","uitleg":""},"niet_ingezetene":{"uitkomst":"onzeker","bron":0,"citaat":"","uitleg":""}}`;
 
 /** Leest de lezerscontrole en kijkt haar na: bij een gevoelig thema wordt ja of nee zonder letterlijk citaat "onzeker". Null bij een onbruikbaar antwoord. */
@@ -239,15 +239,17 @@ export function berichtControle(p: Pick<Pagina, "tekst">, l: Lezers, thema: Them
 }
 
 /** Schrijfregels voor een kort overheidsbericht; ze gaan voor op de algemene opdracht. */
-export function schrijfOpdracht(o: Pick<Oordeel, "kern" | "soort">, l: Lezers): string {
-  const wie = GROEPEN.map((g) => `- ${GROEP_NAAM[g]}: ${l.groepen[g].uitkomst === "ja" ? "geldt" : l.groepen[g].uitkomst === "nee" ? "geldt NIET" : "staat niet vast, beweer hier niets over"}${l.groepen[g].uitleg ? ` (${l.groepen[g].uitleg})` : ""}`).join("\n");
+export function schrijfOpdracht(o: Pick<Oordeel, "kern" | "soort" | "thema">, l: Lezers): string {
+  // Geldt het gewoon voor iedereen (een winkelprijs), dan hoeft de tekst daar niets over te zeggen: elke toevoeging staat niet in de bron.
+  const iedereen = !GEVOELIG.includes(o.thema) && GROEPEN.every((g) => l.groepen[g].uitkomst === "ja");
+  const wie = iedereen ? "- het geldt voor iedereen; zeg niets over nationaliteit, woonplaats of een tweede huis" : GROEPEN.map((g) => `- ${GROEP_NAAM[g]}: ${l.groepen[g].uitkomst === "ja" ? "geldt" : l.groepen[g].uitkomst === "nee" ? "geldt NIET" : "staat niet vast, beweer hier niets over"}${l.groepen[g].uitleg ? ` (${l.groepen[g].uitleg})` : ""}`).join("\n");
   return `VOOR DIT BERICHT GELDEN DEZE REGELS; ze gaan voor op de regels hierboven:
 a. Schrijf alleen over dit punt: ${o.kern} Andere onderwerpen op de pagina laat je weg.
-b. De tekst telt 100 tot 150 woorden, mik op 125, in twee of drie alinea's. De kop telt hoogstens ${MAX_KOP} tekens, spaties meegerekend.
+b. De tekst telt 100 tot 150 woorden, mik op 120, in twee of drie alinea's. De kop telt hoogstens ${MAX_KOP} tekens, spaties meegerekend.
 c. Begin met wat de lezer merkt of moet doen, met ${o.soort === "termijn" ? "de uiterste datum" : "de datum"} en het bedrag als die er zijn. Volg niet de volgorde van de pagina. Geen slotalinea "Wat betekent dit voor jou". Laat achtergrond, toezicht, geschiedenis van de wet en herhaling weg.
 d. Voor wie het geldt, nagekeken in officiële bronnen:
 ${wie}
-Zeg in de eerste of tweede alinea voor wie het niet geldt. Schrijf nooit alsof iets voor iedereen geldt ("wie belasting betaalt", "wie in Frankrijk ...") als dat hierboven niet staat.
+${iedereen ? "" : "Zeg in de eerste of tweede alinea voor wie het niet geldt. "} Schrijf nooit alsof iets voor iedereen geldt ("wie belasting betaalt", "wie in Frankrijk ...") als dat hierboven niet staat.
 e. "France métropolitaine" of "métropole" is Europees Frankrijk met Corsica, nooit het vasteland. Heeft de pagina andere data of bedragen voor overzeese gebieden of enkele departementen, zeg dat dan in één zin.
 f. "Jusqu'au 10" is tot en met de tiende. Bij "à minuit" schrijf je tot het einde van die dag. Namen van een menu, formulier of dienst geef je ook in het Frans.`;
 }
@@ -295,8 +297,8 @@ export async function zoekDubbel(nieuws: { titel: string; kern: string }, bekend
 
 // ---- Bestaand bericht nakijken -------------------------------------------------------------------------------------------------------
 export interface Afwijking { zin: string; pagina: string; nu: string }
-export const SYSTEEM_BIJWERKEN = `Een pagina van de Franse overheid is bijgewerkt nadat wij er een bericht over schreven. Vergelijk ons bericht met de pagina van nu. Noem elke zin in ons bericht die volgens de pagina niet meer klopt: een andere datum, een ander bedrag, een andere voorwaarde, of iets dat is vervallen of besloten. Wat de pagina niet noemt telt niet, en andere woorden voor hetzelfde ook niet.
-Antwoord uitsluitend met JSON: {"afwijkingen":[{"zin":"de hele zin, letterlijk uit ons bericht","pagina":"de zin die nu op de pagina staat, letterlijk in het Frans, zonder dubbele aanhalingstekens","nu":"wat er nu geldt, in één Nederlandse zin"}]}. Klopt alles nog, geef dan een lege lijst.`;
+export const SYSTEEM_BIJWERKEN = `Een pagina van de Franse overheid is bijgewerkt nadat wij er een bericht over schreven. Vergelijk ons bericht met de pagina van nu. Noem elke zin in ons bericht die volgens de pagina niet meer klopt: een andere datum, een ander bedrag, een andere voorwaarde, of iets dat is vervallen of besloten. Wat de pagina niet noemt telt niet, andere woorden voor hetzelfde ook niet, en een zin die nog waar is maar minder precies dan de pagina evenmin. Zet "nog_waar" op true als de zin op zichzelf nog klopt.
+Antwoord uitsluitend met JSON: {"afwijkingen":[{"nog_waar":false,"zin":"de hele zin, letterlijk uit ons bericht","pagina":"de zin die nu op de pagina staat, letterlijk in het Frans, zonder dubbele aanhalingstekens","nu":"wat er nu geldt, in één Nederlandse zin"}]}. Klopt alles nog, geef dan een lege lijst.`;
 /** De zinnen die niet meer kloppen; beide citaten zijn in code nagekeken. Een onbruikbaar antwoord is een fout, geen lege lijst. */
 export async function vergelijkBericht(b: { kop: string; samenvatting: string; tekst: string }, p: Pagina, client: ModelClient): Promise<Afwijking[]> {
   const user = `ONS BERICHT\nKop: ${b.kop}\nSamenvatting: ${b.samenvatting}\nTekst:\n${b.tekst}\n\nPAGINA (bijgewerkt op ${p.bijgewerkt ?? p.gepubliceerd})\n${p.titel}\n${p.tekst}`;
@@ -304,7 +306,7 @@ export async function vergelijkBericht(b: { kop: string; samenvatting: string; t
     const j = haalJson<{ afwijkingen?: unknown }>(await client.tekst({ label: "bijwerken", model: modelSynthese(), system: SYSTEEM_BIJWERKEN, user, maxTokens: 1500 }));
     if (!j || !Array.isArray(j.afwijkingen)) continue;
     const ons = { titel: `${b.kop}\n${b.samenvatting}`, tekst: b.tekst };
-    return (j.afwijkingen as Record<string, unknown>[]).map((x) => ({ zin: String(x?.zin || ""), pagina: String(x?.pagina || ""), nu: String(x?.nu || "").slice(0, 300) }))
+    return (j.afwijkingen as Record<string, unknown>[]).filter((x) => x?.nog_waar !== true).map((x) => ({ zin: String(x?.zin || ""), pagina: String(x?.pagina || ""), nu: String(x?.nu || "").slice(0, 300) }))
       .filter((x) => citaatStaatErin(x.zin, ons) && citaatStaatErin(x.pagina, p));
   }
   throw new Error("bijwerken: onbruikbaar antwoord");

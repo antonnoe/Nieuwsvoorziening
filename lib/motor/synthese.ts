@@ -43,7 +43,9 @@ export const REGEL_NL_BE = `11. Onder de bronnen staan ook Nederlandse of Belgis
 export function systeemSynthese(c: Cluster | null | undefined): string {
   const extra = [heeftNlBeBron(c) ? REGEL_NL_BE : "", c?.opdracht ?? ""].filter(Boolean).join("\n\n");
   // Met een functie als vervanging: een $ in de tekst heeft dan geen bijzondere betekenis.
-  return extra ? SYSTEEM_SYNTHESE.replace("\n\nAntwoord uitsluitend met JSON:", () => `\n\n${extra}\n\nAntwoord uitsluitend met JSON:`) : SYSTEEM_SYNTHESE;
+  // Een eigen opdracht heeft een eigen lengte en geen slotalinea; de algemene lengte moet dan weg, anders volgt het model die.
+  const basis = c?.opdracht ? SYSTEEM_SYNTHESE.replace("200 tot 300 woorden in drie tot vijf alinea's", "100 tot 150 woorden in twee of drie alinea's").replace(/ Als de bronnen een concreet gevolg geven[^]*?laat die alinea weg als de bronnen er niets over zeggen\./, "") : SYSTEEM_SYNTHESE;
+  return extra ? basis.replace("\n\nAntwoord uitsluitend met JSON:", () => `\n\n${extra}\n\nAntwoord uitsluitend met JSON:`) : SYSTEEM_SYNTHESE;
 }
 
 export function bouwInvoer(c: Cluster): string {

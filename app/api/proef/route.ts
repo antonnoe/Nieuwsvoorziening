@@ -29,7 +29,7 @@ async function doe(naam: string, alleen: string[] | null) {
     const nu = Date.parse(item.gepubliceerdOp) + 18 * 36e5;
     const client = maakModelClient(120_000)!;
     const tel = () => Object.values(client.verbruikPerLabel!).reduce((t, x) => t + x.dollar, 0);
-    const volg: ModelClient = { verbruik: client.verbruik, verbruikPerLabel: client.verbruikPerLabel, tekst: async (a) => { if (som > GRENS) throw new Error("proefgrens bereikt"); const v = tel(); try { return await client.tekst(a); } finally { som += tel() - v; } } };
+    const volg: ModelClient = { verbruik: client.verbruik, verbruikPerLabel: client.verbruikPerLabel, tekst: async (a) => { if (som > GRENS) throw new Error("proefgrens bereikt"); const v = tel(); try { return await client.tekst(/overheid:(oordeel|lezers)/.test(a.label ?? "") ? { ...a, bewaar: "systeem" } : a); } finally { som += tel() - v; } } };
     const opslag = new Proxy(echt, { get(doel, p: string) {
       if (p === "radarOverheidItems") return async () => [item];
       if (p === "stappenSinds") return async () => eerdere;
