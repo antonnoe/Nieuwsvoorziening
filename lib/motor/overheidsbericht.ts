@@ -157,7 +157,7 @@ export function deeltOnderwerp(a: string, b: string): boolean {
 }
 
 export interface Bekend { kop: string; tekst: string }
-export const SYSTEEM_DUBBEL = `Je krijgt een nieuw overheidsbericht en een lijst koppen van berichten die al op onze site staan. Staat precies hetzelfde nieuws er al: dezelfde maatregel of dezelfde verandering, over hetzelfde onderwerp? Hetzelfde thema, dezelfde ingangsdatum of allebei een prijsstijging is niet genoeg: "tabak duurder per 1 januari" en "gas duurder per 1 januari" zijn twee verschillende berichten, en een Europees plan is iets anders dan een Franse prijsverhoging. De meeste nieuwe berichten staan er nog niet.
+export const SYSTEEM_DUBBEL = `Je krijgt een nieuw overheidsbericht en een lijst koppen van berichten die al op onze site staan. Staat precies hetzelfde nieuws er al: dezelfde maatregel of dezelfde verandering, over hetzelfde onderwerp? Hetzelfde thema, dezelfde ingangsdatum of allebei een prijsstijging is niet genoeg: "tabak duurder per 1 januari" en "gas duurder per 1 januari" zijn twee verschillende berichten, en een Europees plan is iets anders dan een Franse prijsverhoging. Een besluit is ander nieuws dan een eerder bericht dat er overleg, een plan, een voorstel of een verwachting was: "datum opnieuw bespreekbaar" is dus niet hetzelfde als "datum vervroegd". Bij twijfel is het antwoord null. De meeste nieuwe berichten staan er nog niet.
 Antwoord uitsluitend met JSON: {"kop": "<de kop van dat bericht, letterlijk overgenomen>"} of {"kop": null}.`;
 /**
  * Kop van het geplaatste bericht met hetzelfde nieuws, of null. Het schrijfmodel wijst aan met de letterlijke kop (in de proef van 30-12-2026 noemde het goedkope
