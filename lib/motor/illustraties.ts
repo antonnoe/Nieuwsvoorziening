@@ -18,6 +18,10 @@ export interface Illustratie {
   binding: "fr" | "nl";
   /** "band" is een brede strook (904 x 200), bijvoorbeeld een regioband. Nooit een nieuwsbeeld. "icoon" is een vierkant pictogram (Kalender Frankrijk), ook nooit een nieuwsbeeld. */
   formaat?: "band" | "icoon";
+  /** Dagbanner op een vaste dag, elk jaar: lijst van "MM-DD" (maand-dag). */
+  dagen?: string[];
+  /** Dagbanner op een wisselende dag: de regel in gewone woorden. Zonder dagen en wanneer hoort de banner bij een seizoen. */
+  wanneer?: string;
   trefwoorden: string[];
   svg: string;
   png: string;
@@ -44,6 +48,8 @@ export function leesIllustraties(ruw: unknown): IllustratieLijst {
         ...(typeof b.beschrijving === "string" && b.beschrijving ? { beschrijving: b.beschrijving } : {}),
         binding: b.binding === "nl" ? "nl" : "fr",
         ...(b.formaat === "band" || b.formaat === "icoon" ? { formaat: b.formaat as "band" | "icoon" } : {}),
+        ...(Array.isArray(b.dagen) && b.dagen.length && b.dagen.every((x) => /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(String(x))) ? { dagen: b.dagen } : {}),
+        ...(typeof b.wanneer === "string" && b.wanneer ? { wanneer: b.wanneer } : {}),
         trefwoorden: Array.isArray(b.trefwoorden) ? b.trefwoorden.filter((t): t is string => typeof t === "string") : [],
         svg: b.svg, png: b.png,
       });
@@ -53,6 +59,10 @@ export function leesIllustraties(ruw: unknown): IllustratieLijst {
     return { afkomst: "Illustratie door Communities Abroad", beelden: [] };
   }
 }
+
+/** Blijft in de beeldbank, maar komt nooit meer bij een nieuwsbericht (eigenaar 30-12-2026: de oude kerststal klopt niet). */
+const NOOIT_NIEUWS = new Set(["toerisme-kerststal-santons-fr"]);
+export const magNieuwsbeeld = (i: Illustratie): boolean => !i.formaat && !NOOIT_NIEUWS.has(i.id);
 
 export const ILLUSTRATIES: IllustratieLijst = leesIllustraties(indexJson);
 
@@ -94,7 +104,7 @@ function maakKandidaten(b: IllustratieInvoer, recent: string[], lijst: Illustrat
   // Harde uitsluiting: de illustraties van de 13 nieuwste zichtbare berichten (`recent[0..12]`, of de expliciete lijst `uitsluit`).
   // Blijft er niets over (kleine set), dan vervalt de uitsluiting: liever een herhaling dan geen beeld.
   const uit = new Set((uitsluit ?? recent.slice(0, HARDE_UITSLUITING)).map(pad));
-  const bruikbaar = lijst.beelden.filter((i) => !i.formaat);
+  const bruikbaar = lijst.beelden.filter((i) => magNieuwsbeeld(i));
   const vrij = bruikbaar.filter((i) => !uit.has(pad(i.svg)));
   const alle = vrij.length ? vrij : bruikbaar;
   const tekst = `${b.kop || ""} ${b.samenvatting || ""}`;
@@ -183,14 +193,14 @@ export const VLAK_NAAST = 3;
 /** Neutrale beelden (de krant op tafel, de radio, bladen): zeggen alleen "nieuws" en suggereren geen ander onderwerp. Voor als niets past. */
 export const NEUTRALE_BEELDEN = ["algemeen-krantenstapel-fr", "algemeen-radio-fr", "algemeen-tijdschrift-fr"];
 /** Religieuze beelden (besluit 02-12-2026): nooit bij nieuws over bijvoorbeeld laïcité, alleen als een van hun smalle trefwoorden in het bericht staat. */
-const ALLEEN_MET_TREFWOORD = new Set(["toerisme-kerststal-santons-fr", "toerisme-processie-straat-fr"]);
+const ALLEEN_MET_TREFWOORD = new Set(["toerisme-processie-straat-fr"]);
 
 const opdrachten = new WeakMap<IllustratieLijst, string>();
 /** De vaste opdracht met de HELE beeldbank (30-12-2026). Altijd dezelfde tekst, dus binnen een ronde uit de prompt cache. */
 export function beeldOpdracht(lijst: IllustratieLijst = ILLUSTRATIES): string {
   let t = opdrachten.get(lijst);
   if (!t) {
-    const regels = lijst.beelden.filter((i) => !i.formaat).map((i) => `${i.id} | ${i.naam} | ${i.beschrijving || "-"}`).join("\n");
+    const regels = lijst.beelden.filter((i) => magNieuwsbeeld(i)).map((i) => `${i.id} | ${i.naam} | ${i.beschrijving || "-"}`).join("\n");
     t = `Je kiest een illustratie bij een nieuwsbericht over Frankrijk. Je krijgt kop en samenvatting. Hieronder staat de hele beeldbank: id | naam | wat erop staat en waar het bij past. Een id op -nl of -be hoort bij Nederlanders of Belgen.
 
 Maak een ruime voorselectie: de 12 beelden die het dichtst bij het hoofdonderwerp liggen, het beste eerst. Kijk naar het onderwerp zelf, de plek, de dienst en het voorwerp waar het bericht om draait, niet naar bijzaken. Iemand anders maakt daarna de strenge keuze.
@@ -299,7 +309,7 @@ export function illustratieKeuzeRedactie(i: Illustratie): { url: string; credit:
 
 /** Zoekt een nieuwsbeeld uit de beeldbank op id (voor de redactie); null als het niet bestaat of een band is. */
 export function illustratieMetId(id: string, lijst: IllustratieLijst = ILLUSTRATIES): Illustratie | null {
-  return lijst.beelden.find((i) => i.id === id && !i.formaat) ?? null;
+  return lijst.beelden.find((i) => i.id === id && magNieuwsbeeld(i)) ?? null;
 }
 
 /**

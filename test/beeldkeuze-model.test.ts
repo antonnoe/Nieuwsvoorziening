@@ -1,3 +1,4 @@
+import { magNieuwsbeeld } from "../lib/motor/illustraties";
 import test from "node:test";
 import { beeldAntwoord } from "./helpers";
 import assert from "node:assert/strict";
@@ -37,7 +38,7 @@ test("nep-model kiest een geldig id: dat beeld, keuze model, twee aanroepen, een
   assert.ok((c.laatste.match(/^[a-z0-9-]+-(?:fr|nl|be): /gm) ?? []).length <= 15, "het schrijfmodel krijgt alleen de korte lijst");
   assert.ok(c.laatste.includes(`${KOM}: `));
   assert.match(c.opdracht, /natuur-voedselhulp-zakken-fr \| Voedselhulp \| .+/);
-  assert.ok(ILLUSTRATIES.beelden.every((i) => c.opdracht.includes(`${i.id} |`) === !i.formaat), "de hele beeldbank, geen banden");
+  assert.ok(ILLUSTRATIES.beelden.every((i) => c.opdracht.includes(`${i.id} |`) === magNieuwsbeeld(i)), "de hele beeldbank, geen banden");
   const res = await illustratieResultaatMetModel(VN, nepClient(`${KOM} {"beste":"${KOM}"}`), []);
   assert.equal(res?.credit.keuze, "model");
   assert.match(res!.url, new RegExp(`${KOM}\\.svg$`));

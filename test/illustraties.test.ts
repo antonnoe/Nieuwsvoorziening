@@ -1,3 +1,7 @@
+import indexRuwJson from "../public/illustraties/index.json";
+import { wanneerTekst } from "../lib/beeldmateriaal";
+import { magNieuwsbeeld } from "../lib/motor/illustraties";
+const indexRuw = indexRuwJson as { beelden: { dagen?: string[] }[] };
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ILLUSTRATIES, kiesIllustratie, illustratieResultaat, leesIllustraties, gaatOverNederland, NEUTRALE_BEELDEN, type IllustratieLijst } from "../lib/motor/illustraties";
@@ -177,8 +181,8 @@ test("echte koppen kiezen de passende illustratie", () => {
 test("alle illustraties in de index hebben een bestaand svg- en png-bestand", async () => {
   const { existsSync } = await import("node:fs");
   const { join } = await import("node:path");
-  assert.equal(ILLUSTRATIES.beelden.length, 437); // 30-12-2026: + 12 dagelijks nieuws; 30-12-2026: + 18 extra dagbanners; 30-12-2026: + 32 dagbanners februari tot en met december; 30-12-2026: + 13 dagbanners januari; 30-12-2026: + 9 Digitale veiligheid; 28-12-2026: + Handige sites, twee feestbanners en vier paginabanden (banden)
-  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 437);
+  assert.equal(ILLUSTRATIES.beelden.length, 438); // 30-12-2026: + 12 dagelijks nieuws; 30-12-2026: + 18 extra dagbanners; 30-12-2026: + 32 dagbanners februari tot en met december; 30-12-2026: + 13 dagbanners januari; 30-12-2026: + 9 Digitale veiligheid; 28-12-2026: + Handige sites, twee feestbanners en vier paginabanden (banden)
+  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 438);
   for (const i of ILLUSTRATIES.beelden) {
     assert.ok(existsSync(join(process.cwd(), "public", i.svg)), i.svg);
     assert.ok(existsSync(join(process.cwd(), "public", i.png)), i.png);
@@ -235,7 +239,7 @@ test("agenda-reeks (02-12-2026): groepen brocante, markt, kerstmarkt, concert en
 });
 
 test("kerststal en processie (bewuste uitzondering, 02-12-2026): smalle trefwoorden, nooit gekozen voor een nieuwskop over het verbod op een kerststal in een gemeentehuis", () => {
-  for (const id of ["toerisme-kerststal-santons-fr", "toerisme-processie-straat-fr"]) {
+  for (const id of ["toerisme-processie-straat-fr"]) {
     const i = ILLUSTRATIES.beelden.find((b) => b.id === id)!;
     assert.equal(i.groep, "feest");
     assert.ok(i.trefwoorden.length <= 4, id);
@@ -325,4 +329,18 @@ test("reeks dagelijks nieuws (30-12-2026): koppen kiezen het bedoelde beeld, gew
   for (const [kop, categorie] of [["Speelgoedwinkel sluit deuren in Lyon", "economie en ondernemen"], ["Overstroming in de Var: water staat in de straten", "natuur en rampen"], ["Staking bij de SNCF, treinen rijden niet", "reizen en verkeer"],
     ["Containers in brand in de haven van Le Havre", "economie en ondernemen"], ["Busongeluk op de A7", "reizen en verkeer"], ["ECB verlaagt de rente", "economie en ondernemen"], ["Politiek dossier over Macron", "politiek"], ["Huisarts moeilijk te vinden op het platteland", "algemeen"], ["Prijzen in de supermarkt stijgen", "economie en ondernemen"]])
     assert.ok(!reeks.has(kiesIllustratie({ kop, samenvatting: "", categorie: categorie as never }, [])!.id), kop);
+});
+
+test("dagbanners: datumtag klopt, nooit dagen en wanneer samen, geen dag dubbel; oude kerststal nooit een nieuwsbeeld", () => {
+  const dag = ILLUSTRATIES.beelden.filter((b) => b.groep === "dagbanners");
+  const ruw = indexRuw.beelden.filter((b) => b.dagen);
+  assert.equal(dag.filter((b) => b.dagen).length, ruw.length);
+  assert.ok(dag.every((b) => !(b.dagen && b.wanneer)));
+  const dagen = dag.flatMap((b) => b.dagen ?? []);
+  assert.equal(new Set(dagen).size, dagen.length);
+  assert.deepEqual(dag.filter((b) => b.dagen?.includes("01-06")).map((b) => b.id), ["toerisme-dag-driekoningen-fr"]);
+  assert.equal(wanneerTekst(dag.find((b) => b.id === "toerisme-dag-driekoningen-fr")!), "6 januari, elk jaar");
+  assert.equal(wanneerTekst(dag.find((b) => b.id === "politiek-dag-prinsjesdag-nl")!), "derde dinsdag van september");
+  assert.equal(magNieuwsbeeld(ILLUSTRATIES.beelden.find((b) => b.id === "toerisme-kerststal-santons-fr")!), false);
+  assert.notEqual(kiesIllustratie({ kop: "Santons en crèche de Noël in Aubagne", samenvatting: "", categorie: "toerisme en evenementen" })?.id, "toerisme-kerststal-santons-fr");
 });

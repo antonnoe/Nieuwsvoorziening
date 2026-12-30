@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Kop from "../../_componenten/Kop";
-import { RECHTEN_TEKST, beeldDetail, beeldIds } from "@/lib/beeldmateriaal";
+import { RECHTEN_TEKST, beeldDetail, beeldIds, wanneerTekst } from "@/lib/beeldmateriaal";
 
 // Alleen de id's uit public/illustraties/index.json hebben een pagina; een onbekend id is een 404.
 export const dynamicParams = false;
@@ -32,6 +32,7 @@ export default async function BeeldDetail({ params }: { params: P }) {
         <h2>{b.naam}{b.binding === "nl" ? <span className="nlbe">NL/BE</span> : null}</h2>
         <p className="meta">{b.categorieKop} · {b.groepKop}</p>
         {b.beschrijving ? <p>{b.beschrijving}</p> : null}
+        {wanneerTekst(b) ? <p>Te zien: {wanneerTekst(b)}.</p> : null}
         <p className="rechten">{RECHTEN_TEKST}</p>
         <div className="downloads">
           <a className="bm-knop hoofd" href={b.svg} download>Download SVG</a>

@@ -5204,12 +5204,9 @@
    "categorie": "toerisme en evenementen",
    "groep": "feest",
    "naam": "Kerststal",
-   "beschrijving": "Houten kerststal met stro, lege kribbe, os en ezel, een ster en drie koningen",
+   "beschrijving": "Houten kerststal met stro, lege kribbe, os en ezel, een ster en drie koningen. Niet meer in gebruik; vervangen door de dagbanner Driekoningen.",
    "binding": "fr",
-   "trefwoorden": [
-    "santons",
-    "crèche de Noël"
-   ],
+   "trefwoorden": [],
    "svg": "/illustraties/toerisme-kerststal-santons-fr.svg",
    "png": "/illustraties/toerisme-kerststal-santons-fr.png"
   },
@@ -6804,7 +6801,8 @@
     "dagbanner terug van vakantie"
    ],
    "svg": "/illustraties/verkeer-dag-terugweg-vakantie-fr.svg",
-   "png": "/illustraties/verkeer-dag-terugweg-vakantie-fr.png"
+   "png": "/illustraties/verkeer-dag-terugweg-vakantie-fr.png",
+   "wanneer": "einde van een schoolvakantie, uit de kalender"
   },
   {
    "id": "algemeen-dag-dorpsschool-rentree-fr",
@@ -6818,7 +6816,8 @@
     "dagbanner de school begint weer"
    ],
    "svg": "/illustraties/algemeen-dag-dorpsschool-rentree-fr.svg",
-   "png": "/illustraties/algemeen-dag-dorpsschool-rentree-fr.png"
+   "png": "/illustraties/algemeen-dag-dorpsschool-rentree-fr.png",
+   "wanneer": "eerste schooldag na een vakantie, uit de kalender"
   },
   {
    "id": "toerisme-dag-galette-des-rois-fr",
@@ -6832,7 +6831,25 @@
     "dagbanner galette des rois"
    ],
    "svg": "/illustraties/toerisme-dag-galette-des-rois-fr.svg",
-   "png": "/illustraties/toerisme-dag-galette-des-rois-fr.png"
+   "png": "/illustraties/toerisme-dag-galette-des-rois-fr.png",
+   "wanneer": "januari, behalve 6 januari (dan Driekoningen)"
+  },
+  {
+   "id": "toerisme-dag-driekoningen-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Driekoningen",
+   "beschrijving": "Kerststal met het kindje, Maria, Jozef, os en ezel, de drie koningen met hun geschenken en een kameel, en Provençaalse santons. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner driekoningen"
+   ],
+   "svg": "/illustraties/toerisme-dag-driekoningen-fr.svg",
+   "png": "/illustraties/toerisme-dag-driekoningen-fr.png",
+   "dagen": [
+    "01-06"
+   ]
   },
   {
    "id": "economie-dag-soldes-winkelstraat-fr",
@@ -6846,7 +6863,8 @@
     "dagbanner soldes in de winkelstraat"
    ],
    "svg": "/illustraties/economie-dag-soldes-winkelstraat-fr.svg",
-   "png": "/illustraties/economie-dag-soldes-winkelstraat-fr.png"
+   "png": "/illustraties/economie-dag-soldes-winkelstraat-fr.png",
+   "wanneer": "wintersoldes, data uit de kalender"
   },
   {
    "id": "toerisme-dag-cafe-jeudi-nl",
@@ -6860,7 +6878,8 @@
     "dagbanner café jeudi"
    ],
    "svg": "/illustraties/toerisme-dag-cafe-jeudi-nl.svg",
-   "png": "/illustraties/toerisme-dag-cafe-jeudi-nl.png"
+   "png": "/illustraties/toerisme-dag-cafe-jeudi-nl.png",
+   "wanneer": "elke donderdag dat Café Jeudi doorgaat"
   },
   {
    "id": "natuur-dag-wintermoestuin-fr",
@@ -6916,7 +6935,8 @@
     "dagbanner studiekeuze"
    ],
    "svg": "/illustraties/algemeen-dag-studiekeuze-fr.svg",
-   "png": "/illustraties/algemeen-dag-studiekeuze-fr.png"
+   "png": "/illustraties/algemeen-dag-studiekeuze-fr.png",
+   "wanneer": "data van Parcoursup, uit de kalender"
   },
   {
    "id": "politiek-dag-frans-duitse-dag-fr",
@@ -6930,7 +6950,10 @@
     "dagbanner frans-duitse vriendschap"
    ],
    "svg": "/illustraties/politiek-dag-frans-duitse-dag-fr.svg",
-   "png": "/illustraties/politiek-dag-frans-duitse-dag-fr.png"
+   "png": "/illustraties/politiek-dag-frans-duitse-dag-fr.png",
+   "dagen": [
+    "01-22"
+   ]
   },
   {
    "id": "algemeen-dag-herdenking-kaars-fr",
@@ -6958,7 +6981,8 @@
     "dagbanner wijnfeest in bourgogne"
    ],
    "svg": "/illustraties/toerisme-dag-wijnfeest-bourgogne-fr.svg",
-   "png": "/illustraties/toerisme-dag-wijnfeest-bourgogne-fr.png"
+   "png": "/illustraties/toerisme-dag-wijnfeest-bourgogne-fr.png",
+   "wanneer": "laatste weekend van januari (Saint-Vincent Tournante)"
   },
   {
    "id": "economie-dag-belastingdatum-fr",
@@ -6972,7 +6996,8 @@
     "dagbanner uiterste belastingdatum"
    ],
    "svg": "/illustraties/economie-dag-belastingdatum-fr.svg",
-   "png": "/illustraties/economie-dag-belastingdatum-fr.png"
+   "png": "/illustraties/economie-dag-belastingdatum-fr.png",
+   "wanneer": "uiterste belastingdatums, uit de fiscale kalender"
   },
   {
    "id": "toerisme-dag-crepes-chandeleur-fr",
@@ -6988,7 +7013,10 @@
     "dagbanner maria-lichtmis"
    ],
    "svg": "/illustraties/toerisme-dag-crepes-chandeleur-fr.svg",
-   "png": "/illustraties/toerisme-dag-crepes-chandeleur-fr.png"
+   "png": "/illustraties/toerisme-dag-crepes-chandeleur-fr.png",
+   "dagen": [
+    "02-02"
+   ]
   },
   {
    "id": "toerisme-dag-carnaval-fr",
@@ -7003,7 +7031,8 @@
     "dagbanner mardi gras"
    ],
    "svg": "/illustraties/toerisme-dag-carnaval-fr.svg",
-   "png": "/illustraties/toerisme-dag-carnaval-fr.png"
+   "png": "/illustraties/toerisme-dag-carnaval-fr.png",
+   "wanneer": "de dagen tot en met Mardi Gras, 47 dagen voor Pasen"
   },
   {
    "id": "toerisme-dag-valentijn-fr",
@@ -7017,7 +7046,10 @@
     "dagbanner valentijnsdag"
    ],
    "svg": "/illustraties/toerisme-dag-valentijn-fr.svg",
-   "png": "/illustraties/toerisme-dag-valentijn-fr.png"
+   "png": "/illustraties/toerisme-dag-valentijn-fr.png",
+   "dagen": [
+    "02-14"
+   ]
   },
   {
    "id": "toerisme-dag-skivakantie-fr",
@@ -7032,7 +7064,8 @@
     "dagbanner wintersportvakantie"
    ],
    "svg": "/illustraties/toerisme-dag-skivakantie-fr.svg",
-   "png": "/illustraties/toerisme-dag-skivakantie-fr.png"
+   "png": "/illustraties/toerisme-dag-skivakantie-fr.png",
+   "wanneer": "wintervakanties in februari en maart, uit de kalender"
   },
   {
    "id": "toerisme-dag-grootmoederdag-fr",
@@ -7047,7 +7080,8 @@
     "dagbanner fête des grands-mères"
    ],
    "svg": "/illustraties/toerisme-dag-grootmoederdag-fr.svg",
-   "png": "/illustraties/toerisme-dag-grootmoederdag-fr.png"
+   "png": "/illustraties/toerisme-dag-grootmoederdag-fr.png",
+   "wanneer": "eerste zondag van maart"
   },
   {
    "id": "toerisme-dag-aprilvis-fr",
@@ -7062,7 +7096,10 @@
     "dagbanner poisson d'avril"
    ],
    "svg": "/illustraties/toerisme-dag-aprilvis-fr.svg",
-   "png": "/illustraties/toerisme-dag-aprilvis-fr.png"
+   "png": "/illustraties/toerisme-dag-aprilvis-fr.png",
+   "dagen": [
+    "04-01"
+   ]
   },
   {
    "id": "toerisme-dag-pasen-fr",
@@ -7077,7 +7114,8 @@
     "dagbanner paasklokken"
    ],
    "svg": "/illustraties/toerisme-dag-pasen-fr.svg",
-   "png": "/illustraties/toerisme-dag-pasen-fr.png"
+   "png": "/illustraties/toerisme-dag-pasen-fr.png",
+   "wanneer": "eerste en tweede paasdag"
   },
   {
    "id": "algemeen-dag-zomertijd-fr",
@@ -7091,7 +7129,8 @@
     "dagbanner zomertijd"
    ],
    "svg": "/illustraties/algemeen-dag-zomertijd-fr.svg",
-   "png": "/illustraties/algemeen-dag-zomertijd-fr.png"
+   "png": "/illustraties/algemeen-dag-zomertijd-fr.png",
+   "wanneer": "laatste zondag van maart"
   },
   {
    "id": "toerisme-dag-koningsdag-nl",
@@ -7105,7 +7144,8 @@
     "dagbanner koningsdag"
    ],
    "svg": "/illustraties/toerisme-dag-koningsdag-nl.svg",
-   "png": "/illustraties/toerisme-dag-koningsdag-nl.png"
+   "png": "/illustraties/toerisme-dag-koningsdag-nl.png",
+   "wanneer": "27 april, valt dat op zondag dan 26 april"
   },
   {
    "id": "toerisme-dag-meiklokjes-fr",
@@ -7121,7 +7161,10 @@
     "dagbanner lelietjes-van-dalen"
    ],
    "svg": "/illustraties/toerisme-dag-meiklokjes-fr.svg",
-   "png": "/illustraties/toerisme-dag-meiklokjes-fr.png"
+   "png": "/illustraties/toerisme-dag-meiklokjes-fr.png",
+   "dagen": [
+    "05-01"
+   ]
   },
   {
    "id": "algemeen-dag-bevrijding-herdenking-fr",
@@ -7137,7 +7180,12 @@
     "dagbanner bevrijdingsdag"
    ],
    "svg": "/illustraties/algemeen-dag-bevrijding-herdenking-fr.svg",
-   "png": "/illustraties/algemeen-dag-bevrijding-herdenking-fr.png"
+   "png": "/illustraties/algemeen-dag-bevrijding-herdenking-fr.png",
+   "dagen": [
+    "05-04",
+    "05-05",
+    "05-08"
+   ]
   },
   {
    "id": "toerisme-dag-moederdag-fr",
@@ -7151,7 +7199,8 @@
     "dagbanner moederdag"
    ],
    "svg": "/illustraties/toerisme-dag-moederdag-fr.svg",
-   "png": "/illustraties/toerisme-dag-moederdag-fr.png"
+   "png": "/illustraties/toerisme-dag-moederdag-fr.png",
+   "wanneer": "Nederland en België tweede zondag van mei; Frankrijk laatste zondag van mei, of eerste zondag van juni als dat Pinksteren is"
   },
   {
    "id": "toerisme-dag-fete-de-la-musique-fr",
@@ -7165,7 +7214,10 @@
     "dagbanner fête de la musique"
    ],
    "svg": "/illustraties/toerisme-dag-fete-de-la-musique-fr.svg",
-   "png": "/illustraties/toerisme-dag-fete-de-la-musique-fr.png"
+   "png": "/illustraties/toerisme-dag-fete-de-la-musique-fr.png",
+   "dagen": [
+    "06-21"
+   ]
   },
   {
    "id": "economie-dag-zomersoldes-fr",
@@ -7180,7 +7232,8 @@
     "dagbanner zomeruitverkoop"
    ],
    "svg": "/illustraties/economie-dag-zomersoldes-fr.svg",
-   "png": "/illustraties/economie-dag-zomersoldes-fr.png"
+   "png": "/illustraties/economie-dag-zomersoldes-fr.png",
+   "wanneer": "zomersoldes, data uit de kalender"
   },
   {
    "id": "verkeer-dag-vertrek-zomervakantie-fr",
@@ -7195,7 +7248,8 @@
     "dagbanner drukte zomerverkeer"
    ],
    "svg": "/illustraties/verkeer-dag-vertrek-zomervakantie-fr.svg",
-   "png": "/illustraties/verkeer-dag-vertrek-zomervakantie-fr.png"
+   "png": "/illustraties/verkeer-dag-vertrek-zomervakantie-fr.png",
+   "wanneer": "begin van de zomervakantie, uit de kalender"
   },
   {
    "id": "toerisme-dag-quatorze-juillet-fr",
@@ -7211,7 +7265,10 @@
     "dagbanner nationale feestdag"
    ],
    "svg": "/illustraties/toerisme-dag-quatorze-juillet-fr.svg",
-   "png": "/illustraties/toerisme-dag-quatorze-juillet-fr.png"
+   "png": "/illustraties/toerisme-dag-quatorze-juillet-fr.png",
+   "dagen": [
+    "07-14"
+   ]
   },
   {
    "id": "natuur-dag-vallende-sterren-fr",
@@ -7226,7 +7283,8 @@
     "dagbanner perseïden"
    ],
    "svg": "/illustraties/natuur-dag-vallende-sterren-fr.svg",
-   "png": "/illustraties/natuur-dag-vallende-sterren-fr.png"
+   "png": "/illustraties/natuur-dag-vallende-sterren-fr.png",
+   "wanneer": "rond 12 en 13 augustus"
   },
   {
    "id": "toerisme-dag-strand-fr",
@@ -7255,7 +7313,8 @@
     "dagbanner eerste schooldag"
    ],
    "svg": "/illustraties/algemeen-dag-la-rentree-fr.svg",
-   "png": "/illustraties/algemeen-dag-la-rentree-fr.png"
+   "png": "/illustraties/algemeen-dag-la-rentree-fr.png",
+   "wanneer": "eerste schooldag na de zomer, uit de kalender"
   },
   {
    "id": "toerisme-dag-druivenoogst-fr",
@@ -7300,7 +7359,8 @@
     "dagbanner journées du patrimoine"
    ],
    "svg": "/illustraties/toerisme-dag-monumentendagen-fr.svg",
-   "png": "/illustraties/toerisme-dag-monumentendagen-fr.png"
+   "png": "/illustraties/toerisme-dag-monumentendagen-fr.png",
+   "wanneer": "derde weekend van september"
   },
   {
    "id": "politiek-dag-prinsjesdag-nl",
@@ -7314,7 +7374,8 @@
     "dagbanner prinsjesdag"
    ],
    "svg": "/illustraties/politiek-dag-prinsjesdag-nl.svg",
-   "png": "/illustraties/politiek-dag-prinsjesdag-nl.png"
+   "png": "/illustraties/politiek-dag-prinsjesdag-nl.png",
+   "wanneer": "derde dinsdag van september"
   },
   {
    "id": "natuur-dag-paddenstoelen-fr",
@@ -7343,7 +7404,8 @@
     "dagbanner aanslag taxe foncière"
    ],
    "svg": "/illustraties/economie-dag-taxe-fonciere-fr.svg",
-   "png": "/illustraties/economie-dag-taxe-fonciere-fr.png"
+   "png": "/illustraties/economie-dag-taxe-fonciere-fr.png",
+   "wanneer": "uiterste betaaldatum taxe foncière, uit de fiscale kalender"
   },
   {
    "id": "toerisme-dag-halloween-fr",
@@ -7357,7 +7419,10 @@
     "dagbanner halloween"
    ],
    "svg": "/illustraties/toerisme-dag-halloween-fr.svg",
-   "png": "/illustraties/toerisme-dag-halloween-fr.png"
+   "png": "/illustraties/toerisme-dag-halloween-fr.png",
+   "dagen": [
+    "10-31"
+   ]
   },
   {
    "id": "algemeen-dag-wintertijd-fr",
@@ -7371,7 +7436,8 @@
     "dagbanner wintertijd"
    ],
    "svg": "/illustraties/algemeen-dag-wintertijd-fr.svg",
-   "png": "/illustraties/algemeen-dag-wintertijd-fr.png"
+   "png": "/illustraties/algemeen-dag-wintertijd-fr.png",
+   "wanneer": "laatste zondag van oktober"
   },
   {
    "id": "algemeen-dag-wapenstilstand-fr",
@@ -7387,7 +7453,10 @@
     "dagbanner bleuet de france"
    ],
    "svg": "/illustraties/algemeen-dag-wapenstilstand-fr.svg",
-   "png": "/illustraties/algemeen-dag-wapenstilstand-fr.png"
+   "png": "/illustraties/algemeen-dag-wapenstilstand-fr.png",
+   "dagen": [
+    "11-11"
+   ]
   },
   {
    "id": "toerisme-dag-beaujolais-nouveau-fr",
@@ -7401,7 +7470,8 @@
     "dagbanner beaujolais nouveau"
    ],
    "svg": "/illustraties/toerisme-dag-beaujolais-nouveau-fr.svg",
-   "png": "/illustraties/toerisme-dag-beaujolais-nouveau-fr.png"
+   "png": "/illustraties/toerisme-dag-beaujolais-nouveau-fr.png",
+   "wanneer": "derde donderdag van november"
   },
   {
    "id": "natuur-dag-boom-planten-fr",
@@ -7416,7 +7486,10 @@
     "dagbanner boom planten"
    ],
    "svg": "/illustraties/natuur-dag-boom-planten-fr.svg",
-   "png": "/illustraties/natuur-dag-boom-planten-fr.png"
+   "png": "/illustraties/natuur-dag-boom-planten-fr.png",
+   "dagen": [
+    "11-25"
+   ]
   },
   {
    "id": "toerisme-dag-sinterklaas-nl",
@@ -7431,7 +7504,10 @@
     "dagbanner pakjesavond"
    ],
    "svg": "/illustraties/toerisme-dag-sinterklaas-nl.svg",
-   "png": "/illustraties/toerisme-dag-sinterklaas-nl.png"
+   "png": "/illustraties/toerisme-dag-sinterklaas-nl.png",
+   "dagen": [
+    "12-05"
+   ]
   },
   {
    "id": "toerisme-dag-kerstmarkt-vin-chaud-fr",
@@ -7460,7 +7536,8 @@
     "dagbanner vaderdag"
    ],
    "svg": "/illustraties/toerisme-dag-vaderdag-fr.svg",
-   "png": "/illustraties/toerisme-dag-vaderdag-fr.png"
+   "png": "/illustraties/toerisme-dag-vaderdag-fr.png",
+   "wanneer": "Nederland en Frankrijk derde zondag van juni"
   },
   {
    "id": "toerisme-dag-wielerronde-fr",
@@ -7490,7 +7567,8 @@
     "dagbanner lang weekend"
    ],
    "svg": "/illustraties/toerisme-dag-hemelvaart-fr.svg",
-   "png": "/illustraties/toerisme-dag-hemelvaart-fr.png"
+   "png": "/illustraties/toerisme-dag-hemelvaart-fr.png",
+   "wanneer": "39 dagen na Pasen, met de brugdag"
   },
   {
    "id": "toerisme-dag-pinksteren-fr",
@@ -7504,7 +7582,8 @@
     "dagbanner pinksteren"
    ],
    "svg": "/illustraties/toerisme-dag-pinksteren-fr.svg",
-   "png": "/illustraties/toerisme-dag-pinksteren-fr.png"
+   "png": "/illustraties/toerisme-dag-pinksteren-fr.png",
+   "wanneer": "eerste en tweede pinksterdag"
   },
   {
    "id": "toerisme-dag-vijftien-augustus-fr",
@@ -7519,7 +7598,10 @@
     "dagbanner dorpsfeest"
    ],
    "svg": "/illustraties/toerisme-dag-vijftien-augustus-fr.svg",
-   "png": "/illustraties/toerisme-dag-vijftien-augustus-fr.png"
+   "png": "/illustraties/toerisme-dag-vijftien-augustus-fr.png",
+   "dagen": [
+    "08-15"
+   ]
   },
   {
    "id": "algemeen-dag-allerheiligen-fr",
@@ -7534,7 +7616,10 @@
     "dagbanner toussaint"
    ],
    "svg": "/illustraties/algemeen-dag-allerheiligen-fr.svg",
-   "png": "/illustraties/algemeen-dag-allerheiligen-fr.png"
+   "png": "/illustraties/algemeen-dag-allerheiligen-fr.png",
+   "dagen": [
+    "11-01"
+   ]
   },
   {
    "id": "politiek-dag-verkiezingen-fr",
@@ -7549,7 +7634,8 @@
     "dagbanner stembus"
    ],
    "svg": "/illustraties/politiek-dag-verkiezingen-fr.svg",
-   "png": "/illustraties/politiek-dag-verkiezingen-fr.png"
+   "png": "/illustraties/politiek-dag-verkiezingen-fr.png",
+   "wanneer": "verkiezingsdagen, uit de kalender"
   },
   {
    "id": "algemeen-dag-vrouwendag-fr",
@@ -7563,7 +7649,10 @@
     "dagbanner vrouwendag"
    ],
    "svg": "/illustraties/algemeen-dag-vrouwendag-fr.svg",
-   "png": "/illustraties/algemeen-dag-vrouwendag-fr.png"
+   "png": "/illustraties/algemeen-dag-vrouwendag-fr.png",
+   "dagen": [
+    "03-08"
+   ]
   },
   {
    "id": "toerisme-dag-burenfeest-fr",
@@ -7578,7 +7667,8 @@
     "dagbanner burendag"
    ],
    "svg": "/illustraties/toerisme-dag-burenfeest-fr.svg",
-   "png": "/illustraties/toerisme-dag-burenfeest-fr.png"
+   "png": "/illustraties/toerisme-dag-burenfeest-fr.png",
+   "wanneer": "eind mei, datum uit de kalender"
   },
   {
    "id": "algemeen-dag-dierendag-nl",
@@ -7592,7 +7682,10 @@
     "dagbanner dierendag"
    ],
    "svg": "/illustraties/algemeen-dag-dierendag-nl.svg",
-   "png": "/illustraties/algemeen-dag-dierendag-nl.png"
+   "png": "/illustraties/algemeen-dag-dierendag-nl.png",
+   "dagen": [
+    "10-04"
+   ]
   },
   {
    "id": "toerisme-dag-lente-fr",
@@ -7607,7 +7700,8 @@
     "dagbanner voorjaarsschoonmaak"
    ],
    "svg": "/illustraties/toerisme-dag-lente-fr.svg",
-   "png": "/illustraties/toerisme-dag-lente-fr.png"
+   "png": "/illustraties/toerisme-dag-lente-fr.png",
+   "wanneer": "begin van de lente, rond 20 maart"
   },
   {
    "id": "toerisme-dag-zomerbegin-fr",
@@ -7622,7 +7716,8 @@
     "dagbanner langste dag"
    ],
    "svg": "/illustraties/toerisme-dag-zomerbegin-fr.svg",
-   "png": "/illustraties/toerisme-dag-zomerbegin-fr.png"
+   "png": "/illustraties/toerisme-dag-zomerbegin-fr.png",
+   "wanneer": "begin van de zomer, rond 21 juni"
   },
   {
    "id": "toerisme-dag-zomermoestuin-fr",
@@ -7665,7 +7760,8 @@
     "dagbanner lampionnen"
    ],
    "svg": "/illustraties/toerisme-dag-sint-maarten-nl.svg",
-   "png": "/illustraties/toerisme-dag-sint-maarten-nl.png"
+   "png": "/illustraties/toerisme-dag-sint-maarten-nl.png",
+   "wanneer": "rond 11 november; op 11 november zelf gaat Wapenstilstand voor"
   },
   {
    "id": "toerisme-dag-autorace-nacht-fr",
@@ -7680,7 +7776,8 @@
     "dagbanner autorace"
    ],
    "svg": "/illustraties/toerisme-dag-autorace-nacht-fr.svg",
-   "png": "/illustraties/toerisme-dag-autorace-nacht-fr.png"
+   "png": "/illustraties/toerisme-dag-autorace-nacht-fr.png",
+   "wanneer": "weekend van de 24 uur van Le Mans, uit de kalender"
   },
   {
    "id": "toerisme-dag-filmfestival-fr",
@@ -7694,7 +7791,8 @@
     "dagbanner filmfestival"
    ],
    "svg": "/illustraties/toerisme-dag-filmfestival-fr.svg",
-   "png": "/illustraties/toerisme-dag-filmfestival-fr.png"
+   "png": "/illustraties/toerisme-dag-filmfestival-fr.png",
+   "wanneer": "filmfestival van Cannes, uit de kalender"
   },
   {
    "id": "toerisme-dag-boekpresentatie-nl",

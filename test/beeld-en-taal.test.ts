@@ -60,7 +60,7 @@ test("afwisseling alleen tussen passende beelden: eerst niet bij de 13 nieuwste,
 test("religieus beeld alleen met een eigen trefwoord in het bericht, ook als het model het kiest", async () => {
   const k: ModelClient = { async tekst(a) { return a.label === "beeld" ? "toerisme-kerststal-santons-fr\npolitiek-rechtszaal-fr" : a.user.includes("santons-fr") ? '{"beste":"toerisme-kerststal-santons-fr"}' : '{"beste":null}'; } };
   assert.equal((await kiesIllustratieMetModel({ kop: "Rechter verbiedt kerststal in gemeentehuis", samenvatting: "", categorie: "politiek" }, k))!.keuze, "neutraal");
-  assert.equal((await kiesIllustratieMetModel({ kop: "Santons te zien in Aubagne", samenvatting: "", categorie: "toerisme en evenementen" }, k))!.illustratie.id, "toerisme-kerststal-santons-fr");
+  assert.notEqual((await kiesIllustratieMetModel({ kop: "Santons te zien in Aubagne", samenvatting: "", categorie: "toerisme en evenementen" }, k))!.illustratie.id, "toerisme-kerststal-santons-fr"); // sinds 30-12-2026 nooit meer een nieuwsbeeld
 });
 
 // ---- taal en stelligheid: het echte bericht 33c9ae92 ----

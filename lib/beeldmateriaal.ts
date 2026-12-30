@@ -73,3 +73,14 @@ export function leesTekeningen(rijen: { id?: string; url: string; naam: string; 
   }
   return uit;
 }
+
+const MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+/** Wanneer een dagbanner te zien is: "6 januari, elk jaar", de regel bij een wisselende dag, of "in het seizoen". */
+export function wanneerTekst(b: { groep?: string; dagen?: string[]; wanneer?: string }): string | null {
+  if (b.groep !== "dagbanners") return null;
+  if (b.dagen?.length) {
+    const d = b.dagen.map((x) => `${Number(x.slice(3))} ${MAANDEN[Number(x.slice(0, 2)) - 1]}`);
+    return `${d.length > 1 ? `${d.slice(0, -1).join(", ")} en ${d.at(-1)}` : d[0]}, elk jaar`;
+  }
+  return b.wanneer || "in het seizoen, geen vaste dag";
+}

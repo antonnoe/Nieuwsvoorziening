@@ -23,6 +23,8 @@ Bovenaan staat `afkomst` ("Illustratie door Communities Abroad") en daaronder `b
 - `svg`: pad naar de SVG-versie (vectorbeeld).
 - `png`: pad naar de PNG-versie.
 - `formaat`: alleen aanwezig bij brede banden (waarde `band`, 904 x 200; PNG 1808 x 400). Toon een band altijd heel, nooit bijsnijden, en gebruik hem niet als nieuwsbeeld.
+- `dagen`: alleen bij dagbanners met een vaste datum, een lijst van maand-dag (`"01-06"` is 6 januari), elk jaar opnieuw.
+- `wanneer`: alleen bij dagbanners met een wisselende datum, de regel in woorden (Prinsjesdag, carnaval). Zonder `dagen` en `wanneer` hoort de dagbanner bij een seizoen.
 
 ## Advies: zo kiest u een beeld
 
@@ -43,4 +45,4 @@ Bijvoorbeeld: "Ambulance in de nacht · illustratie Communities Abroad". Gebruik
 
 Gebruik is vrij op de eigen platforms van Communities Abroad: Nederlanders.fr, Infofrankrijk, nieuws.infofrankrijk.com en Infopoche. Gebruik buiten die platforms is alleen toegestaan met schriftelijke toestemming van Communities Abroad.
 
-Let op: `toerisme-kerststal-santons-fr` en `toerisme-processie-straat-fr` zijn bewuste, ingetogen uitzonderingen op "geen religieuze symbolen" en zijn niet bedoeld bij berichten over geloof of laïcité-kwesties; gebruik ze alleen voor folklore en tradities.
+Let op: `toerisme-kerststal-santons-fr` is niet meer in gebruik. `toerisme-dag-driekoningen-fr` en `toerisme-processie-straat-fr` zijn bewuste uitzonderingen op "geen religieuze symbolen" en zijn niet bedoeld bij berichten over geloof of laïcité-kwesties; gebruik ze alleen voor folklore en tradities.
