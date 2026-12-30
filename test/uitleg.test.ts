@@ -164,3 +164,15 @@ test("buitenlandse politiek krijgt geen Franse uitleg (echt bericht 11-12-2026),
   assert.equal(kiesUitleg(b("Amerikaanse president reageert op motie van wantrouwen in Frankrijk", ""), items())?.item.id, "motie");
   assert.equal(kiesUitleg(b("Franse regering schrapt plan", ""), items())?.item.id, "premier");
 });
+
+test("afgekondigde wetten krijgen 'Hoe een wet tot stand komt' (echt bericht 9db783d3 van 24-12-2026, register 1.6.0); buitenlandse wetten en besluiten niet", () => {
+  const reg = valideerRegister(JSON.parse(readFileSync(new URL("./fixtures/fp-context-2026-12-30.json", import.meta.url), "utf8")))!;
+  const b = (kop: string, samenvatting = "", ...koppen: string[]) => ({ id: "x", categorie: "politiek", kop, samenvatting, bronnen: koppen.map((origineleKop) => ({ origineleKop })) });
+  const LOIS = "Devoir conjugal, titres-restaurant, forces de l'ordre... Plusieurs lois promulguées au Journal officiel ce jeudi";
+  assert.equal(kiesUitleg(b("Nieuwe Franse wetten bekendgemaakt, ook over maaltijdcheques", "Op 24 december zijn meerdere wetten gepubliceerd.", LOIS), reg)?.item.id, "wet-totstandkoming");
+  // Ook zonder de Nederlandse kop, alleen op de bronkop.
+  assert.equal(kiesUitleg(b("Maaltijdcheques blijven geldig", "", LOIS, "Les règles des titres-restaurant changent"), reg)?.item.id, "wet-totstandkoming");
+  for (const kop of ["Nederlandse wet bekendgemaakt", "Belgische wetten afgekondigd", "Loi allemande promulguée", "Besluit gepubliceerd in het Journal officiel", "Decreet over minimumloon bekendgemaakt"]) assert.equal(kiesUitleg(b(kop), reg), null, kop);
+  // Een dossier blijft voorgaan.
+  assert.equal(kiesUitleg(b("Franse begrotingswet 2027: wet afgekondigd"), reg)?.item.type, "dossier");
+});

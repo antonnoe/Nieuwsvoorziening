@@ -68,7 +68,7 @@ test("motor: tot 10 kandidaten per run worden geschreven", async () => {
 
 test("motor: een opgebruikt tijdbudget breekt de kandidatenlus netjes af; rest blijft open voor de volgende run", async () => {
   const opslag = new GeheugenOpslag();
-  const client = klein([(a) => (a.system.includes("groepeert") ? '{"groepen":[]}' : synthese)]);
+  const client = klein([(a) => (a.system.includes("groepeert") ? '{"groepen":[]}' : a.system.startsWith("Je controleert of nieuwsartikelen") ? '{"groepen":[{"onderwerp":"x","nummers":[1,2]}]}' : synthese)]);
   const r = await draaiOogst({ opslag, client, nu, config: laadConfig(), bronnen, fetchFn: feeds(4), peil: [], generator: null, kandidaatBudgetMs: 0 });
   assert.equal(r.aantallen.kandidaten, 4);
   assert.equal(r.aantallen.kandidatenTijdOvergeslagen, 4);

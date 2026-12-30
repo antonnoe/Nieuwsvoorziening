@@ -320,3 +320,11 @@ Gemeten 08-12-2026: van 71 gepubliceerde berichten in 14 dagen hadden er 2 een g
 
 ## Filter "Digitale veiligheid" (30-12-2026, keuze A eigenaar)
 Geen rubriek maar een filter naast de categorieën, zoals het €-filter: `nv_berichten.digitaal` (migratie 20261230040000), gezet door de synthese (veld `digitaal`: hack, datalek of digitale oplichting én een gevolg of waarschuwing voor de lezer; niet: contant geld, beleid, storingen). Adres `/?digitaal=1`, API `?digitaal=1` en veld `digitaal` achteraan. De knop is zichtbaar (akkoord eigenaar 30-12-2026, `DIGITAAL_KNOP_AAN` in `lib/site.ts`) en verdwijnt vanzelf als er 30 dagen niets is. Test: `test/digitaal.test.ts`. Negen eigen beelden (groep `digitale veiligheid`, script `scripts/illustraties/reeks_digitale_veiligheid.py`, totaal 351); trefwoorden bewust smal, geen winkelnamen of losse woorden als ziekenhuis.
+
+## Bronnencontrole vóór elk bericht (30-12-2026, akkoord opdrachtgever)
+Gemeten: in veel berichten stond een artikel als bron dat er niets mee te maken had (bericht 9db783d3 over afgekondigde wetten had een belastingzaak als "tweede bron"). Oorzaak: `clusterItems` laat het goedkope model in 120 koppen nummers noemen en dat verwisselt nummers; niets controleerde het daarna.
+- `lib/motor/bronnencontrole.ts` (`controleerBronnen`, stap `bronnencontrole` in `motor.ts`, vóór de dubbelcontrole): elk cluster met meer dan één item gaat met kop én omschrijving langs het synthesemodel (hooguit 30 items plus 5 extra). Wat er niet bij hoort valt af en blijft open; een cluster met twee onderwerpen wordt gesplitst; zonder twee echte bronnen (overheid: één) komt er geen bericht.
+- Extra kandidaten komen uit de HELE open voorraad (woordoverlap van kop en omschrijving), want clusteren ziet maar de nieuwste 150 items. Het model beslist of ze erbij horen.
+- Modelfout, onbekend of dubbel nummer: terugval op gedeelde kernwoorden in de koppen, stap krijgt `ok: false`. Nooit terug naar het ongecontroleerde cluster.
+- Aantallen `clustersVoorControle` en `bronnenAfgevallen`; details gecontroleerd, afgevallen, toegevoegd, terugval. Test: `test/bronnencontrole.test.ts`.
+- Uitleg: register France Politique 1.6.0 herkent de afkondiging van wetten; "wet" of "loi" met een ander land erbij telt niet mee (`AMBT` in `lib/uitleg.ts`).

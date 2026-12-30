@@ -21,6 +21,7 @@ import { laadPeil, peilKoppeling, type PeilOordeelLog } from "./peil";
 import { kwaliteitsPoort, type PoortUitslag } from "./poort";
 import { berekenScore, clusterRegime } from "./score";
 import { synthetiseer, systeemSynthese, bouwInvoer, leesSynthese } from "./synthese";
+import { controleerBronnen } from "./bronnencontrole";
 import { verrijkMetArtikelen } from "./artikel";
 import { modelGoedkoop } from "./config";
 import { GEEN_ZIN, hashOmschrijving, maakLezerszin } from "./lezerszin";
@@ -227,6 +228,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
   // Kanttekeningen (NL/BE-items over de EU of de grens zonder Frankrijk-link) zijn geen eigen onderwerp: ze blijven buiten de clustering
   // en worden na stap 4 alleen aan een passend cluster gekoppeld.
   const gesplitst = splitsKanttekeningen(pool);
+  const volleVoorraad = gesplitst.hoofd;
   pool = gesplitst.hoofd.slice(0, cfg.maxClusterItems);
   const kanttekeningen = gesplitst.kanttekeningen;
   aantallen.kanttekeningenOpen = kanttekeningen.length;
@@ -255,7 +257,16 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
   let kandidaten: Cluster[] = [];
   try {
     const bronKoppen = await o.opslag.recenteBronKoppenMetDatum(new Date(nu - 48 * 3600_000).toISOString()).catch(() => [] as { kop: string; datum: string }[]);
-    const genoegBronnen = clusters.filter((c) => (clusterRegime(c) === "overheid" ? aantalBronnen(c) >= cfg.minBronnenOverheid : aantalBronnen(c) >= cfg.minBronnenPers));
+    const heeftGenoeg = (c: Cluster) => (clusterRegime(c) === "overheid" ? aantalBronnen(c) >= cfg.minBronnenOverheid : aantalBronnen(c) >= cfg.minBronnenPers);
+    let genoegBronnen = clusters.filter(heeftGenoeg);
+    aantallen.clustersVoorControle = genoegBronnen.length;
+    // 30-12-2026: horen de bronnen echt bij elkaar? Vóór de dubbelcontrole, zodat een vreemd artikel ook niet als "dubbel" verdwijnt.
+    if (o.client && genoegBronnen.length) {
+      const b = await controleerBronnen(genoegBronnen, volleVoorraad, o.client, heeftGenoeg);
+      genoegBronnen = b.clusters;
+      aantallen.bronnenAfgevallen = b.afgevallen;
+      noteer({ stap: "bronnencontrole", ok: !b.fout, aantal: b.clusters.length, fout: b.fout, detail: { gecontroleerd: b.gecontroleerd, afgevallen: b.afgevallen, toegevoegd: b.toegevoegd, terugval: b.terugval } });
+    }
     aantallen.clustersGenoegBronnen = genoegBronnen.length;
     // Overheidsstroom: Nederlands binnenlands bestuur (R17) en Caribisch Nederland komen niet door, vóór de synthese.
     const genoeg: Cluster[] = [];
