@@ -31,7 +31,7 @@ const model = (x: Antw, prijs = 0.01) => {
   const client: ModelClient = { verbruik: {}, verbruikPerLabel: perLabel, async tekst(a) {
     labels.push(a.label!);
     (perLabel[a.label!] ??= { aanroepen: 0, dollar: 0 }).aanroepen += 1; perLabel[a.label!].dollar += prijs;
-    const r = a.system === ob.SYSTEEM_OORDEEL ? x.oordeel?.(a) : a.system === ob.SYSTEEM_DUBBEL ? x.dubbel ?? { nummer: null } : a.system.startsWith("Je bent een strenge feiten") ? x.feiten ?? { fouten: [], vreemde_bronnen: [] } : a.system.startsWith("Je bent eindredacteur") ? x.synthese ?? SYNTHESE : "";
+    const r = a.system === ob.SYSTEEM_OORDEEL ? x.oordeel?.(a) : a.system === ob.SYSTEEM_DUBBEL ? x.dubbel ?? { kop: null } : a.system.startsWith("Je bent een strenge feiten") ? x.feiten ?? { fouten: [], vreemde_bronnen: [] } : a.system.startsWith("Je bent eindredacteur") ? x.synthese ?? SYNTHESE : "";
     if (r instanceof Error) throw r;
     return typeof r === "string" ? r : JSON.stringify(r ?? {});
   } };
@@ -94,10 +94,14 @@ test("oordeel: elk citaat moet letterlijk op de pagina staan en de datum binnen 
 test("dubbel: tabak duurder is niet gas duurder, ook niet als het model zich vergist (echte koppen)", async () => {
   const gas = { kop: "Gasprijs Frankrijk stijgt 3,9% in januari", tekst: "Le prix de référence du gaz augmentera de 3,9% en janvier, une hausse de plus de 56% sur un an Tarifs du gaz : le prix de référence va de nouveau augmenter au 1er janvier 2027" };
   const accijns = { kop: "EU verhoogt accijns op tabak en vapes", tekst: "La hausse de cette taxe sur le tabac, décidée par l’Union européenne" };
-  const zoek = (n: { titel: string; kern: string }, nummer: number | null) => ob.zoekDubbel(n, [gas, accijns], model({ dubbel: { nummer } }).client);
-  assert.equal(await zoek({ titel: TABAK, kern: "Tabak duurder per 1 januari 2027" }, 1), null, "geen gedeeld onderwerp: het model wordt overstemd");
+  const voedsel = { kop: "Minister waarschuwt: voedselprijzen in Frankrijk stijgen begin 2027 met circa 4 procent", tekst: "Hausse des prix alimentaires" };
+  const zoek = (n: { titel: string; kern: string }, kop: string | null) => ob.zoekDubbel(n, [gas, accijns, voedsel], model({ dubbel: { kop } }).client);
+  // Zo ging het mis in de proef van 30-12-2026.
+  assert.equal(await zoek({ titel: TABAK, kern: "Tabaksprijzen stijgen op 1 januari 2027, tot 1,40 euro per pakje sigaretten." }, voedsel.kop), null);
+  assert.equal(await zoek({ titel: TABAK, kern: "Tabak duurder" }, "Een kop die niet bestaat over tabak"), null);
+  assert.equal(await zoek({ titel: TABAK, kern: "Tabak duurder per 1 januari 2027" }, gas.kop), null, "geen gedeeld onderwerp: het model wordt overstemd");
   assert.equal(await zoek({ titel: TABAK, kern: "Tabak duurder per 1 januari 2027" }, null), null, "zelfde thema, ander nieuws: het model zegt nee");
-  assert.equal(await zoek({ titel: "Le prix repère de vente de gaz va augmenter de 3,9 % TTC au 1er janvier 2027", kern: "Gas 3,9 procent duurder per 1 januari 2027" }, 1), gas.kop);
+  assert.equal(await zoek({ titel: "Le prix repère de vente de gaz va augmenter de 3,9 % TTC au 1er janvier 2027", kern: "Gas 3,9 procent duurder per 1 januari 2027" }, gas.kop), gas.kop);
   assert.ok(!ob.deeltOnderwerp("Quels tarifs pour les timbres et les colis en 2027 ? Postzegels duurder per 1 januari 2027", `${gas.kop} ${gas.tekst}`));
   assert.ok(ob.deeltOnderwerp("Quelles sont les dates des soldes d'hiver 2027 ?", "Winteruitverkoop in Frankrijk duurt een week langer Les soldes d’hiver seront prolongés d’une semaine"));
   await assert.rejects(ob.zoekDubbel({ titel: TABAK, kern: "x" }, [gas], model({ dubbel: "weet niet" }).client), "onbruikbaar antwoord is geen dubbel en geen vrijbrief");
@@ -107,7 +111,7 @@ test("proef: kiest en schrijft, bewaart alles in de stapdetails en niets in de b
   const opslag = new GeheugenOpslag();
   await opslag.upsertItems([sp("A16993", TABAK, "2026-12-08T23:00:00.000Z"), item({ ...sp("A19165", "Ondernemers"), url: "https://entreprendre.service-public.gouv.fr/actualites/A19165" })]);
   await opslag.slaBerichtOp(geplaatst("Gasprijs Frankrijk stijgt 3,9% in januari", ["Le prix du gaz augmente encore au 1er janvier 2027"]));
-  const { r, stap, regels, labels } = await ronde(opslag, { oordeel: () => oordeel("A16993"), dubbel: { nummer: 1 } });
+  const { r, stap, regels, labels } = await ronde(opslag, { oordeel: () => oordeel("A16993"), dubbel: { kop: "Gasprijs Frankrijk stijgt 3,9% in januari" } });
   assert.equal(stap?.ok, true);
   assert.equal(regels.length, 1, "alleen de pagina voor particulieren");
   assert.equal(regels[0].uitkomst, "geschreven", regels[0].reden);

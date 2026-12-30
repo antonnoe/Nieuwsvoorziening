@@ -4,7 +4,7 @@
 // en schrijft hooguit één bericht per dag met de gewone schrijfopdracht, poort en feitencontrole.
 // Stand (data/config.json, "overheidsbericht"): uit, proef (alles alleen in de stapdetails van nv_oogst_runs, niets in nv_berichten) of aan.
 import { haalJson, metLabel, type ModelClient } from "./ai";
-import { modelGoedkoop, modelSynthese, type MotorConfig, type OverheidsberichtStand } from "./config";
+import { modelSynthese, type MotorConfig, type OverheidsberichtStand } from "./config";
 import { leesFeiten, type Feitfout } from "./feitencontrole";
 import type { Opslag } from "./opslag";
 import { kwaliteitsPoort, type PoortUitslag } from "./poort";
@@ -103,7 +103,7 @@ type Eis = (typeof EISEN)[number];
 export interface Oordeel { ja: boolean; reden: string; kern: string; datum: string | null; citaten: Partial<Record<Eis, string>> }
 
 export const SYSTEEM_OORDEEL = `Je beoordeelt of een pagina van de Franse overheid nieuws is voor Nederlanders en Belgen die in Frankrijk wonen of er een (tweede) huis hebben. Wees streng: bij twijfel is het antwoord nee.
-Vier eisen, alle vier nodig. Geef per eis true of false en een citaat dat het bewijst: letterlijk en ononderbroken overgenomen uit de paginatekst (15 tot 200 tekens, in het Frans, niets weglaten of verbeteren). Vind je geen letterlijk bewijs, dan is de eis false.
+Vier eisen, alle vier nodig. Geef per eis true of false en een citaat dat het bewijst: letterlijk en ononderbroken overgenomen uit de paginatekst (15 tot 200 tekens, in het Frans, niets weglaten of verbeteren; kies een stuk zonder dubbele aanhalingstekens). Vind je geen letterlijk bewijs, dan is de eis false.
 1. verandert: er begint, stopt of verandert iets, of er moet vóór een datum iets gebeuren. Uitleg van regels die al golden, een advies, een rapport, een hulpmiddel op een site of een rechterlijke uitspraak in één zaak telt niet.
 2. datum: de dag waarop dat ingaat of uiterlijk moet, met die dag in het citaat. Zet hem ook in "dag" als jjjj-mm-dd (noemt de pagina alleen een maand, dan de eerste dag daarvan). De datum van publicatie van de pagina of van een decreet is niet de ingangsdatum, tenzij de pagina zegt dat het toen inging.
 3. particulier: het geldt voor gewone particulieren, niet alleen voor bedrijven, werkgevers, ambtenaren, één beroep, studenten of scholieren, en niet alleen in één stad of regio.
@@ -118,6 +118,10 @@ export function citaatStaatErin(citaat: string, pagina: Pick<Pagina, "titel" | "
   const c = vlak(citaat);
   return c.length >= 15 && vlak(`${pagina.titel}\n${pagina.tekst}`).includes(c);
 }
+
+/** Staat er in de alinea van dit citaat (met de opsomming die eronder hangt) een datum? Voor een oude, bijgewerkte pagina: de verandering zelf moet in de tekst gedateerd zijn. */
+export const alineaHeeftDatum = (citaat: string, p: Pick<Pagina, "titel" | "tekst">): boolean =>
+  franseDatums(citaat).length > 0 || p.tekst.replace(/\n- /g, " - ").split("\n").some((a) => vlak(a).includes(vlak(citaat)) && franseDatums(a).some((d) => d.d));
 
 /** Het oordeel van het model, nagekeken in code: zonder letterlijk citaat of met een datum buiten het venster telt een eis niet. Null bij een onbruikbaar antwoord. */
 export function leesOordeel(ruw: string, p: Pagina, nu: number): Oordeel | null {
@@ -153,16 +157,21 @@ export function deeltOnderwerp(a: string, b: string): boolean {
 }
 
 export interface Bekend { kop: string; tekst: string }
-export const SYSTEEM_DUBBEL = `Je krijgt een nieuw overheidsbericht en een genummerde lijst berichten die al op onze site staan. Staat precies hetzelfde nieuws er al (dezelfde maatregel of dezelfde verandering, op dezelfde datum)? Hetzelfde thema of dezelfde ingangsdatum is niet genoeg: "tabak duurder per 1 januari" en "gas duurder per 1 januari" zijn twee verschillende berichten, en een Europees plan is iets anders dan een Franse prijsverhoging.
-Antwoord uitsluitend met JSON: {"nummer": <nummer van dat bericht>} of {"nummer": null}.`;
-/** Kop van het geplaatste bericht met hetzelfde nieuws, of null. Het model wijst aan, de code laat het alleen gelden bij een gedeeld onderwerp. Een modelfout gaat omhoog. */
+export const SYSTEEM_DUBBEL = `Je krijgt een nieuw overheidsbericht en een lijst koppen van berichten die al op onze site staan. Staat precies hetzelfde nieuws er al: dezelfde maatregel of dezelfde verandering, over hetzelfde onderwerp? Hetzelfde thema, dezelfde ingangsdatum of allebei een prijsstijging is niet genoeg: "tabak duurder per 1 januari" en "gas duurder per 1 januari" zijn twee verschillende berichten, en een Europees plan is iets anders dan een Franse prijsverhoging. De meeste nieuwe berichten staan er nog niet.
+Antwoord uitsluitend met JSON: {"kop": "<de kop van dat bericht, letterlijk overgenomen>"} of {"kop": null}.`;
+/**
+ * Kop van het geplaatste bericht met hetzelfde nieuws, of null. Het schrijfmodel wijst aan met de letterlijke kop (in de proef van 30-12-2026 noemde het goedkope
+ * model een nummer en verdween de tabaksprijs achter een bericht over voedselprijzen). De code laat het alleen gelden als de kop bestaat en zelf het onderwerp
+ * noemt. Een modelfout gaat omhoog: het item blijft dan open.
+ */
 export async function zoekDubbel(nieuws: { titel: string; kern: string }, bekend: Bekend[], client: ModelClient): Promise<string | null> {
   if (!bekend.length) return null;
-  const user = `Nieuw: ${nieuws.kern}\nFranse kop: ${nieuws.titel}\n\nAl op de site:\n${bekend.map((b, n) => `${n + 1}. ${b.kop}`).join("\n")}`;
-  const j = haalJson<{ nummer?: unknown }>(await client.tekst({ label: "dubbel", model: modelGoedkoop(), system: SYSTEEM_DUBBEL, user, maxTokens: 60 }));
-  if (!j || !("nummer" in j)) throw new Error("dubbelcontrole: onbruikbaar antwoord");
-  const b = j.nummer === null ? undefined : bekend[Number(j.nummer) - 1];
-  return b && deeltOnderwerp(`${nieuws.kern} ${nieuws.titel}`, `${b.kop} ${b.tekst}`) ? b.kop : null;
+  const user = `Nieuw: ${nieuws.kern}\nFranse kop: ${nieuws.titel}\n\nAl op de site:\n${bekend.map((b) => `- ${b.kop}`).join("\n")}`;
+  const j = haalJson<{ kop?: unknown }>(await client.tekst({ label: "dubbel", model: modelSynthese(), system: SYSTEEM_DUBBEL, user, maxTokens: 120 }));
+  if (!j || !("kop" in j)) throw new Error("dubbelcontrole: onbruikbaar antwoord");
+  if (j.kop === null) return null;
+  const b = bekend.find((x) => vlak(x.kop) === vlak(String(j.kop)));
+  return b && deeltOnderwerp(`${nieuws.kern} ${nieuws.titel}`, b.kop) ? b.kop : null;
 }
 
 // ---- De stap --------------------------------------------------------------------------------------------------------------------------
@@ -297,12 +306,13 @@ export async function draaiOverheidsbericht(o: Opties, stand: OverheidsberichtSt
       let oordeel: Oordeel | null = v?.uitkomst === "wacht" && v.oordeel?.ja && v.bijgewerkt === p.bijgewerkt ? v.oordeel : null;
       if (!oordeel) {
         const user = `Vandaag is het ${new Date(nu).toISOString().slice(0, 10)}. De pagina is gepubliceerd op ${p.gepubliceerd}${p.bijgewerkt ? ` en bijgewerkt op ${p.bijgewerkt}` : ""}.\n\nTitel: ${p.titel}\n\nPaginatekst:\n${p.tekst}`;
-        oordeel = leesOordeel(await client.tekst({ label: "oordeel", model: modelSynthese(), system: SYSTEEM_OORDEEL, user, maxTokens: 1200 }), p, nu);
+        // Eén herkansing: een aanhalingsteken in een citaat kan de JSON breken.
+        for (let n = 0; n < 2 && !oordeel; n++) oordeel = leesOordeel(await client.tekst({ label: "oordeel", model: modelSynthese(), system: SYSTEEM_OORDEEL, user, maxTokens: 1500 }), p, nu);
         if (!oordeel) throw new Error("oordeel: onbruikbaar antwoord");
       }
       regel.oordeel = oordeel;
       if (!oordeel.ja) { zet("afgewezen", oordeel.reden); continue; }
-      if (oud && !franseDatums(oordeel.citaten.verandert!).length) { zet("afgewezen", `oude pagina (gepubliceerd ${p.gepubliceerd}): de verandering heeft in de tekst geen datum`); continue; }
+      if (oud && !alineaHeeftDatum(oordeel.citaten.verandert!, p)) { zet("afgewezen", `oude pagina (gepubliceerd ${p.gepubliceerd}): de verandering heeft in de tekst geen datum`); continue; }
       const dubbel = await zoekDubbel({ titel: p.titel, kern: oordeel.kern }, bekend, client);
       if (dubbel) { zet("dubbel", `staat al op de site: "${dubbel}"`); continue; }
       zet("wacht", "gekozen, nog niet geschreven");
