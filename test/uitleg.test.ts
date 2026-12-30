@@ -152,3 +152,15 @@ test("zonder publicatiedatum nooit ingehaald; niet-politiek zonder dossier of be
   wisRegisterGeheugen();
   assert.equal(await laadUitleg({ id: "x9", categorie: "economie en ondernemen", kop: "Overleg in de Senaat", samenvatting: "", bronnen: [], gepubliceerdOp: PUB }, { haal: antwoord(metStap("2026-12-04")), aan: true }), null);
 });
+
+test("buitenlandse politiek krijgt geen Franse uitleg (echt bericht 11-12-2026), een Franse vermelding ernaast wel", () => {
+  const b = (kop: string, samenvatting: string, ...koppen: string[]) => ({ id: "x", categorie: "politiek", kop, samenvatting, bronnen: koppen.map((origineleKop) => ({ origineleKop })) });
+  const eis = b("Eisenkot nieuwe premier van Israël, Macron feliciteert", "De oud-stafchef kreeg het vertrouwen van het parlement met 58 tegen 50 stemmen. Macron hoopt op een nieuw hoofdstuk in de betrekkingen tussen Frankrijk en Israël.",
+    "Eisenkot nouveau premier ministre d’Israël : Macron adresse ses «félicitations», l’Autorité palestinienne espère «bâtir une “paix des braves”»",
+    "Emmanuel Macron félicite le nouveau Premier ministre d'Israël Gadi Eisenkot, l'Autorité palestinienne espère qu'il sera un \"véritable partenaire\"");
+  assert.equal(kiesUitleg(eis, items()), null);
+  for (const kop of ["Amerikaanse presidentsverkiezingen", "Presidentsverkiezingen in Polen", "Senaat van de VS stemt", "Le Premier ministre belge à Paris", "Motie van wantrouwen in België"]) assert.equal(kiesUitleg(b(kop, ""), items()), null, kop);
+  assert.equal(kiesUitleg(b("Macron vraagt Trump zich niet te mengen in Franse presidentsverkiezing", ""), items())?.item.id, "verkiezingen");
+  assert.equal(kiesUitleg(b("Amerikaanse president reageert op motie van wantrouwen in Frankrijk", ""), items())?.item.id, "motie");
+  assert.equal(kiesUitleg(b("Franse regering schrapt plan", ""), items())?.item.id, "premier");
+});

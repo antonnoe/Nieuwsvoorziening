@@ -129,6 +129,21 @@ export function termKomtVoor(tekstGenormaliseerd: string, term: string): boolean
   return new RegExp(`(?<![\\p{L}\\p{N}])${esc(t)}(?![\\p{L}\\p{N}])`, "u").test(tekstGenormaliseerd);
 }
 
+// Buitenlandse politiek (30-12-2026, akkoord opdrachtgever): "premier van Israël" kreeg via "premier ministre d'Israël" in de bronkop de uitleg
+// over de FRANSE premier. Zo'n vermelding (ambt, verkiezing of instelling met een ander land erbij) wordt vóór het matchen weggehaald; een
+// Franse vermelding in hetzelfde bericht telt gewoon mee.
+const AMBT = "(?:president(?:e|s)?|premiere? ministre|premier|senaat|senat|assemblee nationale|nationale vergadering|presidentsverkiezing(?:en)?|elections? presidentielles?|presidentielles?|motie van wantrouwen|wantrouwensmotie|motions? de censure|cohabitation)";
+const LAND = "(?:israel|duitsland|allemagne|belgie|belgique|nederland|pays-bas|luxemburg|luxembourg|verenigd koninkrijk|royaume-uni|groot-brittannie|grande-bretagne|engeland|ierland|irlande|italie|spanje|espagne|portugal|zwitserland|suisse|oostenrijk|autriche|polen|pologne|hongarije|hongrie|tsjechie|slowakije|slovaquie|roemenie|roumanie|bulgarije|bulgarie|griekenland|grece|turkije|turquie|oekraine|ukraine|rusland|russie|denemarken|danemark|zweden|suede|noorwegen|norvege|finland|finlande|servie|serbie|kroatie|croatie|vs|verenigde staten|etats-unis|amerika|amerique|canada|quebec|mexico|mexique|brazilie|bresil|argentinie|argentine|venezuela|colombia|colombie|chili|china|chine|japan|japon|zuid-korea|coree du sud|india|inde|pakistan|iran|irak|syrie|libanon|liban|egypte|marokko|maroc|algerije|algerie|tunesie|tunisie|senegal|mali|niger|kameroen|cameroun|ivoorkust|cote d'ivoire|australie|taiwan)";
+const LAND_NL = "(?:israelische?|duitse?|belgische?|nederlandse?|luxemburgse?|britse?|engelse?|ierse?|italiaanse?|spaanse?|portugese?|zwitserse?|oostenrijkse?|poolse?|hongaarse?|tsjechische?|slowaakse?|roemeense?|bulgaarse?|griekse?|turkse?|oekraiense?|russische?|deense?|zweedse?|noorse?|finse?|servische?|kroatische?|amerikaanse?|canadese?|mexicaanse?|braziliaanse?|argentijnse?|venezolaanse?|colombiaanse?|chileense?|chinese?|japanse?|zuid-koreaanse?|indiase?|pakistaanse?|iraanse?|iraakse?|syrische?|libanese?|egyptische?|marokkaanse?|algerijnse?|tunesische?|senegalese?|malinese?|australische?|taiwanese?)";
+const LAND_FR = "(?:israelien|allemand|belge|neerlandais|luxembourgeois|britannique|anglais|irlandais|italien|espagnol|portugais|suisse|autrichien|polonais|hongrois|tcheque|slovaque|roumain|bulgare|grec|turc|ukrainien|russe|danois|suedois|norvegien|finlandais|serbe|croate|americain|canadien|quebecois|mexicain|bresilien|argentin|venezuelien|colombien|chilien|chinois|japonais|sud-coreen|indien|pakistanais|iranien|irakien|syrien|libanais|egyptien|marocain|algerien|tunisien|senegalais|malien|ivoirien|camerounais|australien|taiwanais)(?:ne|e)?s?";
+const BUITENLAND = [
+  new RegExp(`(?<![\\p{L}\\p{N}])${AMBT} (?:van |in |d'|du |des |de l'|de la |de |en |au |aux )(?:de |het )?${LAND}(?![\\p{L}\\p{N}])`, "gu"),
+  new RegExp(`(?<![\\p{L}\\p{N}])${LAND_NL} ${AMBT}(?![\\p{L}\\p{N}])`, "gu"),
+  new RegExp(`(?<![\\p{L}\\p{N}])${AMBT} ${LAND_FR}(?![\\p{L}\\p{N}])`, "gu"),
+];
+/** Haalt vermeldingen van buitenlandse ambten, verkiezingen en instellingen uit genormaliseerde tekst. */
+export const zonderBuitenland = (genormaliseerd: string) => BUITENLAND.reduce((t, r) => t.replace(r, " | "), genormaliseerd);
+
 export interface BerichtVoorUitleg {
   id: string;
   categorie: Categorie | string;
@@ -148,8 +163,8 @@ export function kiesUitleg(b: BerichtVoorUitleg, items: UitlegItem[] | null | un
   if (!items || items.length === 0) return null;
   if (b.categorie !== "politiek") items = items.filter((i) => i.type !== "instituut");
   if (items.length === 0) return null;
-  const eigen = normaliseer([b.kop, b.samenvatting].join(" \n "));
-  const koppen = b.bronnen.map((x) => normaliseer(x.origineleKop || "")).filter(Boolean);
+  const eigen = zonderBuitenland(normaliseer([b.kop, b.samenvatting].join(" \n ")));
+  const koppen = b.bronnen.map((x) => zonderBuitenland(normaliseer(x.origineleKop || ""))).filter(Boolean);
   // Een begrip of instelling die alleen in bronkoppen staat, telt pas als minstens de helft van de koppen die term noemt (16-12-2026:
   // één losse kop over de présidentielle gaf bij de kernreactoren uitleg over de presidentsverkiezingen). Een dossierterm is specifiek genoeg.
   const telt = (item: UitlegItem, term: string) => {
