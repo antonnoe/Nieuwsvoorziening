@@ -6,10 +6,10 @@
 import { haalPagina } from "./artikel";
 import { haalJson, metLabel, type ModelClient } from "./ai";
 import { modelControle, modelSynthese, type MotorConfig, type OverheidsberichtStand } from "./config";
-import { leesFeiten, type Feitfout } from "./feitencontrole";
+import { leesFeiten, verbeterOpdracht, type Feitfout } from "./feitencontrole";
 import type { Opslag } from "./opslag";
 import { kwaliteitsPoort, type PoortUitslag } from "./poort";
-import { synthetiseer } from "./synthese";
+import { bouwInvoer, leesSynthese, synthetiseer, systeemSynthese } from "./synthese";
 import { kernwoorden, normaliseer, ontsnap } from "./tekst";
 import { dagStart } from "./tijd";
 import type { BronItem, Cluster, StapResultaat, Synthese } from "./types";
@@ -27,6 +27,7 @@ export const DATUM_VOORUIT_MAANDEN = 12;
 /** Een betaal- of aangiftetermijn is ook zonder verandering nieuws, als hij binnen zoveel dagen valt. */
 export const TERMIJN_DAGEN = 42;
 export const MAX_KOP = 55;
+export const MAX_INKORTEN = 2;
 export const WOORDEN: [number, number] = [100, 150];
 export const DUBBEL_DAGEN = 21;
 /** Boven dit bedrag in de lopende kalendermaand (alle modelkosten van de motor samen) slaat deze stap zichzelf over. */
@@ -229,7 +230,7 @@ export function berichtControle(p: Pick<Pagina, "tekst">, l: Lezers, thema: Them
     const uit: string[] = [], alles = normaliseer(`${s.kop}\n${s.samenvatting}\n${s.tekst}`);
     const n = s.tekst.split(/\s+/).filter(Boolean).length;
     if (s.kop.length > MAX_KOP) uit.push(`kop telt ${s.kop.length} tekens, hoogstens ${MAX_KOP}`);
-    if (n < WOORDEN[0] || n > WOORDEN[1]) uit.push(`tekst telt ${n} woorden, moet ${WOORDEN[0]} tot ${WOORDEN[1]} zijn`);
+    if (n < WOORDEN[0] || n > WOORDEN[1]) uit.push(`tekst telt ${n} woorden, moet ${WOORDEN[0]} tot ${WOORDEN[1]} zijn${n > WOORDEN[1] ? `: schrap minstens ${n - WOORDEN[1] + 10} woorden door hele zinnen weg te laten, eerst achtergrond, bijzaken en uitzonderingen die bijna niemand raken` : ""}`);
     if (/vasteland|moederland/.test(alles) && !/continental/.test(bron)) uit.push("schrijf niet vasteland of moederland maar Europees Frankrijk (met Corsica)");
     if (eigenOverzee && !/overzee|guadeloupe|martinique|guyana|reunion|mayotte|saint-/.test(alles)) uit.push("de pagina maakt onderscheid met de overzeese gebieden: noem dat in één zin");
     for (const g of GROEPEN) if (l.groepen[g].uitkomst === "nee" && !sluitUit(`${s.samenvatting}\n${s.tekst}`, g)) uit.push(`zeg in de tekst dat het niet geldt voor ${GROEP_NAAM[g]}`);
@@ -245,13 +246,13 @@ export function schrijfOpdracht(o: Pick<Oordeel, "kern" | "soort" | "thema">, l:
   const wie = iedereen ? "- het geldt voor iedereen; zeg niets over nationaliteit, woonplaats of een tweede huis" : GROEPEN.map((g) => `- ${GROEP_NAAM[g]}: ${l.groepen[g].uitkomst === "ja" ? "geldt" : l.groepen[g].uitkomst === "nee" ? "geldt NIET" : "staat niet vast, beweer hier niets over"}${l.groepen[g].uitleg ? ` (${l.groepen[g].uitleg})` : ""}`).join("\n");
   return `VOOR DIT BERICHT GELDEN DEZE REGELS; ze gaan voor op de regels hierboven:
 a. Schrijf alleen over dit punt: ${o.kern} Andere onderwerpen op de pagina laat je weg.
-b. De tekst telt 100 tot 150 woorden, mik op 120, in twee of drie alinea's. De kop telt hoogstens ${MAX_KOP} tekens, spaties meegerekend.
+b. De tekst heeft zes of zeven korte zinnen in twee alinea's, samen 100 tot 150 woorden; mik op 120. Kies wat telt en laat de rest weg, ook als het op de pagina staat. De kop telt hoogstens ${MAX_KOP} tekens, spaties meegerekend.
 c. Begin met wat de lezer merkt of moet doen, met ${o.soort === "termijn" ? "de uiterste datum" : "de datum"} en het bedrag als die er zijn. Volg niet de volgorde van de pagina. Geen slotalinea "Wat betekent dit voor jou". Laat achtergrond, toezicht, geschiedenis van de wet en herhaling weg.
 d. Voor wie het geldt, nagekeken in officiële bronnen:
 ${wie}
 ${iedereen ? "" : "Zeg in de eerste of tweede alinea voor wie het niet geldt. "} Schrijf nooit alsof iets voor iedereen geldt ("wie belasting betaalt", "wie in Frankrijk ...") als dat hierboven niet staat.
 e. "France métropolitaine" of "métropole" is Europees Frankrijk met Corsica, nooit het vasteland. Heeft de pagina andere data of bedragen voor overzeese gebieden of enkele departementen, zeg dat dan in één zin.
-f. "Jusqu'au 10" is tot en met de tiende. Bij "à minuit" schrijf je tot het einde van die dag. Namen van een menu, formulier of dienst geef je ook in het Frans.`;
+f. "Jusqu'au 10" is tot en met de tiende. Bij "à minuit" schrijf je tot het einde van die dag. De naam van een menu, formulier of dienst geef je ook in het Frans, hoogstens twee keer. Schrijf nooit een webadres: impots.gouv.fr heet "de site van de Franse belastingdienst".`;
 }
 
 // ---- Dubbel ---------------------------------------------------------------------------------------------------------------------------
@@ -494,12 +495,20 @@ export async function draaiOverheidsbericht(o: Opties, stand: OverheidsberichtSt
       const c: Cluster = { sleutel: item.url, items: [{ ...item, titel: pagina.titel, samenvatting: ontsnap(ontsnap(item.samenvatting)), gepubliceerdOp: `${pagina.bijgewerkt ?? pagina.gepubliceerd}T08:00:00.000Z`, artikelTekst: pagina.tekst }], opdracht: schrijfOpdracht(oordeel, lezers), controle: berichtControle(pagina, lezers, oordeel.thema) };
       // De officiële pagina die bewijst voor wie het geldt hoort bij de bronnen, ook voor de feitencontrole.
       for (const b of bewijs.slice(1)) if (GROEPEN.some((g) => lezers.groepen[g].bron === b.url)) c.items.push({ ...c.items[0], url: b.url, bronNaam: b.url.includes("impots.gouv.fr") ? "impots.gouv.fr" : item.bronNaam, titel: b.titel, samenvatting: "", artikelTekst: b.tekst });
-      const eerste = await synthetiseer(c, client);
+      let eerste = await synthetiseer(c, client);
       if (!eerste) { Object.assign(regel, { uitkomst: "afgewezen", reden: "schrijfmodel: te weinig inhoud of geen nieuwsfeit" }); continue; }
       const bericht = (s: Synthese) => ({ kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, relevantie: s.relevantie, bronregel: bronregel(pagina) });
       regel.bericht = bericht(eerste);
       // De gewone score telt hier niet (één bron en een datum op middernacht halen de drempel nooit); de relevantie-eis wel.
       if (eerste.relevantie < o.cfg.minRelevantie) { Object.assign(regel, { uitkomst: "afgewezen", reden: `relevantie ${eerste.relevantie}, onder ${o.cfg.minRelevantie}` }); continue; }
+      const vormEerste = kwaliteitsPoort(eerste, c, o.cfg).redenen;
+      // Lengte en kop: gericht laten bijwerken met de eigen vorige versie erbij. De gewone herkansing schrijft opnieuw en komt weer te lang uit (gemeten 30-12-2026).
+      for (let n = 0, punten = vormEerste; n < MAX_INKORTEN && punten.length; n++) {
+        const beter = leesSynthese(await client.tekst({ label: "inkorten", model: modelSynthese(), system: systeemSynthese(c), user: `${bouwInvoer(c)}${verbeterOpdracht(eerste, punten, true)}`, maxTokens: 4000, bewaar: "systeem" }));
+        if (!beter) break;
+        eerste = { ...eerste, kop: beter.kop, samenvatting: beter.samenvatting, tekst: beter.tekst };
+        punten = kwaliteitsPoort(eerste, c, o.cfg).redenen;
+      }
       const feiten: NonNullable<Regel["controle"]>["feiten"] = [];
       const volg: ModelClient = { tekst: async (a) => {
         const t = await client.tekst(a);
@@ -509,7 +518,7 @@ export async function draaiOverheidsbericht(o: Opties, stand: OverheidsberichtSt
       } };
       const { s, uitslag } = await o.controleer(eerste, c, volg);
       regel.bericht = bericht(s);
-      regel.controle = { poortEersteVersie: kwaliteitsPoort(eerste, c, o.cfg).redenen, feiten, slot: uitslag.redenen };
+      regel.controle = { poortEersteVersie: vormEerste, feiten, slot: uitslag.redenen };
       vandaag += 1;
       // Zonder een geslaagde feitencontrole in deze ronde wordt er nooit geplaatst.
       if (!uitslag.ok || uitslag.redenen.length || !feiten.length) { Object.assign(regel, { uitkomst: "tegengehouden", reden: uitslag.redenen.join("; ") || "niet gecontroleerd" }); continue; }

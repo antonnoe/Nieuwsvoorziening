@@ -320,3 +320,17 @@ test("schrijfopdracht: eigen lengte vervangt de algemene, uitsluiting staat erin
   assert.match(t, /Schrijf Franse eigennamen/, "de rest van regel 4 blijft staan");
   assert.match(t, /Antwoord uitsluitend met JSON: \{"publiceren"/);
 });
+
+test("te lang: gericht inkorten met de vorige versie erbij, daarna pas de feitencontrole", async () => {
+  const opslag = new GeheugenOpslag();
+  await opslag.upsertItems([sp("A16993", TABAK)]);
+  let n = 0;
+  const lang = { ...SYNTHESE, tekst: `${SYNTHESE.tekst}\n\n${"Nog een zin over de achtergrond van de wet die niemand nodig heeft. ".repeat(8)}` };
+  const { client, labels } = model({ oordeel: () => oordeel("A16993") });
+  const c2: ModelClient = { ...client, async tekst(a) { if (a.system.startsWith("Je bent eindredacteur")) { labels.push(a.label!); if (a.label!.endsWith("inkorten")) assert.match(a.user, /Je vorige versie/); return JSON.stringify(n++ ? SYNTHESE : lang); } return client.tekst(a); } };
+  const r = await draaiOogst({ opslag, client: c2, nu: NU, config: { ...laadConfig(), overheidsbericht: "proef", maxSynthesesPerRun: 0 }, bronnen: [bron()], peil: [], generator: null, fetchFn: fetchPagina() });
+  const regel = (r.stappen.find((s) => s.stap === ob.STAP)!.detail as { regels: ob.Regel[] }).regels[0];
+  assert.equal(regel.uitkomst, "geschreven", regel.reden);
+  assert.match(regel.controle!.poortEersteVersie.join(), /schrap minstens/);
+  assert.deepEqual(labels, ["overheid:oordeel", "overheid:lezers", "overheid:synthese", "overheid:inkorten", "overheid:feitencontrole"]);
+});
