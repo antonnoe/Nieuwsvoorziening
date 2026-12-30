@@ -167,11 +167,16 @@ Antwoord uitsluitend met JSON: {"kop": "<de kop van dat bericht, letterlijk over
 export async function zoekDubbel(nieuws: { titel: string; kern: string }, bekend: Bekend[], client: ModelClient): Promise<string | null> {
   if (!bekend.length) return null;
   const user = `Nieuw: ${nieuws.kern}\nFranse kop: ${nieuws.titel}\n\nAl op de site:\n${bekend.map((b) => `- ${b.kop}`).join("\n")}`;
-  const j = haalJson<{ kop?: unknown }>(await client.tekst({ label: "dubbel", model: modelSynthese(), system: SYSTEEM_DUBBEL, user, maxTokens: 120 }));
-  if (!j || !("kop" in j)) throw new Error("dubbelcontrole: onbruikbaar antwoord");
-  if (j.kop === null) return null;
-  const b = bekend.find((x) => vlak(x.kop) === vlak(String(j.kop)));
-  return b && deeltOnderwerp(`${nieuws.kern} ${nieuws.titel}`, b.kop) ? b.kop : null;
+  // Koppen met een aanhalingsteken breken de JSON; daarom geldt ook een bekende kop die gewoon in het antwoord staat.
+  for (let n = 0; n < 2; n++) {
+    const ruw = await client.tekst({ label: "dubbel", model: modelSynthese(), system: SYSTEEM_DUBBEL, user, maxTokens: 200 });
+    const j = haalJson<{ kop?: unknown }>(ruw);
+    if (j ? j.kop === null : /"kop"\s*:\s*null/.test(ruw)) return null;
+    const b = bekend.find((x) => vlak(j ? String(j.kop ?? "") : ruw).includes(vlak(x.kop)));
+    if (b) return deeltOnderwerp(`${nieuws.kern} ${nieuws.titel}`, b.kop) ? b.kop : null;
+    if (j && typeof j.kop === "string" && j.kop) return null; // een kop die niet bestaat
+  }
+  throw new Error("dubbelcontrole: onbruikbaar antwoord");
 }
 
 // ---- De stap --------------------------------------------------------------------------------------------------------------------------

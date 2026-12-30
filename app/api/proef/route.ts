@@ -4,7 +4,7 @@ import { maakModelClient, type ModelClient } from "@/lib/motor/ai";
 import { laadConfig } from "@/lib/motor/config";
 import { poortMetHerkansing } from "@/lib/motor/motor";
 import { maakOpslag, type Opslag } from "@/lib/motor/opslag";
-import { BRON_ID, draaiOverheidsbericht, STAP, type Regel } from "@/lib/motor/overheidsbericht";
+import { BRON_ID, draaiOverheidsbericht, maandkosten, STAP, type Regel } from "@/lib/motor/overheidsbericht";
 import type { BronItem, StapResultaat } from "@/lib/motor/types";
 
 export const dynamic = "force-dynamic";
@@ -50,7 +50,8 @@ async function doe(naam: string, alleen: string[] | null) {
       if (r?.bijgewerkt && Date.parse(r.bijgewerkt) > Date.parse(i.gepubliceerdOp) + 26 * 36e5) await speel({ ...i, gepubliceerdOp: `${r.bijgewerkt}T00:00:00.000Z` }, [{ gestartOp: new Date(nu).toISOString(), stappen: [stap] }], "na wijziging");
     }
   }));
-  await bewaar(`${naam}-klaar`, { items: lijst.length, dollar: som, labels: Object.fromEntries(totaal) });
+  const runs = await echt.stappenSinds(new Date(Date.now() - 32 * 864e5).toISOString());
+  await bewaar(`${naam}-klaar`, { runs: runs.length, maand: maandkosten(runs, Date.now()), items: lijst.length, dollar: som, labels: Object.fromEntries(totaal) });
 }
 
 export async function GET(req: Request) {

@@ -104,6 +104,8 @@ test("dubbel: tabak duurder is niet gas duurder, ook niet als het model zich ver
   assert.equal(await zoek({ titel: "Le prix repère de vente de gaz va augmenter de 3,9 % TTC au 1er janvier 2027", kern: "Gas 3,9 procent duurder per 1 januari 2027" }, gas.kop), gas.kop);
   assert.ok(!ob.deeltOnderwerp("Quels tarifs pour les timbres et les colis en 2027 ? Postzegels duurder per 1 januari 2027", `${gas.kop} ${gas.tekst}`));
   assert.ok(ob.deeltOnderwerp("Quelles sont les dates des soldes d'hiver 2027 ?", "Winteruitverkoop in Frankrijk duurt een week langer Les soldes d’hiver seront prolongés d’une semaine"));
+  const citaat = { kop: 'Macron: "gas" blijft duur', tekst: "" };
+  assert.equal(await ob.zoekDubbel({ titel: "gaz", kern: "Gas duurder" }, [citaat], model({ dubbel: '{"kop": "Macron: "gas" blijft duur"}' }).client), citaat.kop, "kapotte JSON door een aanhalingsteken");
   await assert.rejects(ob.zoekDubbel({ titel: TABAK, kern: "x" }, [gas], model({ dubbel: "weet niet" }).client), "onbruikbaar antwoord is geen dubbel en geen vrijbrief");
 });
 
