@@ -10,9 +10,9 @@ import type { BronItem, StapResultaat } from "@/lib/motor/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 800;
-const GRENS = 2.6;
+const GRENS = 1.3;
 /** Vooraf vastgelegd: bij dit bedrag begint er geen nieuw item meer. */
-const STOP = 2.1;
+const STOP = 1.05;
 const U = process.env.SUPABASE_URL!, K = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const H = { apikey: K, authorization: `Bearer ${K}`, "content-type": "application/json" };
 const lees = async (p: string) => { const r = await fetch(`${U}/rest/v1/${p}`, { headers: H, cache: "no-store" }); if (!r.ok) throw new Error(`${r.status} ${await r.text()}`); return r.json(); };
@@ -22,7 +22,7 @@ async function doe(naam: string, alleen: string[] | null) {
   const echt = maakOpslag()!, cfg = laadConfig();
   const items = new Map<string, BronItem>();
   const maak = (url: string, titel: string, samenvatting: string, d: string): BronItem => ({ url, titel, samenvatting, bronId: BRON_ID, bronNaam: "Service-Public — particuliers", regime: "overheid", groep: "overheid", taal: "fr", land: "FR", gepubliceerdOp: new Date(d).toISOString() });
-  // Nieuwe testset: pagina's van juli tot 22 november 2026, nooit eerder gebruikt en sinds publicatie niet bijgewerkt. "Nu" is de avond van de publicatiedag.
+  // Nieuwe testset: pagina's van eerder in 2026 (aanvulling, omdat de eerste 88 minder dan tien berichten gaven), nooit eerder gebruikt en sinds publicatie niet bijgewerkt. "Nu" is de avond van de publicatiedag.
   for (const [a, g] of toets as [string, string][]) { const url = `https://www.service-public.gouv.fr/particuliers/actualites/${a}`; items.set(url, maak(url, "", "", `${g}T00:00:00+01:00`)); }
   const alle = await echt.berichtenVoorRedactie("2026-10-01T00:00:00Z", 1000);
   const lijst = [...items.values()].filter((i) => !alleen || alleen.some((a) => i.url.endsWith(a))).sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp));
