@@ -81,6 +81,7 @@ export const ONDERWERP_AANWIJZING = "Onderwerp van het bericht (alleen een aanwi
 
 export async function synthetiseer(c: Cluster, client: ModelClient, onderwerp?: string): Promise<Synthese | null> {
   const aanwijzing = onderwerp && onderwerp.trim() ? `\n\n${ONDERWERP_AANWIJZING}: ${onderwerp.trim().slice(0, 200)}` : "";
-  const antw = await client.tekst({ model: modelSynthese(), system: systeemSynthese(c), user: `${bouwInvoer(c)}${namenRegel(c)}${aanwijzing}`, maxTokens: 4000 });
+  // De vaste opdracht (3.300 tokens) blijft binnen een ronde in de prompt cache. De bronnen niet: te weinig berichten krijgen een vervolg om de opslag terug te verdienen.
+  const antw = await client.tekst({ label: "synthese", model: modelSynthese(), system: systeemSynthese(c), user: `${bouwInvoer(c)}${namenRegel(c)}${aanwijzing}`, maxTokens: 4000, bewaar: "systeem" });
   return leesSynthese(antw);
 }

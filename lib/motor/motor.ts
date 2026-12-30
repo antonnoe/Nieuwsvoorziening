@@ -1,7 +1,7 @@
 // De motor: oogst, groeperen, synthese, poort, score, PEIL, beeld, opslag.
 // Elke stap faalt netjes: een fout wordt vastgelegd en de volgende stap gaat door
 // met wat er wel is.
-import { haalJson, kosten, type ModelClient } from "./ai";
+import { haalJson, kosten, metLabel, type ModelClient } from "./ai";
 import { laadConfig, modelSynthese, REGELVERSIE, MAX_HERSCHRIJVEN_PER_RUN, MAX_GEMARKEERD_HERSCHRIJVEN_PER_RUN, EENMALIGE_PEIL_HERTOETS, SIGNAAL_NALOOP_DAGEN, MAX_SIGNAAL_NALOOP_PER_RUN, type MotorConfig } from "./config";
 import { aantalBronnen, clusterItems, clusterSleutel } from "./cluster";
 import { koppelKanttekeningen, splitsKanttekeningen } from "./kanttekening";
@@ -21,7 +21,7 @@ import { laadPeil, peilKoppeling, type PeilOordeelLog } from "./peil";
 import { kwaliteitsPoort, type PoortUitslag } from "./poort";
 import { berekenScore, clusterRegime } from "./score";
 import { synthetiseer, systeemSynthese, bouwInvoer, leesSynthese, namenRegel } from "./synthese";
-import { controleerFeiten, FEITEN_OPEN, MAX_VERBETERRONDES, verbeterOpdracht } from "./feitencontrole";
+import { controleerFeiten, FEITEN_OPEN, MAX_VERBETERRONDES, MAX_VORMRONDES, verbeterOpdracht } from "./feitencontrole";
 import { controleerBronnen } from "./bronnencontrole";
 import { verrijkMetArtikelen } from "./artikel";
 import { modelGoedkoop } from "./config";
@@ -67,14 +67,17 @@ const ZOEKTERMEN_SYSTEEM = `Geef een JSON-lijst van 3 Engelse zoektermen van 2 t
 /**
  * Poort met één herkansing (met de redenen erbij), daarna de feitencontrole. Geeft de beste synthese en haar uitslag. `controleer` zegt of de (dure)
  * feitencontrole nodig is; is het antwoord nee, dan staat FEITEN_OPEN bij de uitslag en volgt de controle pas als iemand het bericht wil plaatsen.
+ * Dan wordt ook geen herkansing gekocht: FEITEN_OPEN zorgt dat poort en feitencontrole bij Plaatsen alsnog draaien (feitenMetVerbetering begint met de poort).
  */
 export async function poortMetHerkansing(s: Synthese, c: Cluster, client: ModelClient, cfg: MotorConfig, controleer: (s: Synthese) => boolean = () => true): Promise<{ s: Synthese; uitslag: PoortUitslag }> {
+  const alsnog = { ok: true, redenen: [FEITEN_OPEN] };
+  if (!controleer(s)) return { s, uitslag: alsnog };
   let uitslag = kwaliteitsPoort(s, c, cfg);
   if (!uitslag.ok) {
     try {
       const antw = await client.tekst({
-        model: modelSynthese(), system: systeemSynthese(c), maxTokens: 4000,
-        user: `${bouwInvoer(c)}\n\nJe vorige versie werd afgekeurd om deze redenen: ${uitslag.redenen.join("; ")}. Schrijf opnieuw en vermijd precies deze fouten.`,
+        label: "herkansing", model: modelSynthese(), system: systeemSynthese(c), maxTokens: 4000, bewaar: "systeem",
+        user: `${bouwInvoer(c)}${namenRegel(c)}\n\nJe vorige versie werd afgekeurd om deze redenen: ${uitslag.redenen.join("; ")}. Schrijf opnieuw en vermijd precies deze fouten.`,
       });
       const s2 = leesSynthese(antw);
       if (s2) {
@@ -84,28 +87,34 @@ export async function poortMetHerkansing(s: Synthese, c: Cluster, client: ModelC
     } catch { /* eerste uitslag blijft staan */ }
   }
   if (!uitslag.ok) return { s, uitslag };
-  return controleer(s) ? feitenMetVerbetering(s, c, client, cfg) : { s, uitslag: { ok: true, redenen: [FEITEN_OPEN] } };
+  return controleer(s) ? feitenMetVerbetering(s, c, client, cfg) : { s, uitslag: alsnog };
 }
 
 /**
- * Feitencontrole met hooguit MAX_VERBETERRONDES verbeteringen. Elke verbeterde versie gaat opnieuw door de poort en de controle. Kleine punten die na een
+ * Feitencontrole met hooguit MAX_VERBETERRONDES verbeteringen. Elke verbeterde versie gaat opnieuw door de poort en de controle. Keurt de poort een versie af
+ * ("in de bronnen"), dan gaan haar redenen mee in een aparte herstelronde (hooguit MAX_VORMRONDES), ook na de laatste feitenronde. Blijft er een poortreden
+ * staan, dan wordt het bericht nooit geplaatst. Kleine punten die na een
  * verbetering overblijven houden het bericht niet tegen, een ernstige fout of een vreemde bron wel. Een modelfout gaat omhoog: dan wordt er niets geplaatst.
  */
 export async function feitenMetVerbetering(eerste: Synthese, c: Cluster, client: ModelClient, cfg: MotorConfig): Promise<{ s: Synthese; uitslag: PoortUitslag }> {
   const invoer = bouwInvoer(c);
   let s = eerste;
-  for (let ronde = 0; ; ronde++) {
+  for (let feitRondes = 0, vormRondes = 0; ; ) {
     const poort = kwaliteitsPoort(s, c, cfg);
-    let punten = poort.redenen, ernstig = poort.redenen;
-    if (poort.ok) {
+    let punten = poort.redenen;
+    if (!poort.ok) {
+      if (vormRondes >= MAX_VORMRONDES) return { s, uitslag: poort };
+      vormRondes += 1;
+    } else {
       const f = await controleerFeiten(s, c, client, invoer);
       if (f.vreemd.length) return { s, uitslag: { ok: false, redenen: [`feitencontrole: bron past niet bij het bericht (${f.vreemd.map((n) => c.items[n - 1].titel.slice(0, 80)).join("; ")})`] } };
       punten = f.fouten.map((x) => `"${x.citaat}": ${x.uitleg}`);
-      ernstig = f.fouten.filter((x) => x.ernst === "ernstig").map((x) => `feitencontrole: ${x.uitleg.slice(0, 200)}`);
-      if (!punten.length || (ronde > 0 && !ernstig.length)) return { s, uitslag: poort };
+      const ernstig = f.fouten.filter((x) => x.ernst === "ernstig").map((x) => `feitencontrole: ${x.uitleg.slice(0, 200)}`);
+      if (!punten.length || (feitRondes + vormRondes > 0 && !ernstig.length)) return { s, uitslag: poort };
+      if (feitRondes >= MAX_VERBETERRONDES) return { s, uitslag: { ok: false, redenen: ernstig } };
+      feitRondes += 1;
     }
-    if (ronde >= MAX_VERBETERRONDES) return ernstig.length ? { s, uitslag: { ok: false, redenen: ernstig } } : { s, uitslag: poort };
-    const beter = leesSynthese(await client.tekst({ model: modelSynthese(), system: systeemSynthese(c), user: `${invoer}${namenRegel(c)}${verbeterOpdracht(s, punten)}`, maxTokens: 4000 }));
+    const beter = leesSynthese(await client.tekst({ label: "verbeteren", model: modelSynthese(), system: systeemSynthese(c), user: `${invoer}${namenRegel(c)}${verbeterOpdracht(s, punten, !poort.ok)}`, maxTokens: 4000, bewaar: "systeem" }));
     if (!beter) return { s, uitslag: { ok: false, redenen: ["feitencontrole: verbeteren niet gelukt"] } };
     s = { ...eerste, kop: beter.kop, samenvatting: beter.samenvatting, tekst: beter.tekst };
   }
@@ -139,11 +148,18 @@ export const RUN_BUDGET_MS = 480_000;
  * stappen 6a, 6b en 6c houden zo minstens RUN_BUDGET_MS min dit budget over.
  */
 export const KANDIDAAT_BUDGET_MS = 330_000;
+/** Bij 6 uur zijn er tot 15 kandidaten, na een uitgevallen ronde tot 20; de functie mag 800 s duren, dus ook dan blijft er ruim 3 minuten over om af te ronden. */
+export const KANDIDAAT_BUDGET_LANG_MS = 500_000;
+export const RUN_BUDGET_LANG_MS = 600_000;
+/** Hoeveel keer 4 uur (waarop de grenzen in data/config.json zijn afgesteld) er sinds de vorige ronde voorbij is: 1 tot 3. Onbekend of nooit gedraaid: 1. */
+export function gatFactor(vorigeStart: string | undefined, nu: number): number {
+  const uren = (nu - Date.parse(vorigeStart || "")) / 3600_000;
+  return Number.isFinite(uren) ? Math.max(1, Math.min(3, uren / 4)) : 1;
+}
 
 export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
   const nu = o.nu ?? Date.now();
   const startTijd = Date.now();
-  const tijdOver = () => Date.now() - startTijd < RUN_BUDGET_MS;
   const cfg = o.config ?? laadConfig();
   const stappen: StapResultaat[] = [];
   const aantallen: Record<string, number> = {};
@@ -154,6 +170,13 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     stappen.push(s);
     if (!s.ok && s.fout) fouten.push(`${s.stap}: ${s.fout}`);
   };
+
+  // Ruimte naar de tijd sinds de vorige ronde (30-12-2026: vier rondes per dag, dus gewoonlijk 6 uur en factor 1,5; na een uitgevallen ronde vanzelf meer).
+  const vorigeRun = await o.opslag.laatsteRun().catch(() => null);
+  const gat = gatFactor(vorigeRun?.gestartOp, nu);
+  const maxKandidaten = Math.round(cfg.maxSynthesesPerRun * Math.min(2, gat));
+  if (gat > 1) aantallen.langGat = Math.round(gat * 10) / 10;
+  const tijdOver = () => Date.now() - startTijd < (gat > 1.25 ? RUN_BUDGET_LANG_MS : RUN_BUDGET_MS);
 
   // 0. Bronnenlijst (28-11-2026): uit de tabel nv_bronnen, anders (tabel ontbreekt, leeg of storing) uit data/bronnen.json.
   // Deze stap zet ook de radardomeinen, zodat een radardomein nooit als nieuwsbron kan worden geoogst.
@@ -170,7 +193,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
       aantallen.bronnenUitTerugval = 1;
       noteer({ stap: "bronnen", ok: false, fout: GEEN_ACTIEVE_BRONNEN_MELDING });
     }
-    const r = await oogstBronnen(bronnen, { nu, maxPerBron: cfg.maxItemsPerBron, fetchFn: o.fetchFn });
+    const r = await oogstBronnen(bronnen, { nu, maxPerBron: Math.round(cfg.maxItemsPerBron * gat), fetchFn: o.fetchFn });
     items = r.items;
     bronResultaten = r.resultaten;
     const geweerd: Record<string, number> = {};
@@ -258,7 +281,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
   // en worden na stap 4 alleen aan een passend cluster gekoppeld.
   const gesplitst = splitsKanttekeningen(pool);
   const volleVoorraad = gesplitst.hoofd;
-  pool = gesplitst.hoofd.slice(0, cfg.maxClusterItems);
+  pool = gesplitst.hoofd.slice(0, Math.round(cfg.maxClusterItems * gat));
   const kanttekeningen = gesplitst.kanttekeningen;
   aantallen.kanttekeningenOpen = kanttekeningen.length;
 
@@ -290,12 +313,27 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     // Met een model gaan ook clusters met één bron te weinig de bronnencontrole in: die zoekt in de hele voorraad naar een passende extra bron.
     let genoegBronnen = clusters.filter((c) => heeftGenoeg(c) || (!!o.client && aantalBronnen(c) >= Math.max(2, cfg.minBronnenPers - 1)));
     aantallen.clustersVoorControle = genoegBronnen.length;
+    const vandaag = await o.opslag.telGepubliceerdSinds(dagStart(nu)).catch(() => 0);
+    const ruimte = Math.max(0, cfg.maxBerichtenPerDag - vandaag);
+    // Kosten (30-12-2026): wat zeker geen bericht wordt gaat niet langs de dure controle. Is de dag vol, dan niets.
+    if (!ruimte) genoegBronnen = [];
+    // Lijkt ELK item op zichzelf al op een recent bericht en is er te weinig nieuws voor een vervolg, dan blijft het dubbel welke items de controle ook weghaalt.
+    // Zit er één afwijkend item in, dan gaat het cluster gewoon langs de controle: een vreemd artikel mag een nieuw onderwerp niet laten verdwijnen.
+    const zekerDubbel = genoegBronnen.filter((c) => {
+      const lijkend = c.items.map((i) => lijkendeKoppen({ sleutel: "", items: [i] }, bronKoppen));
+      return lijkend.every((l) => l.length) && aantalBronnen({ sleutel: "", items: nieuweItems(c, lijkend.flat()) }) < cfg.minBronnenPers - 1;
+    });
+    for (const c of zekerDubbel) await o.opslag.markeerVerwerkt(c.items.map((i) => i.url), null, "dubbel").catch(() => {});
+    genoegBronnen = genoegBronnen.filter((c) => !zekerDubbel.includes(c));
+    aantallen.zekerDubbel = zekerDubbel.length;
+    // Op volgorde van verwachte relevantie: de dure controle geldt voor hooguit twee keer zoveel clusters als er geschreven kan worden, de rest blijft open.
+    genoegBronnen = kiesKandidaten(genoegBronnen, genoegBronnen.length, genoegBronnen.length, voorrang);
     // 30-12-2026: horen de bronnen echt bij elkaar? Vóór de dubbelcontrole, zodat een vreemd artikel ook niet als "dubbel" verdwijnt.
     if (o.client && genoegBronnen.length) {
-      const b = await controleerBronnen(genoegBronnen, volleVoorraad, o.client, heeftGenoeg);
+      const b = await controleerBronnen(genoegBronnen, volleVoorraad, o.client, heeftGenoeg, (vorigeRun?.stappen.find((x) => (x as StapResultaat).stap === "bronnencontrole") as StapResultaat | undefined)?.detail as { afgekeurd?: string[][] } | undefined, 2 * Math.min(maxKandidaten, ruimte));
       genoegBronnen = b.clusters;
       aantallen.bronnenAfgevallen = b.afgevallen;
-      noteer({ stap: "bronnencontrole", ok: !b.fout, aantal: b.clusters.length, fout: b.fout, detail: { gecontroleerd: b.gecontroleerd, afgevallen: b.afgevallen, toegevoegd: b.toegevoegd, terugval: b.terugval } });
+      noteer({ stap: "bronnencontrole", ok: !b.fout, aantal: b.clusters.length, fout: b.fout, detail: { gecontroleerd: b.gecontroleerd, afgevallen: b.afgevallen, toegevoegd: b.toegevoegd, terugval: b.terugval, kansloos: b.kansloos, eerderAfgekeurd: b.eerderAfgekeurd, voorafAf: b.voorafAf, bovenPlafond: b.bovenPlafond, afgekeurd: b.afgekeurd } });
     }
     aantallen.clustersGenoegBronnen = genoegBronnen.length;
     // Overheidsstroom: Nederlands binnenlands bestuur (R17) en Caribisch Nederland komen niet door, vóór de synthese.
@@ -317,7 +355,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
       // 01-12-2026: lijkt op een recent bericht, maar is het een nieuwe ontwikkeling (uitspraak, besluit, uitslag)? Dan een eigen bericht uit de nieuwe items.
       const nieuw = nieuweItems(c, lijkend);
       const vc: Cluster = { sleutel: clusterSleutel(nieuw), items: nieuw };
-      if (o.client && nieuw.length && aantalBronnen(vc) >= cfg.minBronnenPers && vervolgAanroepen < MAX_VERVOLG_PER_RUN) {
+      if (o.client && nieuw.length && aantalBronnen(vc) >= cfg.minBronnenPers && vervolgAanroepen < Math.round(MAX_VERVOLG_PER_RUN * gat)) {
         vervolgAanroepen += 1;
         if (await isVervolg(o.client, lijkend.map((k) => k.kop), nieuw.map((i) => i.titel))) {
           vervolg += 1;
@@ -329,10 +367,8 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     }
     aantallen.vervolg = vervolg;
     aantallen.vervolgAanroepen = vervolgAanroepen;
-    const vandaag = await o.opslag.telGepubliceerdSinds(dagStart(nu)).catch(() => 0);
-    const ruimte = Math.max(0, cfg.maxBerichtenPerDag - vandaag);
     // Volgorde op verwachte relevantie (niet meer alleen op aantal bronnen), binnen de ruimte van vandaag.
-    kandidaten = kiesKandidaten(nietDubbel, cfg.maxSynthesesPerRun, ruimte, voorrang);
+    kandidaten = kiesKandidaten(nietDubbel, maxKandidaten, ruimte, voorrang);
     aantallen.radarVoorrang = kandidaten.filter((c) => c.items.some((i) => voorrang.has(i.url))).length;
     aantallen.kandidaten = kandidaten.length;
     noteer({ stap: "selecteer", ok: true, aantal: kandidaten.length, detail: { vandaagGepubliceerd: vandaag, ruimte } });
@@ -368,7 +404,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     }
     const generator = o.generator === undefined ? actieveGenerator() : o.generator;
     let gepubliceerd = 0, geblokkeerd = 0, concept = 0, mislukt = 0, signalenAantal = 0, artikelen = 0, peilAanroepen = 0;
-    const kandidaatBudget = o.kandidaatBudgetMs ?? KANDIDAAT_BUDGET_MS;
+    const kandidaatBudget = o.kandidaatBudgetMs ?? (gat > 1.25 ? KANDIDAAT_BUDGET_LANG_MS : KANDIDAAT_BUDGET_MS);
     let overgeslagenTijd = 0;
     for (const c of kandidaten) {
       if (Date.now() - startTijd >= kandidaatBudget) { overgeslagenTijd += 1; continue; }
@@ -442,6 +478,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     try {
       const lijst = await o.opslag.teHerschrijven(new Date(nu - VENSTER_HERSCHRIJVEN_UREN * 3600_000).toISOString(), REGELVERSIE, MAX_GEMARKEERD_HERSCHRIJVEN_PER_RUN);
       let herschreven = 0, naarConcept = 0, mislukt = 0, vanzelf = 0;
+      const eenmalig = metLabel(o.client, "herschrijven");
       for (const b of lijst) {
         const gemarkeerd = b.regelversie === 0;
         if (!gemarkeerd && vanzelf++ >= MAX_HERSCHRIJVEN_PER_RUN) continue;
@@ -454,13 +491,13 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
           const bekend = new Map((await o.opslag.radarItemsPerUrl(c.items.map((i) => i.url)).catch(() => [])).map((i) => [i.url, i.samenvatting]));
           for (const i of c.items) i.samenvatting = bekend.get(i.url) || i.samenvatting;
           await verrijkMetArtikelen(c, o.fetchFn ?? fetch).catch(() => 0);
-          const eerste = await synthetiseer(c, o.client);
+          const eerste = await synthetiseer(c, eenmalig);
           let v: BerichtHerschreven;
           if (!eerste) {
             v = { kop: b.kop, samenvatting: b.samenvatting, tekst: b.tekst, categorie: b.categorie, portemonnee: b.portemonnee === true, status: "concept", blokkadeRedenen: ["herschrijven: model gaf geen bericht (publiceren=false)"], regelversie: REGELVERSIE };
           } else {
             const mag = (x: Synthese) => x.relevantie >= cfg.minRelevantie || (gemarkeerd && b.status === "gepubliceerd");
-            const { s, uitslag } = await poortMetHerkansing(eerste, c, o.client, cfg, mag);
+            const { s, uitslag } = await poortMetHerkansing(eerste, c, eenmalig, cfg, mag);
             // Een geplaatst bericht dat uitdrukkelijk is gemarkeerd, verdwijnt niet alsnog op relevantie; de poort blijft gelden.
             const goed = uitslag.ok && mag(s);
             v = {
@@ -497,7 +534,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
           let zoektermen: string[] | undefined;
           if (o.client && generator) {
             const antw = await o.client
-              .tekst({ model: modelGoedkoop(), maxTokens: 100, system: ZOEKTERMEN_SYSTEEM, user: `${b.kop}\n${b.samenvatting}` })
+              .tekst({ label: "beeld", model: modelGoedkoop(), maxTokens: 100, system: ZOEKTERMEN_SYSTEEM, user: `${b.kop}\n${b.samenvatting}` })
               .catch(() => "");
             zoektermen = schoneZoektermen(haalJson<unknown>(antw) ?? []);
           }
@@ -552,6 +589,10 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     try {
       const parameters = o.peil ?? (await laadPeil(cfg.peilCacheMinuten, o.fetchFn));
       const bestaand = await o.opslag.lezerszinnen();
+      // Een omschrijving die in de vorige ronde werd afgekeurd wordt niet elke ronde opnieuw geprobeerd, alleen in de eerste ronde van de dag (UTC).
+      const vorige = new Date(nu).getUTCHours() < 4 ? undefined : vorigeRun?.stappen.find((x) => (x as StapResultaat).stap === "peil_lezerszinnen") as StapResultaat | undefined;
+      const eerder = new Set((vorige?.detail as { afgekeurdHashes?: string[] } | undefined)?.afgekeurdHashes ?? []);
+      const afgekeurdHashes: string[] = [];
       let gemaakt = 0, geen = 0, afgekeurd = 0, pogingen = 0;
       const redenen: string[] = [];
       for (const p of parameters) {
@@ -560,11 +601,13 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
         if (!om) continue;
         const h = hashOmschrijving(om);
         if (bestaand.get(p.id)?.hash === h) continue;
+        if (eerder.has(`${p.id}:${h}`)) { afgekeurdHashes.push(`${p.id}:${h}`); continue; }
         if (gemaakt + geen >= MAX_LEZERSZINNEN_PER_RUN || pogingen >= MAX_LEZERSZIN_POGINGEN) break;
         pogingen += 1;
         const u = await maakLezerszin(p.naam, om, o.client, p.aangekondigd?.datum ?? null);
         if (u.zin === null) {
           afgekeurd += 1;
+          afgekeurdHashes.push(`${p.id}:${h}`);
           if (redenen.length < 30) redenen.push(`${p.id}: ${u.reden}`);
           continue;
         }
@@ -573,7 +616,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
         else gemaakt += 1;
       }
       aantallen.lezerszinnen = gemaakt;
-      noteer({ stap: "peil_lezerszinnen", ok: true, aantal: gemaakt, detail: { geenGevolg: geen, afgekeurd, pogingen, redenen } });
+      noteer({ stap: "peil_lezerszinnen", ok: true, aantal: gemaakt, detail: { geenGevolg: geen, afgekeurd, pogingen, redenen, afgekeurdHashes } });
     } catch (e) {
       noteer({ stap: "peil_lezerszinnen", ok: false, fout: fout(e) });
     }
@@ -669,7 +712,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
   // Verbruik van deze ronde, zodat de kosten gemeten zijn en niet geschat.
   if (o.client?.verbruik) {
     const k = kosten(o.client.verbruik);
-    noteer({ stap: "verbruik", ok: true, detail: { dollar: k.dollar, modellen: structuredClone(o.client.verbruik), ...(k.onbekend.length ? { prijsOnbekend: k.onbekend } : {}) } });
+    noteer({ stap: "verbruik", ok: true, detail: { dollar: k.dollar, modellen: structuredClone(o.client.verbruik), stappen: structuredClone(o.client.verbruikPerLabel ?? {}), ...(k.onbekend.length ? { prijsOnbekend: k.onbekend } : {}) } });
   }
 
   const run: RunRecord = { gestartOp: gestart, klaarOp: new Date().toISOString(), droog: o.droog ?? o.opslag.naam !== "supabase", stappen, aantallen, fouten };

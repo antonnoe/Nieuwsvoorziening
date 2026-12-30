@@ -30,7 +30,7 @@ export function nieuweItems(c: Cluster, lijkend: { kop?: string; datum: string }
 export async function isVervolg(client: ModelClient, oud: string[], nieuw: string[]): Promise<boolean> {
   const user = `Al gepubliceerd (bronkoppen):\n${oud.slice(0, 8).map((k) => `- ${k}`).join("\n")}\n\nNieuwere artikelen:\n${nieuw.slice(0, 12).map((k) => `- ${k}`).join("\n")}`;
   try {
-    const o = haalJson<{ vervolg?: unknown }>(await client.tekst({ model: modelGoedkoop(), maxTokens: 40, system: SYSTEEM_VERVOLG, user }));
+    const o = haalJson<{ vervolg?: unknown }>(await client.tekst({ label: "vervolg", model: modelGoedkoop(), maxTokens: 40, system: SYSTEEM_VERVOLG, user }));
     return o?.vervolg === true;
   } catch {
     return false; // bij twijfel of fout: zoals vroeger, dubbel

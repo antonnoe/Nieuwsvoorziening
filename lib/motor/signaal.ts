@@ -20,7 +20,7 @@ Gebruik uitsluitend wat in het bericht staat. Antwoord uitsluitend met JSON: {"s
 export async function beoordeelSignaal(b: { kop: string; samenvatting: string; tekst: string }, client: ModelClient): Promise<{ signaal: Signaal | null } | null> {
   let antw: string;
   try {
-    antw = await client.tekst({ model: modelGoedkoop(), system: SYSTEEM_SIGNAAL, user: `Kop: ${b.kop}\nSamenvatting: ${b.samenvatting}\n\n${b.tekst}`, maxTokens: 300 });
+    antw = await client.tekst({ label: "signaal", model: modelGoedkoop(), system: SYSTEEM_SIGNAAL, user: `Kop: ${b.kop}\nSamenvatting: ${b.samenvatting}\n\n${b.tekst}`, maxTokens: 300 });
   } catch {
     return null;
   }

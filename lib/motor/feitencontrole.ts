@@ -6,6 +6,8 @@ import { modelControle } from "./config";
 import type { Cluster, Synthese } from "./types";
 
 export const MAX_VERBETERRONDES = 2;
+/** Vormfouten die de poort in een verbeterde tekst vindt ("in de bronnen", een krantennaam) krijgen eigen herstelrondes, los van de feitenrondes. */
+export const MAX_VORMRONDES = 2;
 /** Staat bij een concept dat nog niet langs de feitencontrole ging. Geen poortreden: het mag geplaatst worden, maar de controle volgt dan eerst. */
 export const FEITEN_OPEN = "feiten nog niet gecontroleerd";
 export interface Feitfout { citaat: string; ernst: "ernstig" | "klein"; uitleg: string }
@@ -32,15 +34,17 @@ export function leesFeiten(ruw: string, aantalBronnen: number): { fouten: Feitfo
 /** Leest het bericht naast zijn bronnen. Gooit een fout als de controle niet lukt: niet gecontroleerd is nooit goedgekeurd. */
 export async function controleerFeiten(s: Synthese, c: Cluster, client: ModelClient, invoer: string): Promise<{ fouten: Feitfout[]; vreemd: number[] }> {
   const namen = c.items.map((i, n) => `Bron ${n + 1} = ${i.bronNaam.split(" — ")[0]}`).join(", ");
-  const user = `BRONNEN (${namen})\n${invoer}\n\nBERICHT\nKop: ${s.kop}\nSamenvatting: ${s.samenvatting}\nTekst:\n${s.tekst}`;
+  // Na een verbetering volgt binnen 5 minuten dezelfde controle met dezelfde bronnen: opdracht en bronnen staan in de prompt cache.
+  const vast = `BRONNEN (${namen})\n${invoer}`;
+  const user = `${vast}\n\nBERICHT\nKop: ${s.kop}\nSamenvatting: ${s.samenvatting}\nTekst:\n${s.tekst}`;
   for (let poging = 0; poging < 2; poging++) {
-    const r = leesFeiten(await client.tekst({ model: modelControle(), system: SYSTEEM_FEITENCONTROLE, user, maxTokens: 8000 }), c.items.length);
+    const r = leesFeiten(await client.tekst({ label: "feitencontrole", model: modelControle(), system: SYSTEEM_FEITENCONTROLE, user, maxTokens: 8000, bewaar: vast.length }), c.items.length);
     if (r) return r;
   }
   throw new Error("Feitencontrole: onbruikbaar antwoord, bericht niet geplaatst.");
 }
 
 /** De opdracht om alleen de gevonden fouten te verbeteren. */
-export function verbeterOpdracht(s: Synthese, punten: string[]): string {
-  return `\n\nJe vorige versie:\n${JSON.stringify({ kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst })}\n\nEen feitencontroleur vond deze fouten:\n${punten.map((p, n) => `${n + 1}. ${p}`).join("\n")}\n\nVerbeter precies deze punten aan de hand van de bronnen en laat de rest van de tekst staan. Kun je een punt niet zeker verbeteren, laat de bewering dan weg. Neem een voorbehoud uit de bron over en noem de persoon, dienst of instantie van wie een uitspraak of verwachting komt, nooit een krant en nooit "een bron". Krantennamen staan alleen in de ene openingszin ("... melden dat"), en alleen van media die precies dat melden; zijn dat er minder dan twee, schrijf dan een openingszin zonder krantennamen. Geen link of webadres. Antwoord met dezelfde volledige JSON als gevraagd.`;
+export function verbeterOpdracht(s: Synthese, punten: string[], vorm = false): string {
+  return `\n\nJe vorige versie:\n${JSON.stringify({ kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst })}\n\n${vorm ? "De automatische vormcontrole keurde deze versie af om deze redenen (alleen dit zinsdeel moet anders, de feiten kloppen)" : "Een feitencontroleur vond deze fouten"}:\n${punten.map((p, n) => `${n + 1}. ${p}`).join("\n")}\n\nVerbeter precies deze punten aan de hand van de bronnen en laat de rest van de tekst staan. Kun je een punt niet zeker verbeteren, laat de bewering dan weg. Neem een voorbehoud uit de bron over en noem de persoon, dienst of instantie van wie een uitspraak of verwachting komt, nooit een krant en nooit "een bron". Schrijf nergens over je invoer: geen "in de bronnen", "volgens de bron", "volgens een bron" of "het bericht noemt". Krantennamen staan alleen in de ene openingszin ("... melden dat"), en alleen van media die precies dat melden; zijn dat er minder dan twee, schrijf dan een openingszin zonder krantennamen. Geen link of webadres. Antwoord met dezelfde volledige JSON als gevraagd.`;
 }

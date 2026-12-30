@@ -14,7 +14,7 @@ De nieuwsmotor van Nieuwsvoorziening, de toekomstige enige nieuwsmotor van Commu
 - `supabase/migrations/`: tabellen (`nv_berichten` met `beeld_credit` sinds 23-11-2026), `nv_bron_items`, `nv_bronnen_per_bericht`, `nv_peil_signalen`, `nv_oogst_runs`, `nv_peil_lezerszin` (met `titel`)
 - `app/beheer/` (`page.tsx`, `inloggen/`, `uitloggen/`) en `lib/beheer.ts`: beheeroverzicht per dag (geplaatst, concept met score en reden, geblokkeerd met poortreden, laatste oogstruns), noindex, achter CRON_SECRET; `docs/nieuwsstromen.md`, `docs/drempelanalyse.md`, `docs/voorstel-nieuwsstromen.md`
 - `test/`: tests; `scripts/droge-run.ts`: droge run (`npm run droog`)
-- `vercel.json`: cron 6 keer per dag op `/api/cron/oogst` (03, 07, 11, 15, 19 en 23 uur UTC, besluit 23-11-2026)
+- `vercel.json`: vier rondes per dag op `/api/cron/oogst` (03, 09, 15 en 21 uur UTC, dus 04, 10, 16 en 22 uur Franse wintertijd; besluit eigenaar 30-12-2026, was zes) en ertussenin `/api/cron/verzamel` (00, 06, 12 en 18 uur UTC) (alleen feeds lezen en bewaren, geen model, geen kosten, plaatst niets; zie Kosten van de motor)
 
 ## Techniek
 Next.js (app router) + TypeScript op Vercel. Tests `npm test` (tsx, node --test), `npm run typecheck`, `npm run build`. Enige runtime-afhankelijkheid naast Next en React: `@anthropic-ai/sdk`. Supabase wordt via de REST-interface aangesproken (geen client-bibliotheek).
@@ -345,6 +345,22 @@ Gemeten in een generale repetitie met echte gegevens: de bronnencontrole haalde 
 - De feitencontrole (Opus) draait alleen op wat de motor zelf plaatst of herplaatst. Een concept krijgt de reden `FEITEN_OPEN` (geen poortreden, blijft een voorstel) en wordt gecontroleerd als iemand op Plaatsen tikt (`lib/redactie-feiten.ts`, ook in `/api/redactie`); een tekst die een mens aanpaste wordt dan alleen gecontroleerd, nooit herschreven.
 - Elke ronde heeft als laatste stap `verbruik` in `nv_oogst_runs`: dollars, aanroepen en tokens per model (`kosten` in `ai.ts`; prijzen daar bijwerken als de prijslijst wijzigt).
 - Test: `test/feiten-kosten.test.ts`.
+
+## Kosten van de motor omlaag (30-12-2026, wens eigenaar: 60 euro per maand is al te hoog)
+- Meten: elke modelaanroep heeft een `label`; stap `verbruik` bewaart onder `stappen` per label aanroepen en dollars (herschrijven apart als `herschrijven:<label>`). Een nieuwe aanroep krijgt altijd een label. Kijk eerst daar voordat je iets duurder of goedkoper maakt.
+- Waar het geld heen ging: ronde 30-12 11:00 kostte 1,67 dollar, waarvan ongeveer 1,2 eenmalig herschrijven. Een gewone ronde: ongeveer 0,45. Proefronden zonder te plaatsen met de nieuwe code (kort na een echte ronde, dus weinig kandidaten): 0,14 en 0,28. Schatting nu: 40 tot 55 dollar per maand.
+- Prompt cache (`bewaar` in `ai.ts`): alleen de schrijfopdracht (hergebruik binnen een ronde) en bij de feitencontrole ook de bronnen (tweede controle). De bronnen bij het schrijven niet: te weinig berichten krijgen een vervolg.
+- Bronnencontrole, op volgorde: te weinig verschillende bronnen (gratis), lijst waaruit de vorige ronde niets kwam en waar niets bij kwam (`afgekeurd` in de stapdetails, gratis), dan het goedkope model (stopt alleen als dat niet eens twee bronnen bij elkaar ziet), dan het schrijfmodel met het laatste woord. Hooguit twee keer zoveel dure controles als er geschreven kan worden; de rest blijft open.
+- Zeker dubbel (ELK artikel lijkt al op een recent bericht) gaat niet langs de controle. Eén afwijkend artikel is genoeg om wel te controleren: een vreemd artikel mag een nieuw onderwerp nooit laten verdwijnen.
+- Een voorstel (haalt de drempel niet) krijgt geen herkansing en geen feitencontrole; poort en feitencontrole draaien bij Plaatsen. Ook een met de hand aangepaste tekst gaat dan langs de poort.
+- Vormfout na een verbetering ("in de bronnen", waardoor bericht d4e34658 van de site viel): eigen herstelrondes (`MAX_VORMRONDES`) met de poortredenen erbij, daarna opnieuw de feitencontrole. Met een poortreden wordt er nooit geplaatst.
+- Een PEIL-zin die werd afgekeurd wordt alleen in de eerste ronde van de dag opnieuw geprobeerd.
+- Rooster: rondes om 03, 09, 15 en 21 UTC. De grenzen (items per bron, items bij het clusteren, kandidaten, vervolgcontroles, tijdbudget) groeien met de tijd sinds de vorige ronde (`gatFactor`, 1 tot 3; bij 6 uur 1,5), dus ook na een uitgevallen ronde. Meer dan 150 items gaan in overlappende lijsten van 120 naar het model. `/api/cron/verzamel` leest ertussenin alleen de feeds: Économie Matin, Sud Ouest en actu.fr houden maar 4 tot 6 uur nieuws vast. Hij schrijft bewust geen regel in `nv_oogst_runs`.
+- Proeven met echte modellen (tak `proef/generale-repetitie`, 1,6 dollar):
+  - Haiku 5.5 in plaats van Sonnet voor de bronnencontrole: NIET gedaan. Hij laat 25 van de 232 artikelen staan die Sonnet weghaalt (zelfde thema in plaats van zelfde gebeurtenis, soms een loterij-uitslag) en mist 7 van de 71 goede groepen. Als zeef vooraf (hierboven) verloor hij er geen.
+  - Haiku vooraf laten schatten of een onderwerp een bericht waard is: NIET gedaan. Op 1.004 oude clusters gooide hij 37% van de vruchteloze weg, maar ook 13 van de 32 voorstellen die een mens later plaatste.
+  - Sonnet 5.6 in plaats van Opus 5.6 voor de feitencontrole: NIET gedaan. In 11 berichten met 13 bekende ernstige fouten vond hij ze twee keer alle 13, maar een verzonnen akkoord in een kop noemde hij beide keren "klein". Per controle 40% goedkoper; omzetten kan zonder code met `NIEUWS_MODEL_CONTROLE`.
+- Test: `test/kosten.test.ts`.
 
 ## Dagbanners (30-12-2026, proef)
 Regel van de eigenaar: elke dag een banner, met Nederlandse en Franse feestdagen; is er op de dag zelf niets, dan wat er die week speelt (daarna maand of seizoen). Groep `dagbanners` in de beeldbank, formaat `band`, zonder tekst; uiterste belastingdatums (Nederland en Frankrijk: aangifte, taxe foncière, taxe d'habitation) gaan voor op week en seizoen, met een herinnering een week vooraf; nu 45 beelden voor het hele jaar (`scripts/illustraties/dagbanners_januari.py`, `dagbanner_belasting.py`, `dagbanners_februari_juli.py`, `dagbanners_augustus_december.py`). Nog op geen enkele site als banner in gebruik: dat pas na akkoord op de proef.

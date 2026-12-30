@@ -465,6 +465,7 @@ export async function koppelBronnen(g: { werktitel: string; zoektermen: string[]
     c.gebruikt.bevestig += 1;
     try {
       const antw = await c.client.tekst({
+        label: "radar",
         model: modelGoedkoop(), maxTokens: 200, system: SYSTEEM_RADAR_BEVESTIG,
         user: `Onderwerp: ${g.werktitel}\nFranse zoektermen: ${g.zoektermen.join("; ")}\n\nKandidaten:\n${voorstel.map((v, k) => `${k + 1}. ${v.titel}${v.samenvatting ? ` — ${zonderTags(v.samenvatting).slice(0, 300)}` : ""}`).join("\n")}`,
       });
@@ -484,6 +485,7 @@ export async function koppelBronnen(g: { werktitel: string; zoektermen: string[]
         return `${id} | ${zonderTags(i.titel)}${nl ? ` | NL: ${nl}` : ""}`;
       });
       const antw = await c.client.tekst({
+        label: "radar",
         model: modelGoedkoop(), maxTokens: 100, system: SYSTEEM_RADAR_BRONKEUZE,
         user: `Onderwerp: ${g.werktitel}${g.zoektermen.length ? `\nFranse zoektermen: ${g.zoektermen.join("; ")}` : ""}\n\nOverheidsberichten (id | Franse kop | Nederlandse titel):\n${regels.join("\n")}`,
       });
@@ -503,7 +505,7 @@ export async function koppelBronnen(g: { werktitel: string; zoektermen: string[]
   if (kand.length < MIN_PERSBRONNEN && !termen.length && c.budget.perskeuze > 0 && !c.klaar()) {
     // Geen Franse zoektermen (herkoppelen): eerst laten maken, dan opnieuw zoeken in het hele venster.
     try {
-      const antw = await c.client.tekst({ model: modelGoedkoop(), maxTokens: 120, system: SYSTEEM_RADAR_ZOEKTERMEN, user: g.werktitel });
+      const antw = await c.client.tekst({ label: "radar", model: modelGoedkoop(), maxTokens: 120, system: SYSTEEM_RADAR_ZOEKTERMEN, user: g.werktitel });
       const o = haalJson<{ zoektermen?: unknown }>(antw);
       termen = (Array.isArray(o?.zoektermen) ? o!.zoektermen : []).filter((z): z is string => typeof z === "string" && z.trim().length >= 3).map((z) => z.trim().slice(0, 60)).slice(0, 6);
     } catch {
@@ -518,6 +520,7 @@ export async function koppelBronnen(g: { werktitel: string; zoektermen: string[]
     const lijst = itemIds(kand);
     try {
       const antw = await c.client.tekst({
+        label: "radar",
         model: modelGoedkoop(), maxTokens: 150, system: SYSTEEM_RADAR_PERSKEUZE,
         user: `Onderwerp: ${g.werktitel}${g.zoektermen.length ? `\nFranse zoektermen: ${g.zoektermen.join("; ")}` : ""}\n\nKoppen (id | kop):\n${[...lijst].map(([id, i]) => `${id} | ${zonderTags(i.titel)}`).join("\n")}`,
       });
@@ -713,6 +716,7 @@ export async function draaiRadar(o: RadarOpties): Promise<RadarUitslag> {
       selectieAanroepen += 1;
       try {
         const antw = await o.client.tekst({
+        label: "radar",
           model: modelGoedkoop(), maxTokens: 2500, system: SYSTEEM_RADAR_SELECTIE,
           user: batch.map((b, k) => `${k + 1}. ${b.titel}`).join("\n"),
         });
