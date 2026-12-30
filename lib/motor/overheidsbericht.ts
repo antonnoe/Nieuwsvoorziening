@@ -160,7 +160,8 @@ export function deeltOnderwerp(a: string, b: string): boolean {
 export interface Bekend { kop: string; tekst: string; koppen?: string; datum?: string }
 export const SYSTEEM_DUBBEL = `Je krijgt een nieuw overheidsbericht en een paar berichten die al op onze site staan en een woord delen. Vertelt een daarvan de lezer al hetzelfde nieuws: dezelfde maatregel, verandering of prijsstijging van hetzelfde? Een andere bewoording of meer details maakt het geen ander nieuws: "gasprijs stijgt 3,9% in januari" en "referentieprijs voor gas 3,9 procent hoger per 1 januari" zijn hetzelfde.
 Ander nieuws is het wel als het over iets anders gaat (tabak duurder en gas duurder), als het eerdere bericht alleen een plan, overleg of verwachting meldde en er nu een besluit is ("datum opnieuw bespreekbaar" en "datum vervroegd"), of als het eerdere bericht het onderwerp maar zijdelings noemt.
-Antwoord uitsluitend met JSON: {"kop": "<de kop van dat bericht, letterlijk overgenomen>"} of {"kop": null}.`;
+Noem het bericht dat er het dichtst bij komt en zeg hoe het zich verhoudt: "hetzelfde" (de lezer weet dit al), "plan" (toen alleen een plan, overleg, voorstel of verwachting, of nog met de oude datum of het oude bedrag; nu is het besloten) of "anders" (iets anders).
+Antwoord uitsluitend met JSON: {"kop": "<de kop van dat bericht, letterlijk overgenomen>", "verhouding": "hetzelfde"} of, als niets in de buurt komt, {"kop": null, "verhouding": "anders"}.`;
 /** Hooguit zoveel berichten met een gedeeld onderwerpwoord gaan naar het model, nieuwste eerst. */
 const MAX_LIJKEND = 30;
 /**
@@ -176,8 +177,9 @@ export async function zoekDubbel(nieuws: { titel: string; kern: string }, bekend
   // Koppen met een aanhalingsteken breken de JSON; daarom geldt ook een bekende kop die gewoon in het antwoord staat.
   for (let n = 0; n < 2; n++) {
     const ruw = await client.tekst({ label: "dubbel", model: modelSynthese(), system: SYSTEEM_DUBBEL, user, maxTokens: 200 });
-    const j = haalJson<{ kop?: unknown }>(ruw);
-    if (j ? j.kop === null : /"kop"\s*:\s*null/.test(ruw)) return null;
+    const j = haalJson<{ kop?: unknown; verhouding?: unknown }>(ruw);
+    if (j ? j.verhouding === "plan" || j.verhouding === "anders" : /"verhouding"\s*:\s*"(?:plan|anders)"/.test(ruw)) return null;
+    if (j ? j.verhouding !== "hetzelfde" : !/"verhouding"\s*:\s*"hetzelfde"/.test(ruw)) continue;
     const b = lijkend.find((x) => vlak(j ? String(j.kop ?? "") : ruw).includes(vlak(x.kop)));
     if (b) return b.kop;
     if (j && typeof j.kop === "string" && j.kop) return null; // een kop die niet in de lijst staat

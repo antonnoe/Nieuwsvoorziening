@@ -31,7 +31,7 @@ const model = (x: Antw, prijs = 0.01) => {
   const client: ModelClient = { verbruik: {}, verbruikPerLabel: perLabel, async tekst(a) {
     labels.push(a.label!);
     (perLabel[a.label!] ??= { aanroepen: 0, dollar: 0 }).aanroepen += 1; perLabel[a.label!].dollar += prijs;
-    const r = a.system === ob.SYSTEEM_OORDEEL ? x.oordeel?.(a) : a.system === ob.SYSTEEM_DUBBEL ? x.dubbel ?? { kop: null } : a.system.startsWith("Je bent een strenge feiten") ? x.feiten ?? { fouten: [], vreemde_bronnen: [] } : a.system.startsWith("Je bent eindredacteur") ? x.synthese ?? SYNTHESE : "";
+    const r = a.system === ob.SYSTEEM_OORDEEL ? x.oordeel?.(a) : a.system === ob.SYSTEEM_DUBBEL ? x.dubbel ?? { kop: null, verhouding: "anders" } : a.system.startsWith("Je bent een strenge feiten") ? x.feiten ?? { fouten: [], vreemde_bronnen: [] } : a.system.startsWith("Je bent eindredacteur") ? x.synthese ?? SYNTHESE : "";
     if (r instanceof Error) throw r;
     return typeof r === "string" ? r : JSON.stringify(r ?? {});
   } };
@@ -95,7 +95,7 @@ test("dubbel: tabak duurder is niet gas duurder, ook niet als het model zich ver
   const gas = { kop: "Gasprijs Frankrijk stijgt 3,9% in januari", tekst: "Le prix de référence du gaz augmentera de 3,9% en janvier, une hausse de plus de 56% sur un an Tarifs du gaz : le prix de référence va de nouveau augmenter au 1er janvier 2027" };
   const accijns = { kop: "EU verhoogt accijns op tabak en vapes", tekst: "La hausse de cette taxe sur le tabac, décidée par l’Union européenne" };
   const voedsel = { kop: "Minister waarschuwt: voedselprijzen in Frankrijk stijgen begin 2027 met circa 4 procent", tekst: "Hausse des prix alimentaires" };
-  const zoek = (n: { titel: string; kern: string }, kop: string | null) => ob.zoekDubbel(n, [gas, accijns, voedsel], model({ dubbel: { kop } }).client);
+  const zoek = (n: { titel: string; kern: string }, kop: string | null) => ob.zoekDubbel(n, [gas, accijns, voedsel], model({ dubbel: { kop, verhouding: kop ? "hetzelfde" : "anders" } }).client);
   // Zo ging het mis in de proef van 30-12-2026.
   assert.equal(await zoek({ titel: TABAK, kern: "Tabaksprijzen stijgen op 1 januari 2027, tot 1,40 euro per pakje sigaretten." }, voedsel.kop), null);
   assert.equal(await zoek({ titel: TABAK, kern: "Tabak duurder" }, "Een kop die niet bestaat over tabak"), null);
@@ -105,15 +105,22 @@ test("dubbel: tabak duurder is niet gas duurder, ook niet als het model zich ver
   assert.ok(!ob.deeltOnderwerp("Quels tarifs pour les timbres et les colis en 2027 ? Postzegels duurder per 1 januari 2027", `${gas.kop} ${gas.tekst}`));
   assert.ok(ob.deeltOnderwerp("Quelles sont les dates des soldes d'hiver 2027 ?", "Winteruitverkoop in Frankrijk duurt een week langer Les soldes d’hiver seront prolongés d’une semaine"));
   const citaat = { kop: 'Macron: "gas" blijft duur', tekst: "" };
-  assert.equal(await ob.zoekDubbel({ titel: "gaz", kern: "Gas duurder" }, [citaat], model({ dubbel: '{"kop": "Macron: "gas" blijft duur"}' }).client), citaat.kop, "kapotte JSON door een aanhalingsteken");
-  await assert.rejects(ob.zoekDubbel({ titel: TABAK, kern: "x" }, [gas], model({ dubbel: "weet niet" }).client), "onbruikbaar antwoord is geen dubbel en geen vrijbrief");
+  assert.equal(await ob.zoekDubbel({ titel: "gaz", kern: "Gas duurder" }, [citaat], model({ dubbel: '{"kop": "Macron: "gas" blijft duur", "verhouding": "hetzelfde"}' }).client), citaat.kop, "kapotte JSON door een aanhalingsteken");
+  const datum = { kop: "Datum presidentsverkiezing opnieuw bespreekbaar", tekst: "Minister overlegt over de verkiezingsdata" };
+  const verkiezing = { titel: "Les nouvelles dates de l'élection présidentielle de 2027 sont annoncées", kern: "Presidentsverkiezing vervroegd naar 11 en 25 april 2027" };
+  assert.equal(await ob.zoekDubbel(verkiezing, [datum], model({ dubbel: { kop: datum.kop, verhouding: "plan" } }).client), null, "eerder overleg is geen dubbel van het besluit");
+  assert.equal(await ob.zoekDubbel(verkiezing, [datum], model({ dubbel: { kop: datum.kop, verhouding: "hetzelfde" } }).client), datum.kop);
+  const m = model({ dubbel: { kop: gas.kop, verhouding: "hetzelfde" } });
+  assert.equal(await ob.zoekDubbel({ titel: TABAK, kern: "Tabak duurder per 1 januari 2027" }, [gas, voedsel], m.client), null);
+  assert.deepEqual(m.labels, [], "geen gedeeld onderwerp: het model komt er niet aan te pas");
+  await assert.rejects(ob.zoekDubbel({ titel: TABAK, kern: "x" }, [accijns], model({ dubbel: "weet niet" }).client), "onbruikbaar antwoord is geen dubbel en geen vrijbrief");
 });
 
 test("proef: kiest en schrijft, bewaart alles in de stapdetails en niets in de berichten", async () => {
   const opslag = new GeheugenOpslag();
   await opslag.upsertItems([sp("A16993", TABAK, "2026-12-08T23:00:00.000Z"), item({ ...sp("A19165", "Ondernemers"), url: "https://entreprendre.service-public.gouv.fr/actualites/A19165" })]);
   await opslag.slaBerichtOp(geplaatst("Gasprijs Frankrijk stijgt 3,9% in januari", ["Le prix du gaz augmente encore au 1er janvier 2027"]));
-  const { r, stap, regels, labels } = await ronde(opslag, { oordeel: () => oordeel("A16993"), dubbel: { kop: "Gasprijs Frankrijk stijgt 3,9% in januari" } });
+  const { r, stap, regels, labels } = await ronde(opslag, { oordeel: () => oordeel("A16993"), dubbel: { kop: "Gasprijs Frankrijk stijgt 3,9% in januari", verhouding: "hetzelfde" } });
   assert.equal(stap?.ok, true);
   assert.equal(regels.length, 1, "alleen de pagina voor particulieren");
   assert.equal(regels[0].uitkomst, "geschreven", regels[0].reden);
@@ -121,8 +128,8 @@ test("proef: kiest en schrijft, bewaart alles in de stapdetails en niets in de b
   assert.equal(regels[0].bericht?.bronregel, "Bron: Service-Public, bijgewerkt 9 december 2026");
   assert.deepEqual([regels[0].gepubliceerd, regels[0].bijgewerkt], ["2026-12-09", null]);
   assert.deepEqual(regels[0].controle?.feiten, [{ ernstig: 0, klein: 0, punten: [] }]);
-  assert.deepEqual(labels, ["overheid:oordeel", "overheid:dubbel", "overheid:synthese", "overheid:feitencontrole"]);
-  assert.ok(Math.abs(regels[0].dollar! - 0.04) < 1e-6);
+  assert.deepEqual(labels, ["overheid:oordeel", "overheid:synthese", "overheid:feitencontrole"]);
+  assert.ok(Math.abs(regels[0].dollar! - 0.03) < 1e-6);
   assert.equal((await opslag.berichten({ limiet: 50 })).length, 1, "alleen het gasbericht dat er al stond");
   assert.equal(r.berichten.length, 0);
   assert.ok((await opslag.openItems("2026-12-01")).some((i) => i.url === url("A16993")), "item niet gemarkeerd");
