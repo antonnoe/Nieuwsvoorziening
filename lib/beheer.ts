@@ -83,7 +83,7 @@ export function laatsteDagen(n: number, nu = Date.now()): string[] {
 
 /** Waarom blijft dit bericht concept? De motor bewaart de relevantie niet apart, dus onder voorbehoud. */
 export function conceptReden(b: Pick<OpgeslagenBericht, "score" | "blokkadeRedenen">, drempel: number, minRelevantie: number): string {
-  if (b.blokkadeRedenen.length) return b.blokkadeRedenen.join("; ");
+  if (b.blokkadeRedenen.some((r) => r !== "feiten nog niet gecontroleerd")) return b.blokkadeRedenen.join("; ");
   if (b.score < drempel) return `score ${b.score} onder drempel ${drempel}`;
   return `score ${b.score} boven drempel ${drempel}, dus waarschijnlijk relevantie onder ${minRelevantie} (niet bewaard)`;
 }

@@ -12,6 +12,7 @@ import { maakBerichtUitTip, type MaakOpties } from "@/lib/redactie-maak-bericht"
 import { genoegBronnen, leesOpdracht, peilBesluitUitvoeren, radarBesluitUitvoeren } from "@/lib/redactie";
 import { CJ_PAD, bewaarCjBanner, zetCafeJeudi } from "@/lib/cafejeudi";
 import { KANALEN } from "@/lib/motor/types";
+import { feitenVoorPlaatsen } from "@/lib/redactie-feiten";
 import { peilMelding } from "@/lib/redactie-peil";
 import { PEIL_BESLUITEN, type PeilBesluit } from "@/lib/motor/types";
 import { magTochPlaatsen } from "@/lib/redactie-vandaag";
@@ -171,7 +172,9 @@ export async function voerActieUit(opslag: Opslag, toegang: Toegang, f: Record<s
         if (b.redactie === "weg") return klaar(false, "Dit bericht is weggehaald. Zet het eerst terug.");
         if (b.status === "concept" && !genoegBronnen(b)) return klaar(false, "Dit bericht heeft minder dan drie bronnen en kan niet worden geplaatst.");
         if (!magTochPlaatsen(b)) return klaar(false, "De kwaliteitscontrole heeft dit bericht tegengehouden. Het kan hier niet worden geplaatst.");
-        const p = await plaatsBericht(opslag, b, opties);
+        const nee = await feitenVoorPlaatsen(opslag, b, opties.client !== undefined ? opties.client : maakModelClient(120_000), fetchFn);
+        if (nee) return klaar(false, nee, "/redactie");
+        const p = await plaatsBericht(opslag, (await opslag.redactieBericht(id)) ?? b, opties);
         return klaar(true, p.melding, "/redactie");
       }
       case "beeld": {

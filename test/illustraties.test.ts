@@ -119,7 +119,7 @@ test("Unsplash 403, 429 en zonder model: illustratie; recent wordt bijgewerkt", 
 test("minst recent gebruikt werkt door over meerdere berichten in een run", async () => {
   const recent: string[] = [];
   const ids = new Set<string>();
-  const n = ILLUSTRATIES.beelden.filter((i) => i.categorie === "algemeen" && i.binding === "fr").length;
+  const n = ILLUSTRATIES.beelden.filter((i) => i.categorie === "algemeen" && i.binding === "fr" && i.formaat !== "band").length;
   for (let k = 0; k < n; k++) ids.add((await beeldResultaat({ kop: "Neutraal nieuws", samenvatting: "", categorie: "algemeen", recent }, null))!.url);
   assert.equal(ids.size, n, "elk beeld één keer voor er hergebruik komt");
   const extra = (await beeldResultaat({ kop: "Neutraal nieuws", samenvatting: "", categorie: "algemeen", recent }, null))!.url;
@@ -180,8 +180,8 @@ test("echte koppen kiezen de passende illustratie", () => {
 test("alle illustraties in de index hebben een bestaand svg- en png-bestand", async () => {
   const { existsSync } = await import("node:fs");
   const { join } = await import("node:path");
-  assert.equal(ILLUSTRATIES.beelden.length, 351); // 30-12-2026: + 9 Digitale veiligheid; 28-12-2026: + Handige sites, twee feestbanners en vier paginabanden (banden)
-  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 351);
+  assert.equal(ILLUSTRATIES.beelden.length, 364); // 30-12-2026: + 13 dagbanners januari; 30-12-2026: + 9 Digitale veiligheid; 28-12-2026: + Handige sites, twee feestbanners en vier paginabanden (banden)
+  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 364);
   for (const i of ILLUSTRATIES.beelden) {
     assert.ok(existsSync(join(process.cwd(), "public", i.svg)), i.svg);
     assert.ok(existsSync(join(process.cwd(), "public", i.png)), i.png);

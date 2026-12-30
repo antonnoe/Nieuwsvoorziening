@@ -6791,6 +6791,188 @@
    ],
    "svg": "/illustraties/algemeen-patientendossier-gelekt-fr.svg",
    "png": "/illustraties/algemeen-patientendossier-gelekt-fr.png"
+  },
+  {
+   "id": "verkeer-dag-terugweg-vakantie-fr",
+   "categorie": "reizen en verkeer",
+   "groep": "dagbanners",
+   "naam": "Terug van vakantie",
+   "beschrijving": "Winterse weg met drie volgeladen auto's met koffers en dakkoffers, besneeuwde bergen en dennen. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner terug van vakantie"
+   ],
+   "svg": "/illustraties/verkeer-dag-terugweg-vakantie-fr.svg",
+   "png": "/illustraties/verkeer-dag-terugweg-vakantie-fr.png"
+  },
+  {
+   "id": "algemeen-dag-dorpsschool-rentree-fr",
+   "categorie": "algemeen",
+   "groep": "dagbanners",
+   "naam": "De school begint weer",
+   "beschrijving": "Frans dorpsschooltje met klok en vlag, een groen hek en vier kinderen met rugzak. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner de school begint weer"
+   ],
+   "svg": "/illustraties/algemeen-dag-dorpsschool-rentree-fr.svg",
+   "png": "/illustraties/algemeen-dag-dorpsschool-rentree-fr.png"
+  },
+  {
+   "id": "toerisme-dag-galette-des-rois-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Galette des rois",
+   "beschrijving": "Grote galette des rois met een punt eruit, een gouden kroon, een porseleinen boontje en een mes. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner galette des rois"
+   ],
+   "svg": "/illustraties/toerisme-dag-galette-des-rois-fr.svg",
+   "png": "/illustraties/toerisme-dag-galette-des-rois-fr.png"
+  },
+  {
+   "id": "economie-dag-soldes-winkelstraat-fr",
+   "categorie": "economie en ondernemen",
+   "groep": "dagbanners",
+   "naam": "Soldes in de winkelstraat",
+   "beschrijving": "Kledingwinkel met gestreepte luifel, etalage met kleding, volle winkeltassen en een voorbijganger. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner soldes in de winkelstraat"
+   ],
+   "svg": "/illustraties/economie-dag-soldes-winkelstraat-fr.svg",
+   "png": "/illustraties/economie-dag-soldes-winkelstraat-fr.png"
+  },
+  {
+   "id": "toerisme-dag-cafe-jeudi-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Café Jeudi",
+   "beschrijving": "Laptop op tafel met vier deelnemers in beeld, een kop koffie, een glas wijn en een avondraam. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "nl",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner café jeudi"
+   ],
+   "svg": "/illustraties/toerisme-dag-cafe-jeudi-nl.svg",
+   "png": "/illustraties/toerisme-dag-cafe-jeudi-nl.png"
+  },
+  {
+   "id": "natuur-dag-wintermoestuin-fr",
+   "categorie": "natuur en rampen",
+   "groep": "dagbanners",
+   "naam": "De moestuin in de winter",
+   "beschrijving": "Prei en kolen in de moestuin, een spitvork, een kweekkas en een composthoop. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner de moestuin in de winter"
+   ],
+   "svg": "/illustraties/natuur-dag-wintermoestuin-fr.svg",
+   "png": "/illustraties/natuur-dag-wintermoestuin-fr.png"
+  },
+  {
+   "id": "toerisme-dag-truffelmarkt-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Truffels en truffelhond",
+   "beschrijving": "Mand vol zwarte truffels op een markttafel, met een truffelhond en eiken. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner truffels en truffelhond"
+   ],
+   "svg": "/illustraties/toerisme-dag-truffelmarkt-fr.svg",
+   "png": "/illustraties/toerisme-dag-truffelmarkt-fr.png"
+  },
+  {
+   "id": "verkeer-dag-sneeuwkettingen-bergweg-fr",
+   "categorie": "reizen en verkeer",
+   "groep": "dagbanners",
+   "naam": "Sneeuwkettingen in de bergen",
+   "beschrijving": "Autowiel met sneeuwketting in de sneeuw, met een bergweg, bergen en dennen. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner sneeuwkettingen in de bergen"
+   ],
+   "svg": "/illustraties/verkeer-dag-sneeuwkettingen-bergweg-fr.svg",
+   "png": "/illustraties/verkeer-dag-sneeuwkettingen-bergweg-fr.png"
+  },
+  {
+   "id": "algemeen-dag-studiekeuze-fr",
+   "categorie": "algemeen",
+   "groep": "dagbanners",
+   "naam": "Studiekeuze",
+   "beschrijving": "Scholier achter een laptop, een stapel boeken met een afstudeerhoed en een wegwijzer. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner studiekeuze"
+   ],
+   "svg": "/illustraties/algemeen-dag-studiekeuze-fr.svg",
+   "png": "/illustraties/algemeen-dag-studiekeuze-fr.png"
+  },
+  {
+   "id": "politiek-dag-frans-duitse-dag-fr",
+   "categorie": "politiek",
+   "groep": "dagbanners",
+   "naam": "Frans-Duitse vriendschap",
+   "beschrijving": "Stenen brug met de Franse en de Duitse vlag, twee figuren die elkaar de hand geven en een bootje. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner frans-duitse vriendschap"
+   ],
+   "svg": "/illustraties/politiek-dag-frans-duitse-dag-fr.svg",
+   "png": "/illustraties/politiek-dag-frans-duitse-dag-fr.png"
+  },
+  {
+   "id": "algemeen-dag-herdenking-kaars-fr",
+   "categorie": "algemeen",
+   "groep": "dagbanners",
+   "naam": "Herdenking",
+   "beschrijving": "Brandende kaars op een stenen muur met witte bloemen en kiezelstenen onder een grijze lucht. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner herdenking"
+   ],
+   "svg": "/illustraties/algemeen-dag-herdenking-kaars-fr.svg",
+   "png": "/illustraties/algemeen-dag-herdenking-kaars-fr.png"
+  },
+  {
+   "id": "toerisme-dag-wijnfeest-bourgogne-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Wijnfeest in Bourgogne",
+   "beschrijving": "Bourgondisch wijndorp in de winter met kale wijnranken, een wijnvat, twee glazen en vlaggetjes. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner wijnfeest in bourgogne"
+   ],
+   "svg": "/illustraties/toerisme-dag-wijnfeest-bourgogne-fr.svg",
+   "png": "/illustraties/toerisme-dag-wijnfeest-bourgogne-fr.png"
+  },
+  {
+   "id": "economie-dag-belastingdatum-fr",
+   "categorie": "economie en ondernemen",
+   "groep": "dagbanners",
+   "naam": "Uiterste belastingdatum",
+   "beschrijving": "Bureau met een kalender waarop een dag is omcirkeld, een rekenmachine, munten, een lijst met vinkjes en een envelop. Dagbanner voor aangifte- en betaaldagen; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner uiterste belastingdatum"
+   ],
+   "svg": "/illustraties/economie-dag-belastingdatum-fr.svg",
+   "png": "/illustraties/economie-dag-belastingdatum-fr.png"
   }
  ]
 }

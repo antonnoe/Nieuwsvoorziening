@@ -33,8 +33,8 @@ test("elk band-item heeft formaat band, een hele svg en een png van 1808 x 400, 
   }
 });
 
-test("de bandlijst is precies de 22 regiobanden plus Handige sites, de twee feestbanners en de vier paginabanden", () => {
-  assert.deepEqual(alleBanden.map((i) => i.id).sort(), [...banden.map((i) => i.id), ...overigeBanden].sort());
+test("de bandlijst is precies de 22 regiobanden plus Handige sites, de twee feestbanners en de vier paginabanden (los van de dagbanners)", () => {
+  assert.deepEqual(alleBanden.filter((i) => i.groep !== "dagbanners").map((i) => i.id).sort(), [...banden.map((i) => i.id), ...overigeBanden].sort());
 });
 
 test("de motor kiest nooit een band, ook niet als de kop precies op de regio past", () => {
