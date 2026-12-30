@@ -10,9 +10,9 @@ import type { BronItem, StapResultaat } from "@/lib/motor/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 800;
-const GRENS = 1.9;
+const GRENS = 1.5;
 /** Vooraf vastgelegd: bij dit bedrag begint er geen nieuw item meer. */
-const STOP = 1.7;
+const STOP = 1.35;
 const U = process.env.SUPABASE_URL!, K = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const H = { apikey: K, authorization: `Bearer ${K}`, "content-type": "application/json" };
 const lees = async (p: string) => { const r = await fetch(`${U}/rest/v1/${p}`, { headers: H, cache: "no-store" }); if (!r.ok) throw new Error(`${r.status} ${await r.text()}`); return r.json(); };

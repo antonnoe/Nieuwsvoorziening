@@ -92,6 +92,10 @@ test("oordeel: elk citaat moet letterlijk op de pagina staan en de datum binnen 
   assert.match(lees({ tijdloos: true }).reden, /tijdloze uitleg/);
   assert.match(lees({ overzicht: true }).reden, /overzichtslijst/);
   assert.match(lees({ datum: { ja: true, citaat: zin("A16993", /1er janvier/), dag: "2027-02-01" } }).reden, /staat niet in het citaat/);
+  // De dag staat in de titel en niet in de gekozen zin (A17166): goed, maar alleen met precies die datum.
+  const los = { ...p, titel: "Les plafonds augmentent dès le 1er janvier 2027" }, zonder = p.tekst.split("\n").find((a) => a.length > 40 && !ob.franseDatums(a).length)!.slice(0, 120).trim();
+  const met = (dag: string) => ob.leesOordeel(JSON.stringify(oordeel("A16993", { datum: { ja: true, citaat: zonder, dag } })), los, NU)!;
+  assert.equal(met("2027-01-01").ja, true); assert.match(met("2027-01-02").reden, /staat niet in het citaat/);
   assert.match(lees({}, Date.parse("2027-01-20T12:00:00Z")).reden, /dagen voorbij/);
   assert.equal(lees({}, Date.parse("2027-01-15T12:00:00Z")).ja, true, "14 dagen terug mag nog");
   assert.match(lees({}, Date.parse("2025-12-20T12:00:00Z")).reden, /maanden weg/);
@@ -385,6 +389,24 @@ test("schrijfopdracht: eigen lengte vervangt de algemene, uitsluiting staat erin
   assert.match(t, /Antwoord uitsluitend met JSON: \{"publiceren"/);
 });
 
+test("na het verbeteren weer te lang: nog één vormronde en daarna opnieuw de hele controle", async () => {
+  const opslag = new GeheugenOpslag();
+  await opslag.upsertItems([sp("A16993", TABAK)]);
+  const lang = { ...SYNTHESE, tekst: `${SYNTHESE.tekst}\n\n${"Nog een zin over de achtergrond van de wet die niemand nodig heeft. ".repeat(8)}` };
+  const { client, labels } = model({ oordeel: () => oordeel("A16993") });
+  let f = 0;
+  const c2: ModelClient = { ...client, async tekst(a) {
+    if (a.system.startsWith("Je bent een strenge feiten")) { labels.push(a.label!); return JSON.stringify({ fouten: f++ ? [] : [{ citaat: "alle tabakswinkels", uitleg: "staat er niet", ernst: "ernstig" }], vreemde_bronnen: [] }); }
+    if (a.system.startsWith("Je bent eindredacteur")) { labels.push(a.label!); return JSON.stringify(a.label!.endsWith("verbeteren") ? lang : SYNTHESE); }
+    return client.tekst(a);
+  } };
+  const r = await draaiOogst({ opslag, client: c2, nu: NU, config: { ...laadConfig(), overheidsbericht: "proef", maxSynthesesPerRun: 0 }, bronnen: [bron()], peil: [], generator: null, fetchFn: fetchPagina() });
+  const regel = (r.stappen.find((x) => x.stap === ob.STAP)!.detail as { regels: ob.Regel[] }).regels[0];
+  assert.equal(regel.uitkomst, "geschreven", regel.reden);
+  assert.deepEqual(labels.slice(-2), ["overheid:inkorten", "overheid:feitencontrole"]);
+  assert.equal(labels.filter((l) => l === "overheid:inkorten").length, 1);
+});
+
 test("te lang: gericht inkorten met de vorige versie erbij, daarna pas de feitencontrole", async () => {
   const opslag = new GeheugenOpslag();
   await opslag.upsertItems([sp("A16993", TABAK)]);
@@ -407,8 +429,9 @@ test("verhuur, geval DPE: verhuurverbod zonder te zeggen welke verhuur houdt het
   assert.equal(ob.gaatOverVerhuur(dpe), true); assert.equal(ob.gaatOverVerhuur(pagina("A16993")), false);
   const l = ob.leesLezers(JSON.stringify(LEZERS), "overig", [])!, kijk = ob.berichtControle(dpe, l, "overig");
   const fout = kijk(kort("Sinds 1 januari 2025 mogen woningen met label G niet meer worden verhuurd.")).join();
-  assert.match(fout, /ook of de regel voor vakantieverhuur geldt/); assert.match(fout, /hoofdverblijf van de huurder/);
-  assert.deepEqual(kijk(kort("Een woning met label G mag je niet meer verhuren als hoofdverblijf van de huurder. Voor vakantieverhuur gelden andere regels.")), []);
+  assert.match(fout, /hoofdverblijf van de huurder/);
+  // Over vakantieverhuur zegt de tekst alleen iets als een bron dat zegt (proef 3: de feitencontrole vond geen bron voor "geldt niet voor vakantieverhuur").
+  assert.deepEqual(kijk(kort("Een woning met label G mag je niet meer verhuren als hoofdverblijf van de huurder.")), []);
   assert.deepEqual(kijk(kort("De nieuwe berekening kan je label verbeteren.")), [], "verhuur weglaten mag");
 });
 
@@ -421,6 +444,10 @@ test("voorwaarde, geval huurverhoging: gaat naar de schrijver en moet in de teks
   const kijk = ob.berichtControle({ tekst: "x" }, l, "overig");
   assert.match(kijk(kort("Wie vast verhuurt mag de huur beperkt verhogen; vakantieverhuur valt erbuiten.")).join(), /noem de voorwaarde.*"hoofdverblijf" en "niet in elke gemeente"/);
   assert.deepEqual(kijk(kort("Dit geldt bij verhuur als hoofdverblijf, niet voor vakantieverhuur. Het geldt niet in elke gemeente met woningtekort.")), []);
+  // Toetswoorden als lijstje tussen haakjes (proef 3) komen er niet door; een gewone uitleg tussen haakjes wel.
+  assert.match(kijk(kort("Dit geldt bij hoofdverblijf, niet in elke gemeente (hoofdverblijf, niet in elke gemeente).")).join(), /haal "\(hoofdverblijf, niet in elke gemeente\)" weg/);
+  assert.deepEqual(kijk(kort("Dit geldt bij hoofdverblijf, niet in elke gemeente (zone tendue).")), []);
+  assert.doesNotMatch(o, /\(hoofdverblijf, /);
   // Zonder opgegeven woorden kiest de code er zelf een.
   assert.deepEqual(ob.leesLezers(JSON.stringify({ inwoner: groep("ja", "", 0, "alleen bij winterbanden"), niet_ingezetene: groep("ja") }), "overig", [])!.groepen.inwoner.woorden, ["winterbanden"]);
 });

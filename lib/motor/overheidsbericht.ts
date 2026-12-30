@@ -150,6 +150,11 @@ export function citaatStaatErin(citaat: string, pagina: Pick<Pagina, "titel" | "
 export const alineaHeeftDatum = (citaat: string, p: Pick<Pagina, "titel" | "tekst">): boolean =>
   franseDatums(citaat).length > 0 || p.tekst.replace(/\n- /g, " - ").split("\n").some((a) => vlak(a).includes(vlak(citaat)) && franseDatums(a).some((d) => d.d));
 
+/** Precies deze datum in de titel of in de alinea van het citaat: het model kiest soms een zin naast de zin met de dag (A17166, 1 oktober 2026 staat in de titel). */
+const datumBijCitaat = (dag: string, citaat: string, p: Pick<Pagina, "titel" | "tekst">): boolean =>
+  datumInCitaat(dag, citaat) || [p.titel, ...p.tekst.replace(/\n- /g, " - ").split("\n").filter((a) => vlak(a).includes(vlak(citaat)))]
+    .some((a) => franseDatums(a).some((x) => x.d !== undefined && x.j !== undefined && dag === iso(x.j, x.m, x.d)));
+
 /** Het oordeel van het model, nagekeken in code: zonder letterlijk citaat of met een datum buiten het venster telt een eis niet. Null bij een onbruikbaar antwoord. */
 export function leesOordeel(ruw: string, p: Pagina, nu: number): Oordeel | null {
   const j = haalJson<Record<string, unknown>>(ruw);
@@ -169,7 +174,7 @@ export function leesOordeel(ruw: string, p: Pagina, nu: number): Oordeel | null 
   if (j.tijdloos === true) return nee("tijdloze uitleg");
   for (const e of EISEN) if (!citaatStaatErin(citaten[e] || "", p)) return nee(`eis "${e}": citaat staat niet letterlijk op de pagina`);
   if (!dag || !Number.isFinite(Date.parse(dag))) return nee("geen bruikbare datum");
-  if (!datumInCitaat(dag, citaten.datum!)) return nee(`datum ${dag} staat niet in het citaat`);
+  if (!datumBijCitaat(dag, citaten.datum!, p)) return nee(`datum ${dag} staat niet in het citaat`);
   if (thema === "stemmen") {
     const lijst = Array.isArray(j.verkiezingen) ? j.verkiezingen.map((x) => normaliseer(String(x))) : [];
     if (!lijst.length || lijst.some((x) => !/municipal|communal|europeen|gemeenteraad|europese/.test(x))) return nee("stemnieuws: alleen bij gemeenteraads- of Europese verkiezingen mogen Nederlanders en Belgen stemmen");
@@ -242,8 +247,8 @@ export const SYSTEEM_LEZERS = `Je controleert voor wie een maatregel van de Fran
 - niet_ingezetene: woont in Nederland of België en heeft een tweede huis in Frankrijk (soms verhuurd).
 Je krijgt het nieuws, de pagina (bron 0) en soms andere officiële pagina's (bron 1 en verder). Bepaal per groep: "ja" (het geldt voor een gewoon lid van die groep, of voor het deel dat aan de genoemde voorwaarde voldoet), "nee" (het geldt niet voor die groep, of alleen in een uitzondering) of "onzeker" (de bronnen zeggen het niet en het volgt ook niet uit de aard van de maatregel). Een prijs in een winkel of een tarief geldt voor iedereen die het koopt. Bij belasting, aftrek, zorg, uitkeringen, stemmen en papieren hangt het vaak af van woonplaats, verzekering of nationaliteit: zeg daar alleen ja of nee als een zin uit de bronnen het laat zien, en geef die zin als citaat. Bij twijfel altijd "onzeker".
 "citaat": letterlijk en ononderbroken uit de bron met dat nummer (15 tot 250 tekens, Frans, zonder dubbele aanhalingstekens); leeg als er geen is.
-"voorwaarde": wat de lezer moet weten om te zien of het voor hem geldt, in hoogstens 15 gewone Nederlandse woorden, beginnend met "als" of "alleen" (bijvoorbeeld "alleen als het het hoofdverblijf van de huurder is", "niet in elke gemeente met woningtekort"). Alleen wat in de bronnen staat. Laat leeg als er geen voorwaarde is of als die vanzelf spreekt ("als je tabak koopt").
-"woorden": één of twee Nederlandse woorden of namen uit die voorwaarde die letterlijk in het bericht moeten staan (bijvoorbeeld ["hoofdverblijf"]); leeg bij een lege voorwaarde.
+"voorwaarde": wat de lezer moet weten om te zien of het voor hem geldt, in hoogstens 15 gewone Nederlandse woorden in de je-vorm (nooit u), beginnend met "als je", "alleen als" of "niet" (bijvoorbeeld "alleen als het het hoofdverblijf van de huurder is", "niet in elke gemeente met woningtekort"). Alleen wat in de bronnen staat. Laat leeg als er geen voorwaarde is of als die vanzelf spreekt ("als je tabak koopt").
+"woorden": één of twee Nederlandse woorden of namen die letterlijk zo in je voorwaarde staan en de kern ervan zijn (bijvoorbeeld ["hoofdverblijf"] of ["niet in elke gemeente"], nooit een los "meeste" of "nooit"); ze moeten ook in het bericht komen; leeg bij een lege voorwaarde.
 "aansluiting": alleen bij zorg, uitkering en pensioen. Waar moet je bij aangesloten zijn of van wie krijg je het geld ("Assurance maladie", "Agirc-Arrco")? "naam" is die naam, "bron" en "citaat" de zin waarin hij staat. Woonplaats is geen aansluiting.
 Gaat het over huren, verhuren of een regel voor huurwoningen, zeg in de voorwaarde dan altijd om welke verhuur het gaat: als hoofdverblijf van de huurder (vast), gemeubileerd, of aan toeristen. Een pagina die te algemeen is ("mag niet meer worden verhuurd") verbeter je met de andere bronnen. Geldt een regel volgens een bron in de meeste maar niet in alle gemeenten, dan hoort dat ook in de voorwaarde.
 Antwoord uitsluitend met JSON: {"inwoner":{"uitkomst":"onzeker","bron":0,"citaat":"","voorwaarde":"","woorden":[]},"niet_ingezetene":{"uitkomst":"onzeker","bron":0,"citaat":"","voorwaarde":"","woorden":[]},"aansluiting":{"naam":"","bron":0,"citaat":""}}`;
@@ -259,7 +264,7 @@ export function leesLezers(ruw: string, thema: Thema, bronnen: Bewijs[]): Lezers
   const groepen = {} as Lezers["groepen"];
   for (const g of GROEPEN) {
     const x = j[g], b = bewijs(x), voorwaarde = String(x.voorwaarde || "").trim().slice(0, 250);
-    let woorden = (Array.isArray(x.woorden) ? x.woorden : []).map((w) => String(w).trim()).filter((w) => w.length >= 3).slice(0, 2);
+    let woorden = (Array.isArray(x.woorden) ? x.woorden : []).map((w) => String(w).trim()).filter((w) => w.length >= 3 && normaliseer(voorwaarde).includes(normaliseer(w))).slice(0, 2);
     // Zonder opgegeven woorden toetst de code het langste woord van de voorwaarde.
     if (voorwaarde && !woorden.length) woorden = kernwoorden(voorwaarde).sort((a, c) => c.length - a.length).slice(0, 1);
     groepen[g] = { uitkomst: (STRENG.includes(thema) || AANSLUITING.includes(thema)) && !b ? "onzeker" : (x.uitkomst as "ja" | "nee" | "onzeker"), voorwaarde, woorden: voorwaarde ? woorden : [], bron: b?.bron ?? null, citaat: b?.citaat ?? "" };
@@ -299,9 +304,11 @@ export function berichtControle(p: Pick<Pagina, "tekst">, l: Lezers, thema: Them
       const mist = v.woorden.filter((w) => !alles.includes(normaliseer(w)));
       if (mist.length) uit.push(`noem de voorwaarde in de tekst: ${v.voorwaarde} (met ${mist.map((w) => `"${w}"`).join(" en ")})`);
     }
+    // De toetswoorden zelf horen niet als lijstje in de tekst (proef 3: "(wijziging, nooit)").
+    const lijstje = [...s.tekst.matchAll(/\(([^()]{3,80})\)/g)].find((m) => { const d = m[1].split(",").map((x) => normaliseer(x).trim()); return GROEPEN.some((g) => l.groepen[g].woorden.length > 0 && d.every((x) => l.groepen[g].woorden.some((w) => normaliseer(w) === x))); });
+    if (lijstje) uit.push(`haal "${lijstje[0]}" weg en zeg het in een gewone zin`);
     if (/verhuur/.test(alles)) {
-      if (!/vakantieverhuur|toeristische verhuur|verhuur(?:t|en)? aan (?:toeristen|vakantiegangers)/.test(alles)) uit.push("zeg om welke verhuur het gaat: noem ook of de regel voor vakantieverhuur geldt");
-      if (!/hoofdverblijf|vaste (?:verhuur|huurder)|gemeubileerd/.test(alles)) uit.push("zeg om welke verhuur het gaat: vast (hoofdverblijf van de huurder), gemeubileerd of aan toeristen");
+      if (!/hoofdverblijf|vaste (?:verhuur|huurder)|gemeubileerd|vakantieverhuur|toeristische verhuur|verhuur(?:t|en)? aan (?:toeristen|vakantiegangers)/.test(alles)) uit.push("zeg om welke verhuur het gaat: vast (hoofdverblijf van de huurder), gemeubileerd of aan toeristen; over de andere soorten zeg je alleen iets als een bron dat zegt");
     }
     if (AANSLUITING.includes(thema)) {
       const begin = normaliseer(`${s.samenvatting}\n${s.tekst.split(/\n\s*\n/)[0]}`);
@@ -332,7 +339,7 @@ export function schrijfOpdracht(o: Pick<Oordeel, "kern" | "soort" | "thema">, l:
     ? `- het geldt voor wie is aangesloten bij of geld krijgt van ${aansluiting.naam}. Noem die naam in de samenvatting of de eerste alinea en leg hem kort uit. Zeg niets over woonplaats of een tweede huis: wie elders woont kan ook aangesloten zijn.`
     : beide ? "- het geldt voor beide lezersgroepen; zeg niets over nationaliteit, woonplaats of een tweede huis"
     : GROEPEN.map((g) => `- ${GROEP_NAAM[g]}: ${l.groepen[g].uitkomst === "ja" ? "geldt" : l.groepen[g].uitkomst === "nee" ? "geldt NIET" : "staat niet vast, beweer hier niets over"}${l.groepen[g].voorwaarde ? ` (${l.groepen[g].voorwaarde})` : ""}`).join("\n");
-  const moet = eis.length ? `\nDeze voorwaarde MOET in de tekst staan, bij voorkeur in de eerste alinea en met de woorden tussen haakjes:\n${eis.map((v) => `- ${v.voorwaarde} (${v.woorden.join(", ")})`).join("\n")}` : "";
+  const moet = eis.length ? `\nDeze voorwaarde MOET in de tekst staan, bij voorkeur in de eerste alinea, in een gewone zin en in de je-vorm. Zet nooit een lijstje van deze woorden tussen haakjes:\n${eis.map((v) => `- ${v.voorwaarde}; gebruik daarbij letterlijk ${v.woorden.map((w) => `"${w}"`).join(" en ")}`).join("\n")}` : "";
   return `VOOR DIT BERICHT GELDEN DEZE REGELS; ze gaan voor op de regels hierboven:
 a. Schrijf alleen over dit punt: ${o.kern} Andere onderwerpen op de pagina laat je weg.
 b. De tekst heeft zes of zeven korte zinnen in twee alinea's, samen 100 tot 150 woorden; mik op 120. Kies wat telt en laat de rest weg, ook als het op de pagina staat. De kop telt vijf of zes woorden en hoogstens ${MAX_KOP} tekens.
@@ -342,7 +349,7 @@ ${wie}${moet}
 ${beide || aansluiting ? "" : "Zeg in de eerste of tweede alinea voor wie het niet geldt. "} Schrijf nooit alsof iets voor iedereen geldt ("wie belasting betaalt", "wie in Frankrijk ...") als dat hierboven niet staat.
 e. "France métropolitaine" of "métropole" is Europees Frankrijk met Corsica, nooit het vasteland. Heeft de pagina andere data of bedragen voor overzeese gebieden of enkele departementen, zeg dat dan in één zin.
 f. "Jusqu'au 10" is tot en met de tiende. Bij "à minuit" schrijf je tot het einde van die dag. De naam van een menu, formulier of dienst geef je ook in het Frans, hoogstens twee keer. Schrijf "gemeente met woningtekort" voor zone tendue. Schrijf nooit een webadres: impots.gouv.fr heet "de site van de Franse belastingdienst".
-g. Noem je huren of verhuren, zeg dan altijd om welke verhuur het gaat: vast (hoofdverblijf van de huurder), gemeubileerd of vakantieverhuur, en voor welke de regel niet geldt. Zegt de pagina "mag niet meer worden verhuurd" terwijl een andere bron dat beperkt tot het hoofdverblijf van de huurder, volg dan die andere bron. Is verhuur voor dit punt bijzaak, laat het dan helemaal weg.`;
+g. Noem je huren of verhuren, zeg dan altijd om welke verhuur het gaat: vast (hoofdverblijf van de huurder), gemeubileerd of vakantieverhuur. Zeg alleen dat de regel voor een andere soort niet geldt als een bron dat met zoveel woorden zegt; staat het er niet, zeg er dan niets over, ook niet dat het onbekend is. Zegt de pagina "mag niet meer worden verhuurd" terwijl een andere bron dat beperkt tot het hoofdverblijf van de huurder, volg dan die andere bron. Is verhuur voor dit punt bijzaak, laat het dan helemaal weg.`;
 }
 
 // ---- Dubbel ---------------------------------------------------------------------------------------------------------------------------
@@ -665,7 +672,13 @@ export async function draaiOverheidsbericht(o: Opties, stand: OverheidsberichtSt
         // De bewijspagina's koos de code zelf; die houden een bericht niet tegen als "vreemde bron". De pagina zelf wel.
         return JSON.stringify({ fouten: f.fouten, vreemde_bronnen: f.vreemd.filter((n) => n === 1) });
       } };
-      const { s, uitslag } = await o.controleer(eerste, c, volg);
+      let { s, uitslag } = await o.controleer(eerste, c, volg);
+      // Een verbeterronde maakt de tekst soms weer te lang of een kop één teken te lang: dan nog één gerichte vormronde, met daarna opnieuw de hele controle.
+      const vorm = c.controle!(s);
+      if (!uitslag.ok && vorm.length && uitslag.redenen.every((x) => vorm.includes(x))) {
+        const beter = leesSynthese(await client.tekst({ label: "inkorten", model: modelSynthese(), system: systeemSynthese(c), user: `${bouwInvoer(c)}${verbeterOpdracht(s, vorm, true)}`, maxTokens: 4000, bewaar: "systeem" }));
+        if (beter) ({ s, uitslag } = await o.controleer({ ...eerste, kop: beter.kop, samenvatting: beter.samenvatting, tekst: beter.tekst }, c, volg));
+      }
       regel.bericht = bericht(s);
       regel.controle = { poortEersteVersie: vormEerste, feiten, slot: uitslag.redenen };
       vandaag += 1;
