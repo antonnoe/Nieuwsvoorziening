@@ -1031,16 +1031,15 @@
    "trefwoorden": [
     "cyberaanval",
     "hack",
-    "hackers",
     "datalek",
-    "cyber",
     "ransomware",
     "phishing",
     "oplichting online",
     "wachtwoord",
     "privacy",
+    "digitale aanval",
     "offline",
-    "digitale aanval"
+    "hackers"
    ],
    "svg": "/illustraties/algemeen-laptop-slot-cyber-fr.svg",
    "png": "/illustraties/algemeen-laptop-slot-cyber-fr.png"
@@ -6626,6 +6625,172 @@
    ],
    "svg": "/illustraties/algemeen-adverteren-straat-nl.svg",
    "png": "/illustraties/algemeen-adverteren-straat-nl.png"
+  },
+  {
+   "id": "verkeer-boetesite-dicht-fr",
+   "categorie": "reizen en verkeer",
+   "groep": "digitale veiligheid",
+   "naam": "Boetesite gesloten",
+   "beschrijving": "Beeldscherm met een auto achter een gesloten slagboom, met een bon en een betaalpas ernaast; betaalsite voor verkeersboetes ligt eruit.",
+   "binding": "fr",
+   "trefwoorden": [
+    "boetes online",
+    "boetes online betalen",
+    "boetesite",
+    "antai",
+    "verkeersboetes online"
+   ],
+   "svg": "/illustraties/verkeer-boetesite-dicht-fr.svg",
+   "png": "/illustraties/verkeer-boetesite-dicht-fr.png"
+  },
+  {
+   "id": "algemeen-nepagent-telefoon-fr",
+   "categorie": "algemeen",
+   "groep": "digitale veiligheid",
+   "naam": "Neptelefoontje van een oplichter",
+   "beschrijving": "Telefoon met op het scherm een beller met een politiepet en een masker; oplichters die zich voordoen als agent of bankmedewerker.",
+   "binding": "fr",
+   "trefwoorden": [
+    "gegevens gestolen",
+    "oplichters",
+    "oplichting",
+    "nepagent",
+    "nepgendarmes",
+    "neptelefoontje",
+    "telefoonfraude",
+    "spoofing",
+    "arnaque"
+   ],
+   "svg": "/illustraties/algemeen-nepagent-telefoon-fr.svg",
+   "png": "/illustraties/algemeen-nepagent-telefoon-fr.png"
+  },
+  {
+   "id": "politiek-ministerie-op-slot-fr",
+   "categorie": "politiek",
+   "groep": "digitale veiligheid",
+   "naam": "Ministerie op slot",
+   "beschrijving": "Ministerie met Franse vlag achter een hek met ketting en hangslot; cyberaanval op een ministerie of overheidsdienst.",
+   "binding": "fr",
+   "trefwoorden": [
+    "cyberaanval bij",
+    "mailsysteem",
+    "cyberaanval bij binnenlandse zaken",
+    "cyberaanval op ministerie",
+    "aanval op ministerie",
+    "overheidssite plat",
+    "overheidssite gehackt",
+    "ministerie gehackt"
+   ],
+   "svg": "/illustraties/politiek-ministerie-op-slot-fr.svg",
+   "png": "/illustraties/politiek-ministerie-op-slot-fr.png"
+  },
+  {
+   "id": "algemeen-serverruimte-alarm-fr",
+   "categorie": "algemeen",
+   "groep": "digitale veiligheid",
+   "naam": "Alarm in de serverruimte",
+   "beschrijving": "Rijen servers met rode lampjes, een waarschuwingsdriehoek en een zwaailicht; golf van cyberaanvallen, storing door een hack.",
+   "binding": "fr",
+   "trefwoorden": [
+    "gehackt",
+    "golf van cyberaanvallen",
+    "reeks cyberaanvallen",
+    "cyberaanvallen treft",
+    "servers",
+    "serverruimte",
+    "massale cyberaanval"
+   ],
+   "svg": "/illustraties/algemeen-serverruimte-alarm-fr.svg",
+   "png": "/illustraties/algemeen-serverruimte-alarm-fr.png"
+  },
+  {
+   "id": "economie-winkelwagen-open-slot-fr",
+   "categorie": "economie en ondernemen",
+   "groep": "digitale veiligheid",
+   "naam": "Winkelwagen met open slot",
+   "beschrijving": "Winkelwagen met een groot opengebroken hangslot voor winkelschappen; gestolen klantgegevens bij winkels en webwinkels.",
+   "binding": "fr",
+   "trefwoorden": [
+    "klantgegevens",
+    "gegevens van klanten",
+    "webwinkel",
+    "cyberaanvallen treffen",
+    "datalek bij winkel"
+   ],
+   "svg": "/illustraties/economie-winkelwagen-open-slot-fr.svg",
+   "png": "/illustraties/economie-winkelwagen-open-slot-fr.png"
+  },
+  {
+   "id": "economie-bankpas-schild-fr",
+   "categorie": "economie en ondernemen",
+   "groep": "digitale veiligheid",
+   "naam": "Bankpas met schild",
+   "beschrijving": "Grote bankpas met een beschermend schild; banken en toezichthouders waarschuwen voor cyberaanvallen, bescherming van je rekening.",
+   "binding": "fr",
+   "trefwoorden": [
+    "aanvallen op banken",
+    "cyberaanvallen op banken",
+    "bankgegevens",
+    "bankpas",
+    "rekening beveiligen",
+    "iban gelekt"
+   ],
+   "svg": "/illustraties/economie-bankpas-schild-fr.svg",
+   "png": "/illustraties/economie-bankpas-schild-fr.png"
+  },
+  {
+   "id": "economie-klantenkaart-vishaak-fr",
+   "categorie": "economie en ondernemen",
+   "groep": "digitale veiligheid",
+   "naam": "Klantenkaart aan een vishaak",
+   "beschrijving": "Klantenkaart aan een grote vishaak onder water, met vissen eromheen; nepberichten en phishing na een datalek.",
+   "binding": "fr",
+   "trefwoorden": [
+    "datalek",
+    "klantenkaart",
+    "phishing",
+    "nepmails",
+    "nepberichten",
+    "valse sms",
+    "hameçonnage"
+   ],
+   "svg": "/illustraties/economie-klantenkaart-vishaak-fr.svg",
+   "png": "/illustraties/economie-klantenkaart-vishaak-fr.png"
+  },
+  {
+   "id": "algemeen-laboratorium-datalek-fr",
+   "categorie": "algemeen",
+   "groep": "digitale veiligheid",
+   "naam": "Laboratorium met open slot",
+   "beschrijving": "Reageerbuizen en een microscoop op een laboratoriumtafel met een opengebroken hangslot; gelekte medische gegevens.",
+   "binding": "fr",
+   "trefwoorden": [
+    "datalek",
+    "datalek bij laboratorium",
+    "laboratoriumketen",
+    "medische gegevens"
+   ],
+   "svg": "/illustraties/algemeen-laboratorium-datalek-fr.svg",
+   "png": "/illustraties/algemeen-laboratorium-datalek-fr.png"
+  },
+  {
+   "id": "algemeen-patientendossier-gelekt-fr",
+   "categorie": "algemeen",
+   "groep": "digitale veiligheid",
+   "naam": "Gelekt patiëntendossier",
+   "beschrijving": "Klembord met medisch dossier, stethoscoop en vellen die wegwaaien; datalek bij een ziekenhuis of arts.",
+   "binding": "fr",
+   "trefwoorden": [
+    "datalek",
+    "datalek ziekenhuis",
+    "datalek bij ziekenhuis",
+    "patiëntendossier",
+    "patiëntgegevens",
+    "gegevens van patiënten",
+    "cyberaanval op ziekenhuis"
+   ],
+   "svg": "/illustraties/algemeen-patientendossier-gelekt-fr.svg",
+   "png": "/illustraties/algemeen-patientendossier-gelekt-fr.png"
   }
  ]
 }

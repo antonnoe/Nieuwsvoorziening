@@ -180,8 +180,8 @@ test("echte koppen kiezen de passende illustratie", () => {
 test("alle illustraties in de index hebben een bestaand svg- en png-bestand", async () => {
   const { existsSync } = await import("node:fs");
   const { join } = await import("node:path");
-  assert.equal(ILLUSTRATIES.beelden.length, 342); // 28-12-2026: + Handige sites, twee feestbanners en vier paginabanden (banden)
-  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 342);
+  assert.equal(ILLUSTRATIES.beelden.length, 351); // 30-12-2026: + 9 Digitale veiligheid; 28-12-2026: + Handige sites, twee feestbanners en vier paginabanden (banden)
+  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 351);
   for (const i of ILLUSTRATIES.beelden) {
     assert.ok(existsSync(join(process.cwd(), "public", i.svg)), i.svg);
     assert.ok(existsSync(join(process.cwd(), "public", i.png)), i.png);
@@ -286,4 +286,20 @@ test("kerkconcert (02-12-2026): kerkelijke concertkoppen kiezen dit beeld, gewon
   for (const kop of ["Staking bij de SNCF", "Nieuwe regels voor de belasting op tweede woningen", "Gospel van de dag in de Assemblée"]) {
     assert.notEqual(kiesIllustratie(b(kop, "", "algemeen"), [], ILLUSTRATIES)?.id, "toerisme-kerkconcert-fr", kop);
   }
+});
+
+test("digitale veiligheid: echte koppen krijgen elk een eigen beeld (30-12-2026)", () => {
+  const koppen: [string, string, string, string][] = [
+    ["Boetes online betalen tijdelijk niet mogelijk", "Na een vermoedelijke cyberaanval is de site voor Franse verkeersboetes opgeschort.", "reizen en verkeer", "verkeer-boetesite-dicht-fr"],
+    ["Cyberaanvallen: gegevens gestolen, oplichters actief", "Na een hack bij een goudhandelaar bellen oplichters klanten als nepgendarmes.", "algemeen", "algemeen-nepagent-telefoon-fr"],
+    ["Cyberaanval bij Binnenlandse Zaken, boetesite dicht", "Ook een mailsysteem van het ministerie van Binnenlandse Zaken is getroffen.", "algemeen", "politiek-ministerie-op-slot-fr"],
+    ["Golf van cyberaanvallen treft Frankrijk", "Bedrijven, een ziekenhuis en mediasites zijn de afgelopen dagen gehackt.", "algemeen", "algemeen-serverruimte-alarm-fr"],
+    ["Datalek bij laboratoriumketen Cerballiance", "Een netwerk van 700 medische laboratoria waarschuwt patiënten.", "algemeen", "algemeen-laboratorium-datalek-fr"],
+    ["Datalek ziekenhuis Bordeaux treft bijna 4 miljoen mensen", "Het ziekenhuis waarschuwt patiënten voor verdachte berichten.", "algemeen", "algemeen-patientendossier-gelekt-fr"],
+  ];
+  for (const [kop, samenvatting, categorie, id] of koppen) assert.equal(kiesIllustratie({ kop, samenvatting, categorie: categorie as never }, [])?.id, id, kop);
+  // Gewoon nieuws over dezelfde winkels, ziekenhuizen en boetes krijgt nooit een hackplaatje.
+  const digitaal = new Set(ILLUSTRATIES.beelden.filter((i) => i.groep === "digitale veiligheid").map((i) => i.id));
+  for (const kop of ["Ziekenhuis Lyon opent nieuwe spoedafdeling voor patiënten", "Ikea opent winkel in Nice", "Leclerc verlaagt brandstofprijzen", "Laboratorium vindt nieuw medicijn", "Hogere boetes voor te hard rijden", "Minister van Binnenlandse Zaken bezoekt Calais"])
+    assert.ok(!digitaal.has(kiesIllustratie({ kop, samenvatting: "", categorie: "algemeen" as never }, [])!.id), kop);
 });
