@@ -64,6 +64,8 @@ export interface BerichtHerschreven {
   tekst: string;
   categorie: Bericht["categorie"];
   portemonnee: boolean;
+  /** Alleen meegeven als het model een oordeel gaf; ontbreekt = ongemoeid laten. */
+  digitaal?: boolean;
   status: Bericht["status"];
   blokkadeRedenen: string[];
   regelversie: number;
@@ -147,7 +149,7 @@ export interface Opslag {
   lezerszinnen(): Promise<Map<string, { hash: string; zin: string; titel?: string }>>;
   zetLezerszin(parameterId: string, hash: string, zin: string, titel?: string): Promise<void>;
   // lezen voor de API
-  berichten(opt: { categorie?: string; limiet: number; offset?: number; peil?: boolean; kanaal?: Kanaal }): Promise<OpgeslagenBericht[]>;
+  berichten(opt: { categorie?: string; limiet: number; offset?: number; peil?: boolean; digitaal?: boolean; kanaal?: Kanaal }): Promise<OpgeslagenBericht[]>;
   /** Redactie: één bericht ongeacht status of redactiebesluit (ook "weg"). */
   redactieBericht(id: string): Promise<OpgeslagenBericht | null>;
   /** Redactie: "weg" zetten of terughalen (null). Gooit MigratieOntbreekt zolang de migratie niet is toegepast. */
@@ -605,9 +607,9 @@ export class GeheugenOpslag implements Opslag {
   async berichtenVoorRedactie(sinds: string, limiet: number) {
     return this.berichtenLijst.filter((b) => b.gepubliceerdOp >= sinds).sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp)).slice(0, limiet).map((b) => ({ ...b, tekst: "" }));
   }
-  async berichten({ categorie, limiet, offset = 0, peil, kanaal }: { categorie?: string; limiet: number; offset?: number; peil?: boolean; kanaal?: Kanaal }) {
+  async berichten({ categorie, limiet, offset = 0, peil, digitaal, kanaal }: { categorie?: string; limiet: number; offset?: number; peil?: boolean; digitaal?: boolean; kanaal?: Kanaal }) {
     return this.berichtenLijst
-      .filter((b) => b.status === "gepubliceerd" && b.redactie !== "weg" && (!kanaal || leesKanalen(b.kanalen)[kanaal]) && (!categorie || b.categorie === categorie) && (!peil || groenePeil(b.peil.raakt).length > 0 || b.portemonnee === true))
+      .filter((b) => b.status === "gepubliceerd" && b.redactie !== "weg" && (!kanaal || leesKanalen(b.kanalen)[kanaal]) && (!categorie || b.categorie === categorie) && (!digitaal || b.digitaal === true) && (!peil || groenePeil(b.peil.raakt).length > 0 || b.portemonnee === true))
       .sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp))
       .slice(offset, offset + limiet);
   }
@@ -1065,7 +1067,7 @@ export class SupabaseOpslag implements Opslag {
         ...(metSoort ? { soort: soortVan({ soort: b.soort, regime: b.regime }) } : {}),
         ...(metSignaal ? { signaal: leesSignaal(b.signaal), signaal_beoordeeld: b.signaalBeoordeeld === true } : {}),
         sleutel: b.sleutel, kop: b.kop, samenvatting: b.samenvatting, tekst: b.tekst, categorie: b.categorie, score: b.score, regime: b.regime,
-        status: b.status, blokkade_redenen: b.blokkadeRedenen, beeld_url: b.beeldUrl, beeld_credit: b.beeldCredit ?? null, portemonnee: b.portemonnee === true, regelversie: b.regelversie ?? REGELVERSIE, peil_raakt: b.peil.raakt, peil_mogelijk_gewijzigd: b.peil.mogelijkGewijzigd,
+        status: b.status, blokkade_redenen: b.blokkadeRedenen, beeld_url: b.beeldUrl, beeld_credit: b.beeldCredit ?? null, portemonnee: b.portemonnee === true, digitaal: b.digitaal === true, regelversie: b.regelversie ?? REGELVERSIE, peil_raakt: b.peil.raakt, peil_mogelijk_gewijzigd: b.peil.mogelijkGewijzigd,
         model: process.env.NIEUWS_MODEL_SYNTHESE || null, gepubliceerd_op: b.gepubliceerdOp,
       }),
     });
@@ -1291,7 +1293,7 @@ export class SupabaseOpslag implements Opslag {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return;
     const patch = (extra: string, metSignaal = true) => this.vraag(`nv_berichten?id=eq.${id}${extra}`, {
       method: "PATCH", prefer: "return=minimal",
-      body: JSON.stringify({ ...(metSignaal && v.signaalBeoordeeld ? { signaal: leesSignaal(v.signaal), signaal_beoordeeld: true } : {}), kop: v.kop, samenvatting: v.samenvatting, tekst: v.tekst, categorie: v.categorie, portemonnee: v.portemonnee, status: v.status, blokkade_redenen: v.blokkadeRedenen, regelversie: v.regelversie, model: process.env.NIEUWS_MODEL_SYNTHESE || null }),
+      body: JSON.stringify({ ...(metSignaal && v.signaalBeoordeeld ? { signaal: leesSignaal(v.signaal), signaal_beoordeeld: true } : {}), kop: v.kop, samenvatting: v.samenvatting, tekst: v.tekst, categorie: v.categorie, portemonnee: v.portemonnee, ...(typeof v.digitaal === "boolean" ? { digitaal: v.digitaal } : {}), status: v.status, blokkade_redenen: v.blokkadeRedenen, regelversie: v.regelversie, model: process.env.NIEUWS_MODEL_SYNTHESE || null }),
     });
     // Een handmatig gecorrigeerd bericht wordt nooit overschreven (filter in de database, ook als het tussentijds is bewerkt).
     await this.metSignaal(
@@ -1338,8 +1340,8 @@ export class SupabaseOpslag implements Opslag {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return;
     await this.vraag(`nv_berichten?id=eq.${id}`, { method: "PATCH", prefer: "return=minimal", body: JSON.stringify({ beeld_url: url, beeld_credit: credit }) });
   }
-  async berichten({ categorie, limiet, offset = 0, peil, kanaal }: { categorie?: string; limiet: number; offset?: number; peil?: boolean; kanaal?: Kanaal }) {
-    const cat = categorie ? `&categorie=eq.${encodeURIComponent(categorie)}` : "";
+  async berichten({ categorie, limiet, offset = 0, peil, digitaal, kanaal }: { categorie?: string; limiet: number; offset?: number; peil?: boolean; digitaal?: boolean; kanaal?: Kanaal }) {
+    const cat = (categorie ? `&categorie=eq.${encodeURIComponent(categorie)}` : "") + (digitaal ? "&digitaal=eq.true" : "");
     // Lezers zien alleen groene koppelingen (besluit 26-11-2026): het filter eist een groene koppeling of portemonnee=true.
     // Valt de database over de syntaxis, dan het oude filter, met het groen-filter achteraf (groenePeil).
     const filterGroen = cat + (peil ? `&or=${encodeURIComponent('(peil_raakt.cs."[{\\"zekerheid\\":\\"groen\\"}]",portemonnee.eq.true)')}` : "");
@@ -1446,7 +1448,7 @@ function naarBericht(r: Rij): OpgeslagenBericht {
     redactie: r.redactie === "weg" ? "weg" : null, redactieOp: r.redactie_op ? String(r.redactie_op) : null, handmatigOp: r.handmatig_op ? String(r.handmatig_op) : null,
     id: String(r.id), kop: String(r.kop), samenvatting: String(r.samenvatting || ""), tekst: String(r.tekst || ""), categorie: r.categorie as OpgeslagenBericht["categorie"],
     score: Number(r.score), regime: r.regime as OpgeslagenBericht["regime"], status: r.status as OpgeslagenBericht["status"],
-    blokkadeRedenen: (r.blokkade_redenen as string[]) || [], beeldUrl: (r.beeld_url as string) || null, beeldCredit: (r.beeld_credit as OpgeslagenBericht["beeldCredit"]) || null, portemonnee: r.portemonnee === true, signaal: leesSignaal(r.signaal), signaalBeoordeeld: r.signaal_beoordeeld === true, regelversie: Number(r.regelversie ?? 1), peil, bronnen, gepubliceerdOp: String(r.gepubliceerd_op),
+    blokkadeRedenen: (r.blokkade_redenen as string[]) || [], beeldUrl: (r.beeld_url as string) || null, beeldCredit: (r.beeld_credit as OpgeslagenBericht["beeldCredit"]) || null, portemonnee: r.portemonnee === true, digitaal: r.digitaal === true, signaal: leesSignaal(r.signaal), signaalBeoordeeld: r.signaal_beoordeeld === true, regelversie: Number(r.regelversie ?? 1), peil, bronnen, gepubliceerdOp: String(r.gepubliceerd_op),
   };
 }
 

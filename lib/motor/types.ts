@@ -127,6 +127,8 @@ export interface Synthese {
   relevantie: number; // 0..100, oordeel van het model voor de lezer
   /** Concreet financieel gevolg voor de lezer (prijzen, belasting, uitkering, premies, kosten). */
   portemonnee?: boolean;
+  /** Digitale veiligheid: hack, datalek of digitale oplichting met een gevolg of waarschuwing voor de lezer (30-12-2026). */
+  digitaal?: boolean;
   /** Wetswijziging of kans voor het blok "Let op" in InfoPoche; null of ontbrekend = geen signaal. */
   signaal?: Signaal | null;
   /** Engelse zoekterm voor een foto (2 tot 4 woorden, een plek of situatie, geen personen). */
@@ -209,6 +211,8 @@ export interface Bericht {
   peil: PeilKoppeling;
   /** Raakt de portemonnee van de lezer (filter "€ Raakt uw portemonnee", naast de PEIL-koppeling). */
   portemonnee?: boolean;
+  /** Filter "Digitale veiligheid" (30-12-2026). */
+  digitaal?: boolean;
   /** Signaal voor InfoPoche (null = geen). */
   signaal?: Signaal | null;
   /** Is het signaal beoordeeld (door de synthese of de nalooprun)? Onderscheidt "nog niet beoordeeld" van "beoordeeld: null". */

@@ -16,8 +16,9 @@ export async function GET(req: Request) {
   if (kanaalRuw && !kanaal) return jsonAntwoord(req, { fout: "Onbekend kanaal." }, 400);
   const limiet = Math.max(1, Math.min(100, Number(u.searchParams.get("limiet")) || 20));
   const peil = ["1", "true"].includes((u.searchParams.get("peil") || "").toLowerCase());
+  const digitaal = ["1", "true"].includes((u.searchParams.get("digitaal") || "").toLowerCase());
   try {
-    const lijst = await opslag.berichten({ categorie, limiet, peil, kanaal });
+    const lijst = await opslag.berichten({ categorie, limiet, peil, digitaal, kanaal });
     // `uitleg` (16-12-2026, alleen toegevoegd): link naar France Politique, of null. Bij een storing daar is het overal null.
     const uitleg = await laadUitlegLinks(lijst);
     return jsonAntwoord(req, { aantal: lijst.length, berichten: lijst.map((b) => ({ ...publiekBericht(b, false), uitleg: uitleg.get(b.id) ?? null })) });

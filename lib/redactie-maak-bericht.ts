@@ -241,7 +241,7 @@ export async function maakBerichtUitTip(o: MaakOpties, tipId: string, link?: str
 
     const bericht: Bericht = {
       soort: regime, kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, score, regime, status,
-      blokkadeRedenen: uitslag.ok ? [] : uitslag.redenen, portemonnee: s.portemonnee === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true, beeldUrl, beeldCredit,
+      blokkadeRedenen: uitslag.ok ? [] : uitslag.redenen, portemonnee: s.portemonnee === true, digitaal: s.digitaal === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true, beeldUrl, beeldCredit,
       peil: koppeling, bronnen, gepubliceerdOp: new Date(nu).toISOString(), sleutel: c.sleutel, regelversie: REGELVERSIE,
     };
     const id = await opslag.slaBerichtOp(bericht);

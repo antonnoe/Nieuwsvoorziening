@@ -87,5 +87,7 @@ export function publiekBericht(b: OpgeslagenBericht, metTekst: boolean, wordtNag
     signaal: leesSignaal(b.signaal),
     // Toegevoegd 28-11-2026: PNG-url van een eigen illustratie (e-mail toont geen SVG); anders null.
     beeldPng: b.beeldCredit?.bron === "Illustratie" && b.beeldCredit.png ? b.beeldCredit.png : null,
+    // Toegevoegd 30-12-2026: filter "Digitale veiligheid".
+    digitaal: b.digitaal === true,
   };
 }

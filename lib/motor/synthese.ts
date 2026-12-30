@@ -28,7 +28,9 @@ Regels:
 
 10. signaal: ${DEFINITIE_SIGNAAL}
 
-Antwoord uitsluitend met JSON: {"publiceren":true,"kop":"","samenvatting":"","tekst":"","categorie":"","relevantie":0,"portemonnee":false,"signaal":null,"beeldZoektermen":["","",""]}`;
+digitaal: true alleen als het bericht in de kern gaat over een hack, een datalek of digitale oplichting (nepmails, valse sms'en, neptelefoontjes, valse websites) én de lezer er zelf door geraakt kan worden of er een waarschuwing voor hem in staat (gelekte klantgegevens, een overheidssite die daardoor dicht is, alert zijn op oplichters). Anders false: een hack zonder gevolg voor gewone mensen, cijfers of beleid over cyberveiligheid, een technische storing, of een advies over contant geld.
+
+Antwoord uitsluitend met JSON: {"publiceren":true,"kop":"","samenvatting":"","tekst":"","categorie":"","relevantie":0,"portemonnee":false,"signaal":null,"digitaal":false,"beeldZoektermen":["","",""]}`;
 
 /**
  * NL/BE-kijk (28-11-2026): alleen in de opdracht als het cluster een Nederlandse of Belgische bron heeft. Het model MAG (hoeft niet) een korte
@@ -68,7 +70,7 @@ export function leesSynthese(ruw: string): Synthese | null {
   // Voorrang voor onderwerpen die eigenaren van een woning in Frankrijk financieel raken (lijst: huiseigenaren.ts).
   const relevantie = huiseigenarenRelevantie(Math.max(0, Math.min(100, Math.round(Number(j.relevantie)))), `${kop} ${samenvatting}`);
   const beeldZoektermen = schoneZoektermen(Array.isArray(j.beeldZoektermen) ? j.beeldZoektermen : [j.beeldZoekterm]);
-  return { kop, samenvatting, tekst, categorie, relevantie: Number.isFinite(relevantie) ? relevantie : 0, portemonnee: j.portemonnee === true || String(j.portemonnee).toLowerCase() === "true", signaal: leesSignaal(j.signaal), beeldZoekterm: beeldZoektermen[0] || "", beeldZoektermen };
+  return { kop, samenvatting, tekst, categorie, relevantie: Number.isFinite(relevantie) ? relevantie : 0, portemonnee: j.portemonnee === true || String(j.portemonnee).toLowerCase() === "true", digitaal: j.digitaal === true || String(j.digitaal).toLowerCase() === "true", signaal: leesSignaal(j.signaal), beeldZoekterm: beeldZoektermen[0] || "", beeldZoektermen };
 }
 
 /**

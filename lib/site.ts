@@ -57,14 +57,14 @@ export interface Voorpagina {
   fout: boolean;
 }
 /** Pagina 1: 1 uitgelicht + 12 kaarten; daarna 12 kaarten per pagina. */
-export async function laadVoorpagina(opt: { categorie?: Categorie; peil?: boolean; pagina: number; opslag?: Opslag | null }): Promise<Voorpagina> {
+export async function laadVoorpagina(opt: { categorie?: Categorie; peil?: boolean; digitaal?: boolean; pagina: number; opslag?: Opslag | null }): Promise<Voorpagina> {
   const opslag = opt.opslag === undefined ? leesOpslag() : opt.opslag;
   if (!opslag) return { uitgelicht: null, kaarten: [], meer: false, fout: true };
   const eerste = opt.pagina <= 1;
   const offset = eerste ? 0 : 1 + PAGINA_GROOTTE * (opt.pagina - 1);
   const aantal = eerste ? 1 + PAGINA_GROOTTE : PAGINA_GROOTTE;
   try {
-    const lijst = await opslag.berichten({ categorie: opt.categorie, peil: opt.peil, limiet: aantal + 1, offset });
+    const lijst = await opslag.berichten({ categorie: opt.categorie, peil: opt.peil, digitaal: opt.digitaal, limiet: aantal + 1, offset });
     const meer = lijst.length > aantal;
     const deze = lijst.slice(0, aantal);
     return eerste ? { uitgelicht: deze[0] || null, kaarten: deze.slice(1), meer, fout: false } : { uitgelicht: null, kaarten: deze, meer, fout: false };
@@ -126,6 +126,23 @@ export async function laadActieveCategorieen(opslagIn?: Opslag | null, nu = Date
     return new Set(Object.entries(t).filter(([, n]) => n > 0).map(([c]) => c));
   } catch {
     return null;
+  }
+}
+
+/**
+ * Knop "Digitale veiligheid" (30-12-2026, keuze A): verborgen voor bezoekers tot de eigenaar hem heeft gezien en goedgekeurd.
+ * Het filter zelf werkt al via /?digitaal=1; op dat adres staat de knop er ook.
+ */
+export const DIGITAAL_KNOP_AAN = false;
+/** Is er de laatste 30 dagen een bericht voor de knop? Bij een storing: geen knop. */
+export async function heeftDigitaal(opslagIn?: Opslag | null, nu = Date.now()): Promise<boolean> {
+  const opslag = opslagIn === undefined ? leesOpslag() : opslagIn;
+  if (!opslag) return false;
+  try {
+    const b = (await opslag.berichten({ digitaal: true, limiet: 1 }))[0];
+    return Boolean(b && Date.parse(b.gepubliceerdOp) >= nu - 30 * 86400_000);
+  } catch {
+    return false;
   }
 }
 

@@ -133,7 +133,7 @@ test("publieke API: beeldPng achteraan voor illustraties, null voor foto's", () 
   assert.equal(p.beeldPng, "https://nieuws.infofrankrijk.com/illustraties/v-tol-fr.png");
   assert.equal(p.beeldUrl, r.url);
   assert.deepEqual(p.beeldCredit, r.credit);
-  assert.equal(Object.keys(p).at(-1), "beeldPng");
+  assert.equal(Object.keys(p).at(-1), "digitaal"); // beeldPng staat er vlak voor
   const f = publiekBericht({ ...basis, beeldUrl: "https://images.unsplash.com/a", beeldCredit: { bron: "Unsplash", maker: "M", makerUrl: "u", bronUrl: "b" } }, false) as Record<string, unknown>;
   assert.equal(f.beeldPng, null);
   assert.equal((publiekBericht(basis, false) as Record<string, unknown>).beeldPng, null);

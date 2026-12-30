@@ -367,7 +367,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
         const beeldCredit = beeld?.credit ?? null;
         const bericht: Bericht = {
           soort: regime, kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, score, regime, status,
-          blokkadeRedenen: uitslag.redenen, portemonnee: s.portemonnee === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true, beeldUrl, beeldCredit, peil: koppeling, bronnen, gepubliceerdOp: new Date(nu).toISOString(),
+          blokkadeRedenen: uitslag.redenen, portemonnee: s.portemonnee === true, digitaal: s.digitaal === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true, beeldUrl, beeldCredit, peil: koppeling, bronnen, gepubliceerdOp: new Date(nu).toISOString(),
           sleutel: hashId(c.items.map((i) => i.url).sort().join("|")), regelversie: REGELVERSIE,
         };
         const id = await o.opslag.slaBerichtOp(bericht);
@@ -414,7 +414,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
             const { s, uitslag } = await poortMetHerkansing(eerste, c, o.client, cfg);
             const goed = uitslag.ok && s.relevantie >= cfg.minRelevantie;
             v = {
-              kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, portemonnee: s.portemonnee === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true,
+              kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, portemonnee: s.portemonnee === true, digitaal: s.digitaal === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true,
               status: goed ? "gepubliceerd" : "concept",
               blokkadeRedenen: uitslag.ok ? (goed ? [] : [`herschrijven: relevantie ${s.relevantie} onder ${cfg.minRelevantie}`]) : uitslag.redenen,
               regelversie: REGELVERSIE,
