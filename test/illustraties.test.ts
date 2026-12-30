@@ -181,8 +181,8 @@ test("echte koppen kiezen de passende illustratie", () => {
 test("alle illustraties in de index hebben een bestaand svg- en png-bestand", async () => {
   const { existsSync } = await import("node:fs");
   const { join } = await import("node:path");
-  assert.equal(ILLUSTRATIES.beelden.length, 438); // 30-12-2026: + 12 dagelijks nieuws; 30-12-2026: + 18 extra dagbanners; 30-12-2026: + 32 dagbanners februari tot en met december; 30-12-2026: + 13 dagbanners januari; 30-12-2026: + 9 Digitale veiligheid; 28-12-2026: + Handige sites, twee feestbanners en vier paginabanden (banden)
-  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 438);
+  assert.equal(ILLUSTRATIES.beelden.length, 439); // 30-12-2026: + Saint-Sylvestre; 30-12-2026: + 12 dagelijks nieuws; 30-12-2026: + 18 extra dagbanners; 30-12-2026: + 32 dagbanners februari tot en met december; 30-12-2026: + 13 dagbanners januari; 30-12-2026: + 9 Digitale veiligheid; 28-12-2026: + Handige sites, twee feestbanners en vier paginabanden (banden)
+  assert.equal(new Set(ILLUSTRATIES.beelden.map((i) => i.id)).size, 439);
   for (const i of ILLUSTRATIES.beelden) {
     assert.ok(existsSync(join(process.cwd(), "public", i.svg)), i.svg);
     assert.ok(existsSync(join(process.cwd(), "public", i.png)), i.png);

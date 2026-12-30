@@ -6852,6 +6852,23 @@
    ]
   },
   {
+   "id": "toerisme-dag-saint-sylvestre-fr",
+   "categorie": "toerisme en evenementen",
+   "groep": "dagbanners",
+   "naam": "Saint-Sylvestre",
+   "beschrijving": "Oudejaarsavond: vuurwerk boven een besneeuwd dorp met de kerkklok op vijf voor twaalf, en binnen proosten vier mensen met champagne, oesters en een bûche onder de maretak. Dagbanner; brede band (904 x 200) zonder tekst, altijd heel tonen, nooit bijsnijden.",
+   "binding": "fr",
+   "formaat": "band",
+   "trefwoorden": [
+    "dagbanner saint-sylvestre"
+   ],
+   "svg": "/illustraties/toerisme-dag-saint-sylvestre-fr.svg",
+   "png": "/illustraties/toerisme-dag-saint-sylvestre-fr.png",
+   "dagen": [
+    "12-31"
+   ]
+  },
+  {
    "id": "economie-dag-soldes-winkelstraat-fr",
    "categorie": "economie en ondernemen",
    "groep": "dagbanners",
