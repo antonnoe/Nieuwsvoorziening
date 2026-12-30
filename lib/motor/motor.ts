@@ -20,7 +20,8 @@ import type { Opslag, RunRecord, PeilSignaalIn, OpgeslagenBericht, BerichtHersch
 import { laadPeil, peilKoppeling, type PeilOordeelLog } from "./peil";
 import { kwaliteitsPoort, type PoortUitslag } from "./poort";
 import { berekenScore, clusterRegime } from "./score";
-import { synthetiseer, systeemSynthese, bouwInvoer, leesSynthese } from "./synthese";
+import { synthetiseer, systeemSynthese, bouwInvoer, leesSynthese, namenRegel } from "./synthese";
+import { controleerFeiten, MAX_VERBETERRONDES, verbeterOpdracht } from "./feitencontrole";
 import { controleerBronnen } from "./bronnencontrole";
 import { verrijkMetArtikelen } from "./artikel";
 import { modelGoedkoop } from "./config";
@@ -79,7 +80,31 @@ export async function poortMetHerkansing(s: Synthese, c: Cluster, client: ModelC
       }
     } catch { /* eerste uitslag blijft staan */ }
   }
-  return { s, uitslag };
+  return uitslag.ok ? feitenMetVerbetering(s, c, client, cfg) : { s, uitslag };
+}
+
+/**
+ * Feitencontrole met hooguit MAX_VERBETERRONDES verbeteringen. Elke verbeterde versie gaat opnieuw door de poort en de controle. Kleine punten die na een
+ * verbetering overblijven houden het bericht niet tegen, een ernstige fout of een vreemde bron wel. Een modelfout gaat omhoog: dan wordt er niets geplaatst.
+ */
+async function feitenMetVerbetering(eerste: Synthese, c: Cluster, client: ModelClient, cfg: MotorConfig): Promise<{ s: Synthese; uitslag: PoortUitslag }> {
+  const invoer = bouwInvoer(c);
+  let s = eerste;
+  for (let ronde = 0; ; ronde++) {
+    const poort = kwaliteitsPoort(s, c, cfg);
+    let punten = poort.redenen, ernstig = poort.redenen;
+    if (poort.ok) {
+      const f = await controleerFeiten(s, c, client, invoer);
+      if (f.vreemd.length) return { s, uitslag: { ok: false, redenen: [`feitencontrole: bron past niet bij het bericht (${f.vreemd.map((n) => c.items[n - 1].titel.slice(0, 80)).join("; ")})`] } };
+      punten = f.fouten.map((x) => `"${x.citaat}": ${x.uitleg}`);
+      ernstig = f.fouten.filter((x) => x.ernst === "ernstig").map((x) => `feitencontrole: ${x.uitleg.slice(0, 200)}`);
+      if (!punten.length || (ronde > 0 && !ernstig.length)) return { s, uitslag: poort };
+    }
+    if (ronde >= MAX_VERBETERRONDES) return ernstig.length ? { s, uitslag: { ok: false, redenen: ernstig } } : { s, uitslag: poort };
+    const beter = leesSynthese(await client.tekst({ model: modelSynthese(), system: systeemSynthese(c), user: `${invoer}${namenRegel(c)}${verbeterOpdracht(s, punten)}`, maxTokens: 4000 }));
+    if (!beter) return { s, uitslag: { ok: false, redenen: ["feitencontrole: verbeteren niet gelukt"] } };
+    s = { ...eerste, kop: beter.kop, samenvatting: beter.samenvatting, tekst: beter.tekst };
+  }
 }
 
 /** De opgeslagen bronnen van een bericht als cluster (naam, originele kop, url, datum); de omschrijving is niet bewaard. */

@@ -18,6 +18,8 @@ export const klein = (antwoorden: (string | ((a: { system: string; user: string;
   return {
     aanroepen,
     async tekst(a) {
+      // De feitencontrole keurt in oudere tests alles goed; test/feitencontrole.test.ts toetst haar zelf.
+      if (a.system.startsWith("Je bent een strenge feitencontroleur")) return '{"fouten":[],"vreemde_bronnen":[]}';
       aanroepen.push({ system: a.system, user: a.user, model: a.model });
       const x = antwoorden[Math.min(n, antwoorden.length - 1)];
       n += 1;

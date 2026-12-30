@@ -62,6 +62,7 @@ function model(selectie: Antwoord, bevestig: Antwoord, rest: Antwoord = '{"groep
     selectie: () => aanroepen.filter((a) => a.system.startsWith("Je bent redacteur van een Nederlandstalige")).length,
     bevestig: () => aanroepen.filter((a) => a.system.startsWith("Je controleert of Franse overheidsberichten")).length,
     async tekst(a) {
+      if (a.system.startsWith("Je bent een strenge feitencontroleur")) return '{"fouten":[],"vreemde_bronnen":[]}';
       aanroepen.push({ system: a.system, user: a.user, model: a.model });
       const x = a.system.startsWith("Je bent redacteur van een Nederlandstalige") ? selectie : a.system.startsWith("Je controleert of Franse overheidsberichten") ? bevestig : rest;
       return typeof x === "function" ? x(a) : x;

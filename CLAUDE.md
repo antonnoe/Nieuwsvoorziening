@@ -332,3 +332,11 @@ Gemeten: in veel berichten stond een artikel als bron dat er niets mee te maken 
 ## Oude berichten met vreemde bronnen (30-12-2026, akkoord opdrachtgever)
 Oud materiaal: minstens twee echte bronnen (nieuw: drie). Van 42 berichten zijn 60 vreemde bronlinks weg, 13 berichten zonder tweede bron staan op `redactie = 'weg'`, 20 kregen de juiste bronnen en zijn gemarkeerd (regelversie 0) om opnieuw te schrijven. Reservekopie in tabel `nv_herstel_20261230` (RLS aan, geen beleid; mag na 31-01-2027 weg).
 - Gemarkeerde berichten: hooguit `MAX_GEMARKEERD_HERSCHRIJVEN_PER_RUN` (10) per run, vanzelf herschreven blijft 3. Een geplaatst gemarkeerd bericht verdwijnt niet op relevantie, wel als de poort faalt. Bij herschrijven gaat de korte omschrijving uit `nv_bron_items` mee. Test: `test/redactie.test.ts`.
+
+## Feitencontrole vóór plaatsing (30-12-2026, akkoord opdrachtgever)
+Gemeten in een generale repetitie met echte gegevens: de bronnencontrole haalde 104 van 107 bekende foute bronnen eruit, maar zonder feitencontrole zaten er 3 ernstige fouten in 14 berichten ("na protest" waar de bron "ondanks protest" zegt). Met controle: 0 ernstige in de 21 berichten die door alle controles kwamen, 19 kleine op 519 beweringen.
+- `lib/motor/feitencontrole.ts`, aangeroepen aan het eind van `poortMetHerkansing` (dus ook bij herschrijven en "Maak bericht"): een ander, sterker model (`NIEUWS_MODEL_CONTROLE`, standaard claude-opus-5-6) leest kop, samenvatting en tekst naast de bronnen. Fouten worden hooguit twee keer verbeterd, elke versie gaat opnieuw door poort en controle. Blijft er een ernstige fout of een vreemde bron, dan wordt het bericht niet geplaatst. Lukt de controle niet, dan ook niet (de items blijven open).
+- Kleine punten houden na een verbetering niet tegen. Relevantie en categorie komen altijd uit de eerste versie.
+- Poort: "volgens een bron", "een van de bronnen" en "in de bronnen" zijn meta-taal; een medium dat naar een domein heet (actu.fr) is in de bronvermeldingszin geen link.
+- Generale repetitie: tak `proef/generale-repetitie`, route `/api/proef` (alleen testomgeving, leest echt, schrijft alleen in tabel `nv_proef`). Nooit samenvoegen met main. Verandert er iets aan clusteren, bronnen of schrijven, draai hem dan eerst.
+- Test: `test/feitencontrole.test.ts`.

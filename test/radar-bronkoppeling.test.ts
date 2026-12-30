@@ -34,7 +34,7 @@ const NL_TITELS = new Map([[KERST.url, "Kerstuitkering 2026: bedrag en betaaldat
 type Antwoord = (a: { system: string; user: string }) => string;
 function model(f: Antwoord): ModelClient & { aanroepen: { system: string; user: string }[] } {
   const aanroepen: { system: string; user: string }[] = [];
-  return { aanroepen, async tekst(a) { aanroepen.push({ system: a.system, user: a.user }); return f(a); } };
+  return { aanroepen, async tekst(a) { if (a.system.startsWith("Je bent een strenge feitencontroleur")) return '{"fouten":[],"vreemde_bronnen":[]}'; aanroepen.push({ system: a.system, user: a.user }); return f(a); } };
 }
 /** Zoekt in de gebruikerstekst het id dat bij de regel met `deel` hoort. */
 const idVan = (user: string, deel: string) => user.split("\n").find((r) => r.includes(deel))!.split(" | ")[0];
