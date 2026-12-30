@@ -9,7 +9,7 @@ import type { MotorConfig } from "./config";
 export const META_ZINNEN = [
   "ik kreeg", "de tekst die ik", "beschikbare tekst", "is afgekapt", "het bericht noemt", "ik heb alleen", "geen details over",
   "de aangeleverde", "aangeleverde bron", "de bronnen die ik", "ik heb geen", "ik kan niet", "als ai", "als taalmodel",
-  "in de bron staat niet", "volgens de bronnen", "volgens de bron", "staat in de bronnen", "in de bronnen", "niet vermeld in de bron", "de koppen die", "bron 1", "bron 2", "bron 3", "publiceren=",
+  "in de bron staat niet", "volgens de bronnen", "volgens de bron", "staat in de bronnen", "in de bronnen", "een van de bronnen", "volgens een bron", "volgens een franse bron", "volgens een belgische bron", "niet vermeld in de bron", "de koppen die", "bron 1", "bron 2", "bron 3", "publiceren=",
 ];
 
 /** Namen van kranten, omroepen en persbureaus die nooit in kop of tekst horen. */
@@ -168,7 +168,9 @@ export function kwaliteitsPoort(s: Synthese, c: Cluster | null, cfg: Pick<MotorC
     for (const naam of gevonden) redenen.push(`krantennaam buiten bronnenblok: "${naam}"`);
   }
   if (bronvermeldingen > 1) redenen.push("krantennaam buiten bronnenblok: meer dan één bronvermeldingszin");
-  if (/https?:\/\/|www\.|\b[a-z0-9-]+\.(?:fr|nl|be|com|org|info|eu)\b/i.test(`${kop} ${samenvatting} ${tekst}`)) redenen.push("link of domeinnaam in tekst");
+  // Een medium dat zelf naar een domein heet (actu.fr) is als naam in de bronvermeldingszin geen link.
+  const zonderNamen = bronnenblok.filter((n) => /\.[a-z]{2,4}$/i.test(n)).reduce((t, n) => t.replace(new RegExp(`(?<![\\w./])${n.replace(/\./g, "\\.")}(?![\\w/])`, "gi"), ""), `${kop} ${samenvatting} ${tekst}`);
+  if (/https?:\/\/|www\.|\b[a-z0-9-]+\.(?:fr|nl|be|com|org|info|eu)\b/i.test(zonderNamen)) redenen.push("link of domeinnaam in tekst");
 
   // NL/BE-kijk: een alinea die begint met "In Nederland" of "In België" mag alleen bij een Nederlandse of Belgische bron in het cluster.
   if (!heeftNlBeBron(c) && tekst.split(/\n\s*\n/).some((a) => /^in (?:nederland|belgie)(?![a-z0-9])/.test(normaliseer(a.trim())))) redenen.push("alinea over Nederland of België zonder Nederlandse of Belgische bron");

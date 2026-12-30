@@ -54,3 +54,10 @@ test("leesFeiten: onbekende ernst telt als ernstig, onbekend bronnummer is onbru
   assert.equal(leesFeiten('{"fouten":[],"vreemde_bronnen":[4]}', 3), null);
   assert.equal(leesFeiten('{"publiceren":true}', 3), null);
 });
+import { kwaliteitsPoort } from "../lib/motor/poort";
+test("poort: actu.fr als naam in de bronvermeldingszin is geen link, een echt webadres wel; 'volgens een bron' mag niet", () => {
+  const t = (b: string) => kwaliteitsPoort({ ...s0, tekst: `${b} ${s0.tekst}` }, c, laadConfig()).redenen;
+  assert.deepEqual(t("Sud Ouest en actu.fr melden dat de regels nu gelden."), []);
+  assert.ok(t("Kijk op ameli.fr voor de regels.").some((r) => /link of domeinnaam/.test(r)));
+  assert.ok(t("Volgens één bron gelden de regels nu.").some((r) => /praat over invoer/.test(r)));
+});

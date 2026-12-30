@@ -45,7 +45,7 @@ async function ronde(client: ModelClient, vanaf: number) {
   }) as Opslag;
   const volg: ModelClient = { async tekst(a: ModelAanroep) { if (a.system.includes("eindredacteur")) { laatste = a.user.split("\n\nJe vorige versie")[0]; stappen.push("schrijf"); } if (a.system.startsWith("Je bent een strenge feiten")) { const r = await client.tekst(a); stappen.push(r.slice(0, 1500)); return r; } return client.tekst(a); } };
   const r = await draaiOogst({ opslag, client: volg });
-  await bewaar(`v2-ruw-${vanaf}`, { aantallen: r.aantallen, stappen: r.stappen, fouten: r.fouten, tegengehouden, berichten: uit.map((u) => ({ ...u, invoer: undefined })) });
+  await bewaar(`v3-ruw-${vanaf}`, { aantallen: r.aantallen, stappen: r.stappen, fouten: r.fouten, tegengehouden, berichten: uit.map((u) => ({ ...u, invoer: undefined })) });
   const controle = await Promise.all(uit.map(async (u) => {
     const b = u.bericht;
     try {
@@ -53,7 +53,7 @@ async function ronde(client: ModelClient, vanaf: number) {
       return { id: u.id, soort: u.soort, kop: b.kop, status: b.status, oordeel: haalJson(t) ?? t.slice(0, 300), invoerTekens: u.invoer.length };
     } catch (e) { return { id: u.id, kop: b.kop, fout: String(e).slice(0, 200) }; }
   }));
-  await bewaar(`v2-feiten-${vanaf}`, controle);
+  await bewaar(`v3-feiten-${vanaf}`, controle);
 }
 
 async function oud(client: ModelClient) {

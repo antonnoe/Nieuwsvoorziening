@@ -26,7 +26,7 @@ const tip = (o: Partial<RadarRij> = {}): RadarRij => ({
 const idVan = (user: string, deel: string) => user.split("\n").find((r) => r.includes(deel))!.split(" | ")[0];
 const model = (f: (a: { system: string; user: string }) => string): ModelClient & { aanroepen: { system: string; user: string }[] } => {
   const aanroepen: { system: string; user: string }[] = [];
-  return { aanroepen, async tekst(a) { aanroepen.push({ system: a.system, user: a.user }); return f(a); } };
+  return { aanroepen, async tekst(a) { if (a.system.startsWith("Je bent een strenge feitencontroleur")) return '{"fouten":[],"vreemde_bronnen":[]}'; aanroepen.push({ system: a.system, user: a.user }); return f(a); } };
 };
 const zoeker = () => model((a) => {
   if (a.system === SYSTEEM_RADAR_ZOEKTERMEN) return JSON.stringify({ zoektermen: ["taxe foncière", "hausse taxe foncière"] });
