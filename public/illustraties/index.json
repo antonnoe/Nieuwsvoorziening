@@ -2208,7 +2208,7 @@
    "categorie": "economie en ondernemen",
    "groep": "dagelijks leven",
    "naam": "Supermarkt",
-   "beschrijving": "Supermarktschappen met winkelwagen; boodschappen, prijzen.",
+   "beschrijving": "Supermarktschappen met winkelwagen; boodschappen, prijzen, teruggeroepen levensmiddelen.",
    "binding": "fr",
    "trefwoorden": [
     "supermarkt",
@@ -3888,7 +3888,7 @@
    "categorie": "reizen en verkeer",
    "groep": "openbaar vervoer en reizen",
    "naam": "Treinperron",
-   "beschrijving": "Perron met hogesnelheidstrein; treinen, SNCF.",
+   "beschrijving": "Perron met hogesnelheidstrein; treinen, SNCF, dienstregeling, treinkaartjes en tarieven.",
    "binding": "fr",
    "trefwoorden": [
     "trein",

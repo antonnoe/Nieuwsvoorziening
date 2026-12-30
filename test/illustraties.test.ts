@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ILLUSTRATIES, kiesIllustratie, illustratieResultaat, leesIllustraties, gaatOverNederland, type IllustratieLijst } from "../lib/motor/illustraties";
+import { ILLUSTRATIES, kiesIllustratie, illustratieResultaat, leesIllustraties, gaatOverNederland, NEUTRALE_BEELDEN, type IllustratieLijst } from "../lib/motor/illustraties";
 import { beeldResultaat, type BeeldGenerator } from "../lib/motor/beeld";
 import { maakUnsplashGenerator } from "../lib/motor/beeld-unsplash";
 import { CATEGORIEEN } from "../lib/motor/types";
@@ -116,14 +116,11 @@ test("Unsplash 403, 429 en zonder model: illustratie; recent wordt bijgewerkt", 
   assert.equal(r?.credit?.bron, "Illustratie");
 });
 
-test("minst recent gebruikt werkt door over meerdere berichten in een run", async () => {
+test("zonder model en zonder treffer: neutrale beelden om de beurt, nooit een willekeurig beeld uit de categorie", async () => {
   const recent: string[] = [];
-  const ids = new Set<string>();
-  const n = ILLUSTRATIES.beelden.filter((i) => i.categorie === "algemeen" && i.binding === "fr" && i.formaat !== "band").length;
-  for (let k = 0; k < n; k++) ids.add((await beeldResultaat({ kop: "Neutraal nieuws", samenvatting: "", categorie: "algemeen", recent }, null))!.url);
-  assert.equal(ids.size, n, "elk beeld één keer voor er hergebruik komt");
-  const extra = (await beeldResultaat({ kop: "Neutraal nieuws", samenvatting: "", categorie: "algemeen", recent }, null))!.url;
-  assert.ok(ids.has(extra), "daarna hergebruik");
+  const ids: string[] = [];
+  for (let k = 0; k < 6; k++) ids.push((await beeldResultaat({ kop: "Zomaar iets", samenvatting: "", categorie: "algemeen", recent }, null))!.url.replace(/^.*\/|\.svg$/g, ""));
+  assert.deepEqual(ids, [...NEUTRALE_BEELDEN, ...NEUTRALE_BEELDEN]);
 });
 
 test("publieke API: beeldPng achteraan voor illustraties, null voor foto's", () => {

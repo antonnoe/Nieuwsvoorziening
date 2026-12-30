@@ -70,7 +70,7 @@ function basisUrl(): string {
   return (process.env.NIEUWS_BASIS_URL || "https://nieuws.infofrankrijk.com").replace(/\/+$/, "");
 }
 
-/** Aantal nieuwste zichtbare berichten waarvan de illustratie bij een nieuwe keuze hard wordt uitgesloten (besluit 28-11-2026: geen dubbelen op de eerste pagina). */
+/** Aantal nieuwste zichtbare berichten waarvan het beeld liever niet terugkomt. Sinds 30-12-2026 in de motor alleen een voorkeur tussen beelden die passen (`kiesAfwisselend`); `kiesIllustratie` zelf sluit ze nog hard uit. */
 export const HARDE_UITSLUITING = 13;
 
 export const pad = (u: string) => {
@@ -157,7 +157,7 @@ export function kiesIllustratie(b: IllustratieInvoer, recent: string[] = [], lij
 export const MAX_MODEL_KANDIDATEN = 12;
 
 /**
- * Kandidaten voor de modelkeuze (besluit 28-11-2026): de 12 hoogste op trefwoordscore (inclusief Nederland-voorrang, score > 0);
+ * De best passende beelden op trefwoorden (sinds 30-12-2026 alleen nog voor de keuzelijst van de redactie; het model krijgt de hele beeldbank): de 12 hoogste op trefwoordscore (inclusief Nederland-voorrang, score > 0);
  * zijn het er minder dan 12, dan aangevuld met beelden uit de eigen categorie van het bericht (zelfde volgorde-regels).
  */
 export function modelKandidaten(b: IllustratieInvoer, recent: string[] = [], lijst: IllustratieLijst = ILLUSTRATIES, uitsluit?: string[]): Illustratie[] {
@@ -178,35 +178,75 @@ export function modelKandidaten(b: IllustratieInvoer, recent: string[] = [], lij
   }
 }
 
-const SYSTEEM_KEUZE = `Je kiest een illustratie bij een nieuwsbericht over Frankrijk. Je krijgt kop en samenvatting en een genummerde lijst met beelden (id, naam, beschrijving, binding).
-Kies het beeld dat het onderwerp van het bericht het best verbeeldt, liefst letterlijk het onderwerp. Gaat het bericht over Nederlanders of Belgen, kies dan een beeld met binding nl als dat past. Een beeld dat een ander onderwerp suggereert (bijvoorbeeld een markt bij honger in Afrika) is fout: kies dan liever een neutraler beeld dat wel klopt.
-Antwoord uitsluitend met JSON: {"id":"..."}`;
+/** Zo dicht bij elkaar (berichten ernaast in de lijst) liever niet hetzelfde beeld, zolang er een ander beeld is dat ook past. */
+export const VLAK_NAAST = 3;
+/** Neutrale beelden (de krant op tafel, de radio, bladen): zeggen alleen "nieuws" en suggereren geen ander onderwerp. Voor als niets past. */
+export const NEUTRALE_BEELDEN = ["algemeen-krantenstapel-fr", "algemeen-radio-fr", "algemeen-tijdschrift-fr"];
+/** Religieuze beelden (besluit 02-12-2026): nooit bij nieuws over bijvoorbeeld laïcité, alleen als een van hun smalle trefwoorden in het bericht staat. */
+const ALLEEN_MET_TREFWOORD = new Set(["toerisme-kerststal-santons-fr", "toerisme-processie-straat-fr"]);
+
+const opdrachten = new WeakMap<IllustratieLijst, string>();
+/** De vaste opdracht met de HELE beeldbank (30-12-2026). Altijd dezelfde tekst, dus binnen een ronde uit de prompt cache. */
+export function beeldOpdracht(lijst: IllustratieLijst = ILLUSTRATIES): string {
+  let t = opdrachten.get(lijst);
+  if (!t) {
+    const regels = lijst.beelden.filter((i) => i.formaat !== "band").map((i) => `${i.id} | ${i.naam} | ${i.beschrijving || "-"}`).join("\n");
+    t = `Je kiest een illustratie bij een nieuwsbericht over Frankrijk. Je krijgt kop en samenvatting. Hieronder staat de hele beeldbank: id | naam | wat erop staat en waar het bij past. Een id op -nl of -be hoort bij Nederlanders of Belgen.
+
+Bepaal eerst in een paar woorden het hoofdonderwerp. Noem daarna alle beelden die daar echt bij passen, het beste eerst, hooguit 5. Een beeld past als een lezer die de naam van het beeld onder de kop ziet meteen het verband begrijpt: het toont het onderwerp zelf, of de plek, de dienst of het voorwerp waar het bericht om draait.
+- Ga uit van het hoofdonderwerp, niet van een bijzaak. Teruggeroepen eten gaat over eten en winkels, niet over de dokter die je bij klachten belt. Duurdere treinkaartjes gaan over de trein, niet over wegverkeer.
+- Een beeld dat een ander onderwerp of een andere dienst suggereert past nooit, ook niet als het uit dezelfde hoek komt: geen kerstmarkt bij koopjes, geen belastingkantoor bij een ziekte, geen beurs bij contant geld.
+- Een beroep, stad, land of gebouw past alleen als het bericht daarover gaat.
+- Eén goed beeld is genoeg, vul niet aan. Past er niets, geef dan een lege lijst: er komt dan een neutraal beeld.
+Antwoord uitsluitend met JSON: {"onderwerp":"","passend":["id"]}
+
+BEELDBANK
+${regels}`;
+    opdrachten.set(lijst, t);
+  }
+  return t;
+}
 
 /**
- * Kiest een illustratie met het goedkope model uit de kandidaten (max 1 aanroep). Bij een modelfout, een ongeldig antwoord
- * (id niet in de lijst) of zonder client: de trefwoordkeuze. `keuze` zegt hoe het beeld gekozen is.
+ * Afwisseling, alleen tussen beelden die passen (beste eerst): het eerste dat niet bij de 13 nieuwste berichten staat, anders het langst geleden gebruikte
+ * dat niet vlak ernaast staat, anders gewoon een herhaling. Een herhaling is altijd beter dan een beeld dat iets anders suggereert.
+ */
+export function kiesAfwisselend(passend: Illustratie[], recent: string[], vlak: string[] = recent.slice(0, VLAK_NAAST)): Illustratie | null {
+  const paden = recent.map(pad), naast = new Set(vlak.map(pad));
+  const plek = (i: Illustratie) => { const n = paden.indexOf(pad(i.svg)); return n < 0 ? Infinity : n; };
+  const vrij = passend.filter((i) => !naast.has(pad(i.svg)));
+  return vrij.find((i) => plek(i) >= HARDE_UITSLUITING) ?? (vrij.length ? vrij : passend).reduce<Illustratie | null>((m, i) => (!m || plek(i) > plek(m) ? i : m), null);
+}
+
+/**
+ * Kiest een illustratie (hooguit 1 aanroep van het goedkope model, over de hele beeldbank). `keuze`: "model", "neutraal" (het model vond niets passends)
+ * of "trefwoord" (geen model of een onbruikbaar antwoord; stap 6b probeert het later opnieuw). `vlak` zijn de beelden die direct naast dit bericht staan.
  */
 export async function kiesIllustratieMetModel(
-  b: IllustratieInvoer, client: ModelClient | null, recent: string[] = [], lijst: IllustratieLijst = ILLUSTRATIES, uitsluit?: string[],
-): Promise<{ illustratie: Illustratie; keuze: "model" | "trefwoord" } | null> {
+  b: IllustratieInvoer, client: ModelClient | null, recent: string[] = [], lijst: IllustratieLijst = ILLUSTRATIES, vlak?: string[],
+): Promise<{ illustratie: Illustratie; keuze: "model" | "trefwoord" | "neutraal" } | null> {
+  const bruikbaar = lijst.beelden.filter((i) => i.formaat !== "band");
+  const { kandidaten } = maakKandidaten(b, recent, lijst, []);
+  const score = new Map(kandidaten.map((k) => [k.i, k.s]));
+  const neutraal = () => kiesAfwisselend(NEUTRALE_BEELDEN.flatMap((id) => bruikbaar.find((i) => i.id === id) ?? []), recent, vlak);
   const terugval = () => {
-    const i = kiesIllustratie(b, recent, lijst, uitsluit);
+    // Zonder model telt alleen een trefwoord in de kop (2 punten); één los woord in de samenvatting zegt te weinig.
+    const top = Math.max(0, ...kandidaten.map((k) => k.s));
+    const beste = top >= 2 ? kiesIllustratie(b, recent, lijst, []) : null;
+    const i = beste ? kiesAfwisselend([beste, ...kandidaten.filter((k) => k.s === top && k.i !== beste).map((k) => k.i)], recent, vlak) : neutraal() ?? kiesIllustratie(b, recent, lijst, []);
     return i ? { illustratie: i, keuze: "trefwoord" as const } : null;
   };
-  if (!client) return terugval();
+  if (!client || !bruikbaar.length) return terugval();
   try {
-    const kand = modelKandidaten(b, recent, lijst, uitsluit);
-    if (!kand.length) return terugval();
-    const regels = kand.map((i, n) => `${n + 1}. id: ${i.id} | naam: ${i.naam} | beschrijving: ${i.beschrijving || "-"} | binding: ${i.binding}`).join("\n");
-    const antw = await client.tekst({
-        label: "beeld",
-      model: modelGoedkoop(), maxTokens: 60, system: SYSTEEM_KEUZE,
-      user: `Kop: ${b.kop}\nSamenvatting: ${b.samenvatting}\n\nBeelden:\n${regels}`,
-    });
-    const j = haalJson<{ id?: unknown }>(antw);
-    const id = typeof j?.id === "string" ? j.id.trim() : "";
-    const gekozen = id ? kand.find((i) => i.id === id) : undefined;
-    return gekozen ? { illustratie: gekozen, keuze: "model" } : terugval();
+    const antw = await client.tekst({ label: "beeld", model: modelGoedkoop(), maxTokens: 250, system: beeldOpdracht(lijst), user: `Kop: ${b.kop}\nSamenvatting: ${b.samenvatting}`, bewaar: "systeem" });
+    const ids = haalJson<{ passend?: unknown }>(antw)?.passend;
+    if (!Array.isArray(ids)) return terugval();
+    const bekend = [...new Set(ids)].flatMap((id) => bruikbaar.find((i) => i.id === id) ?? []);
+    if (ids.length && !bekend.length) return terugval();
+    const gekozen = kiesAfwisselend(bekend.filter((i) => !ALLEEN_MET_TREFWOORD.has(i.id) || (score.get(i) ?? 0) > 0).slice(0, 5), recent, vlak);
+    if (gekozen) return { illustratie: gekozen, keuze: "model" };
+    const n = neutraal();
+    return n ? { illustratie: n, keuze: "neutraal" } : terugval();
   } catch {
     return terugval();
   }
@@ -223,9 +263,9 @@ export function illustratieResultaat(b: IllustratieInvoer, recent: string[] = []
   };
 }
 
-/** Als `illustratieResultaat`, maar met de modelkeuze (`kiesIllustratieMetModel`); `credit.keuze` is "model" of "trefwoord". */
-export async function illustratieResultaatMetModel(b: IllustratieInvoer, client: ModelClient | null, recent: string[] = [], lijst: IllustratieLijst = ILLUSTRATIES, uitsluit?: string[]): Promise<{ url: string; credit: BeeldCredit } | null> {
-  const k = await kiesIllustratieMetModel(b, client, recent, lijst, uitsluit);
+/** Als `illustratieResultaat`, maar met de modelkeuze (`kiesIllustratieMetModel`); `credit.keuze` is "model", "neutraal" of "trefwoord". */
+export async function illustratieResultaatMetModel(b: IllustratieInvoer, client: ModelClient | null, recent: string[] = [], lijst: IllustratieLijst = ILLUSTRATIES, vlak?: string[]): Promise<{ url: string; credit: BeeldCredit } | null> {
+  const k = await kiesIllustratieMetModel(b, client, recent, lijst, vlak);
   if (!k) return null;
   const i = k.illustratie;
   const basis = basisUrl();
@@ -247,19 +287,21 @@ export function illustratieMetId(id: string, lijst: IllustratieLijst = ILLUSTRAT
 }
 
 /**
- * Dubbelen op de eerste pagina: `berichten` zijn de nieuwste zichtbare berichten (nieuwste eerst). Geeft per beeld dat al bij een
- * nieuwer bericht staat het oudere bericht terug, tenzij dat een handmatige keuze heeft (redactie of getekend); dan het nieuwere,
+ * Dubbelen vlak naast elkaar: `berichten` zijn de nieuwste zichtbare berichten (nieuwste eerst). Geeft per beeld dat al bij een
+ * nieuwer bericht binnen VLAK_NAAST plaatsen staat het oudere bericht terug, tenzij dat een handmatige keuze heeft (redactie of getekend); dan het nieuwere,
  * tenzij dat ook handmatig is. Alleen eigen illustraties (Unsplash-foto's worden elders ontdubbeld).
  */
 export function dubbeleBeelden<T extends { id: string; beeldUrl: string | null; beeldCredit?: BeeldCredit | null }>(berichten: T[]): T[] {
   const handmatig = (b: T) => b.beeldCredit?.keuze === "redactie" || b.beeldCredit?.keuze === "getekend";
-  const eerste = new Map<string, T>();
+  const vorige = new Map<string, { b: T; n: number }>();
   const uit: T[] = [];
-  for (const b of berichten) {
+  for (const [n, b] of berichten.entries()) {
     if (!b.beeldUrl || b.beeldCredit?.bron !== "Illustratie") continue;
     const p = pad(b.beeldUrl);
-    const voor = eerste.get(p);
-    if (!voor) { eerste.set(p, b); continue; }
+    const eerder = vorige.get(p);
+    vorige.set(p, { b, n });
+    if (!eerder || n - eerder.n > VLAK_NAAST) continue;
+    const voor = eerder.b;
     const kies = !handmatig(b) ? b : !handmatig(voor) ? voor : null;
     if (kies && !uit.includes(kies)) uit.push(kies);
   }

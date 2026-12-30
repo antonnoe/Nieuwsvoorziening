@@ -33,3 +33,8 @@ const metE = (b: string) => (/ees$/i.test(b) ? `${b.slice(0, -3)}ese` : `${b}e`)
 export function herstelKop(tekst: string): string {
   return String(tekst ?? "").replace(RE, (m, bijv: string, spatie: string, woord: string) => (isDeWoord(woord) ? `${metE(bijv)}${spatie}${woord}` : m));
 }
+
+/** Haalt een gevoelswoord midden in of aan het eind van een nieuwe kop weg ("komt er eindelijk"). Aan het begin of tussen aanhalingstekens niet: dan klopt de zin niet meer of is het een citaat. */
+export function zonderMening(kop: string): string {
+  return kop.replace(/(?<=[A-Za-zÀ-ÿ0-9,]) (?:eindelijk|helaas|gelukkig)(?=[ .:,!?]|$)/g, "").trim();
+}

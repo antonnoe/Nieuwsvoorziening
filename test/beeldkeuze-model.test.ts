@@ -15,9 +15,9 @@ const VN = {
 };
 const HULP = "natuur-voedselhulp-zakken-fr";
 const KOM = "natuur-lege-kom-droog-land-fr";
-const nepClient = (antwoord: string | (() => string)): ModelClient & { n: number; laatste: string } => ({
-  n: 0, laatste: "",
-  async tekst(a) { this.n += 1; this.laatste = a.user; return typeof antwoord === "function" ? antwoord() : antwoord; },
+const nepClient = (antwoord: string | (() => string)): ModelClient & { n: number; laatste: string; opdracht: string } => ({
+  n: 0, laatste: "", opdracht: "",
+  async tekst(a) { this.n += 1; this.laatste = a.user; this.opdracht = a.system; return typeof antwoord === "function" ? antwoord() : antwoord; },
 });
 
 test("VN-honger: de kandidatenlijst (max 12) bevat voedselhulp of lege kom", () => {
@@ -27,21 +27,22 @@ test("VN-honger: de kandidatenlijst (max 12) bevat voedselhulp of lege kom", () 
   assert.ok(k.some((i) => i.id === HULP || i.id === KOM));
 });
 
-test("nep-model kiest een geldig id: dat beeld, keuze model, max 1 aanroep, lijst met id/naam/beschrijving/binding", async () => {
-  const c = nepClient(`{"id":"${HULP}"}`);
+test("nep-model kiest een geldig id: dat beeld, keuze model, max 1 aanroep, de hele beeldbank in de opdracht", async () => {
+  const c = nepClient(`{"onderwerp":"honger","passend":["${HULP}"]}`);
   const r = await kiesIllustratieMetModel(VN, c, []);
   assert.equal(r?.illustratie.id, HULP);
   assert.equal(r?.keuze, "model");
   assert.equal(c.n, 1);
-  assert.match(c.laatste, /id: natuur-voedselhulp-zakken-fr \| naam: Voedselhulp \| beschrijving: .+ \| binding: fr/);
-  const res = await illustratieResultaatMetModel(VN, nepClient(`{"id":"${KOM}"}`), []);
+  assert.match(c.opdracht, /natuur-voedselhulp-zakken-fr \| Voedselhulp \| .+/);
+  assert.ok(ILLUSTRATIES.beelden.every((i) => c.opdracht.includes(`${i.id} |`) === (i.formaat !== "band")), "de hele beeldbank, geen banden");
+  const res = await illustratieResultaatMetModel(VN, nepClient(`{"passend":["${KOM}"]}`), []);
   assert.equal(res?.credit.keuze, "model");
   assert.match(res!.url, new RegExp(`${KOM}\\.svg$`));
 });
 
 test("onzin-id, modelfout of geen client: trefwoordterugval", async () => {
   const verwacht = kiesIllustratie(VN, [])!.id;
-  for (const c of [nepClient('{"id":"bestaat-niet"}'), nepClient("geen json"), nepClient(() => { throw new Error("stuk"); }), null]) {
+  for (const c of [nepClient('{"passend":["bestaat-niet"]}'), nepClient("geen json"), nepClient(() => { throw new Error("stuk"); }), null]) {
     const r = await kiesIllustratieMetModel(VN, c, []);
     assert.equal(r?.keuze, "trefwoord");
     assert.equal(r?.illustratie.id, verwacht);
@@ -58,7 +59,7 @@ test("standaardstand: geen Unsplash-aanroep (nep-fetch faalt bij aanroep)", asyn
       if (g === undefined) delete process.env.BEELD_GENERATOR; else process.env.BEELD_GENERATOR = g;
       assert.equal(actieveGenerator(), null, `generator ${g}`);
     }
-    const r = await beeldResultaat({ ...VN, client: nepClient(`{"id":"${HULP}"}`) }, actieveGenerator());
+    const r = await beeldResultaat({ ...VN, client: nepClient(`{"onderwerp":"honger","passend":["${HULP}"]}`) }, actieveGenerator());
     assert.equal(r?.credit?.bron, "Illustratie");
     process.env.BEELD_BRON = "unsplash";
     assert.ok(actieveGenerator(), "met BEELD_BRON=unsplash wel actief");
@@ -85,8 +86,8 @@ test("stap 6b: vervangt Unsplash en illustratie zonder keuze model; laat keuze m
     bericht("w", { bron: "Unsplash", maker: "M" }, { redactie: "weg" }),
     bericht("oud", { bron: "Unsplash", maker: "M" }, { gepubliceerdOp: new Date(Date.now() - 40 * 864e5).toISOString() }),
   );
-  // Het nep-model kiest steeds de eerste kandidaat uit zijn lijst; wat al bij een nieuw bericht staat valt door de harde uitsluiting af.
-  const client: ModelClient = { async tekst(a) { return `{"id":"${(a.user.match(/id: (\S+) \|/) || [])[1]}"}`; } };
+  // Het nep-model noemt steeds dezelfde drie passende beelden: de keuze wisselt daartussen.
+  const client: ModelClient = { async tekst() { return JSON.stringify({ passend: [HULP, KOM, "natuur-droogte-akker-fr"] }); } };
   const geenWeb = (async () => { throw new Error("geen web"); }) as unknown as typeof fetch;
   const r = await draaiOogst({ opslag, client, config: laadConfig(), bronnen: [], fetchFn: geenWeb, peil: [], generator: null });
   const per = (id: string) => opslag.berichtenLijst.find((b) => b.id === id)!;

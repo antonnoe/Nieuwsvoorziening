@@ -84,6 +84,8 @@ test("dubbeleBeelden: het oudere bericht van een paar, tenzij handmatig; foto's 
   assert.deepEqual(dubbeleBeelden([nieuw, oudHand]).map((b) => b.id), ["nieuw"], "handmatig oud blijft, het nieuwere wijkt");
   const nieuwGetekend = bericht("nieuw", "x", cred("getekend"), 1);
   assert.deepEqual(dubbeleBeelden([nieuwGetekend, oudHand]), []);
+  const ander = (n: number) => bericht(`x${n}`, `y${n}`, cred("model"), 2);
+  assert.deepEqual(dubbeleBeelden([nieuw, ander(1), ander(2), ander(3), oud]), [], "vier plaatsen verder is een herhaling goed");
   const foto = bericht("f", "x", { bron: "Unsplash", maker: "M" }, 6);
   assert.deepEqual(dubbeleBeelden([nieuw, foto]), []);
   assert.equal(pad("https://a.test/x.svg?w=1"), "/x.svg");
@@ -98,7 +100,7 @@ test("stap 6b herkiest een bestaand dubbel op de voorpagina; handmatige keuzes e
     bericht("d", "algemeen-arc-de-triomphe-fr", cred("redactie"), 4), // handmatig dubbel: blijft
   );
   const geenWeb = (async () => { throw new Error("geen web"); }) as unknown as typeof fetch;
-  const r = await draaiOogst({ opslag, client: { async tekst() { return "{}"; } }, config: laadConfig(), bronnen: [], fetchFn: geenWeb, peil: [], generator: null });
+  const r = await draaiOogst({ opslag, client: { async tekst() { return '{"passend":["algemeen-apotheek-fr","algemeen-huisarts-fr"]}'; } }, config: laadConfig(), bronnen: [], fetchFn: geenWeb, peil: [], generator: null });
   const per = (id: string) => opslag.berichtenLijst.find((x) => x.id === id)!;
   assert.equal(per("a").beeldUrl, "https://nieuws.infofrankrijk.com/illustraties/algemeen-apotheek-fr.svg");
   assert.notEqual(pad(per("b").beeldUrl!), "/illustraties/algemeen-apotheek-fr.svg");
@@ -108,6 +110,16 @@ test("stap 6b herkiest een bestaand dubbel op de voorpagina; handmatige keuzes e
   assert.equal(r.aantallen.beeldDubbelHersteld, 1);
   const urls = (await opslag.berichten({ limiet: 13 })).map((x) => pad(x.beeldUrl!));
   assert.equal(new Set(urls).size - 1, 2, "alleen het handmatige paar blijft dubbel");
+});
+
+test("stap 6b: vindt het model geen ander passend beeld, dan blijft de herhaling staan", async () => {
+  for (const antwoord of ['{"passend":["algemeen-apotheek-fr"]}', '{"passend":[]}', "{}"]) {
+    const opslag = new GeheugenOpslag();
+    opslag.berichtenLijst.push(bericht("a", "algemeen-apotheek-fr", cred("model"), 1), bericht("b", "algemeen-apotheek-fr", cred("model"), 2));
+    const r = await draaiOogst({ opslag, client: { async tekst() { return antwoord; } }, config: laadConfig(), bronnen: [], fetchFn: (async () => { throw new Error("geen web"); }) as unknown as typeof fetch, peil: [], generator: null });
+    assert.equal(r.aantallen.beeldDubbelHersteld, 0, antwoord);
+    assert.ok(opslag.berichtenLijst.every((x) => x.beeldUrl!.endsWith("algemeen-apotheek-fr.svg")), antwoord);
+  }
 });
 
 test("recenteBeeldUrls telt berichten met redactie weg niet mee", async () => {

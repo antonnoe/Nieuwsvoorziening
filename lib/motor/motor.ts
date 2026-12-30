@@ -9,7 +9,7 @@ import { oogstBronnen, type OogstBronResultaat } from "./feeds";
 import { schoneZoektermen, beeldResultaat, fotoSleutel, type BeeldGenerator, actieveGenerator } from "./beeld";
 import "./beeld-unsplash";
 import { lijkendeKoppen, nieuweItems, isVervolg, MAX_VERVOLG_PER_RUN } from "./vervolg";
-import { illustratieResultaatMetModel, dubbeleBeelden, pad, HARDE_UITSLUITING } from "./illustraties";
+import { illustratieResultaatMetModel, dubbeleBeelden, pad, HARDE_UITSLUITING, VLAK_NAAST } from "./illustraties";
 
 /** Stap 6b: hooguit zoveel dubbele illustraties op de eerste pagina per run herkiezen. */
 export const MAX_DUBBEL_HERSTELLEN_PER_RUN = 3;
@@ -21,7 +21,7 @@ import { laadPeil, peilKoppeling, type PeilOordeelLog } from "./peil";
 import { kwaliteitsPoort, type PoortUitslag } from "./poort";
 import { berekenScore, clusterRegime } from "./score";
 import { synthetiseer, systeemSynthese, bouwInvoer, leesSynthese, namenRegel } from "./synthese";
-import { controleerFeiten, FEITEN_OPEN, MAX_VERBETERRONDES, MAX_VORMRONDES, verbeterOpdracht } from "./feitencontrole";
+import { controleerFeiten, FEITEN_OPEN, MAX_VERBETERRONDES, MAX_VORMRONDES, pasTaalToe, verbeterOpdracht } from "./feitencontrole";
 import { controleerBronnen } from "./bronnencontrole";
 import { verrijkMetArtikelen } from "./artikel";
 import { modelGoedkoop } from "./config";
@@ -109,7 +109,10 @@ export async function feitenMetVerbetering(eerste: Synthese, c: Cluster, client:
     } else {
       const f = await controleerFeiten(s, c, client, invoer);
       if (f.vreemd.length) return { s, uitslag: { ok: false, redenen: [`feitencontrole: bron past niet bij het bericht (${f.vreemd.map((n) => c.items[n - 1].titel.slice(0, 80)).join("; ")})`] } };
-      punten = f.fouten.map((x) => `"${x.citaat}": ${x.uitleg}`);
+      // Taalpunten verbetert de code zelf met de woorden van de controleur: geen extra modelaanroep. Alleen wat zo niet lukt gaat mee in een verbeterronde.
+      const taal = pasTaalToe(s, f.fouten, (x) => kwaliteitsPoort(x, c, cfg).ok);
+      s = taal.s;
+      punten = taal.over.map((x) => `"${x.citaat}": ${x.uitleg}`);
       const ernstig = f.fouten.filter((x) => x.ernst === "ernstig").map((x) => `feitencontrole: ${x.uitleg.slice(0, 200)}`);
       if (!punten.length || (feitRondes + vormRondes > 0 && !ernstig.length)) return { s, uitslag: poort };
       if (feitRondes >= MAX_VERBETERRONDES) return { s, uitslag: { ok: false, redenen: ernstig } };
@@ -551,7 +554,8 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
           if (!tijdOver()) break;
           try {
             const r = await illustratieResultaatMetModel({ kop: b.kop, samenvatting: b.samenvatting, categorie: b.categorie }, o.client, recent);
-            if (!r) continue;
+            // Zonder modelkeuze blijft een bestaande illustratie staan; de volgende ronde probeert het opnieuw.
+            if (!r || (r.credit.keuze === "trefwoord" && b.beeldUrl && b.beeldCredit?.bron === "Illustratie")) continue;
             await o.opslag.zetBeeld(b.id, r.url, r.credit);
             recent.unshift(r.url);
             herkozen += 1;
@@ -560,16 +564,17 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
           }
         }
         aantallen.beeldHerkozen = herkozen;
-        // Dubbelen op de eerste pagina (besluit 28-11-2026): dezelfde illustratie bij twee van de 13 nieuwste zichtbare berichten.
-        // Het oudere bericht krijgt een nieuwe keuze met de andere 12 als harde uitsluiting; handmatige keuzes blijven staan.
+        // Dezelfde illustratie vlak naast elkaar (VLAK_NAAST) bij de 13 nieuwste berichten: het oudere bericht krijgt een ander beeld, maar alleen als
+        // het model er nog een vindt dat ook past. Anders blijft de herhaling staan (30-12-2026). Handmatige keuzes blijven staan.
         let dubbelHersteld = 0;
         try {
           const eerste = await o.opslag.berichten({ limiet: HARDE_UITSLUITING });
           for (const b of dubbeleBeelden(eerste).slice(0, MAX_DUBBEL_HERSTELLEN_PER_RUN)) {
             if (!tijdOver()) break;
-            const uitsluit = eerste.filter((x) => x.id !== b.id && x.beeldUrl).map((x) => x.beeldUrl as string);
-            const r = await illustratieResultaatMetModel({ kop: b.kop, samenvatting: b.samenvatting, categorie: b.categorie }, o.client, recent, undefined, uitsluit);
-            if (!r || pad(r.url) === pad(b.beeldUrl || "")) continue;
+            const plek = eerste.findIndex((x) => x.id === b.id);
+            const vlak = eerste.filter((x, n) => x.id !== b.id && x.beeldUrl && Math.abs(n - plek) <= VLAK_NAAST).map((x) => x.beeldUrl as string);
+            const r = await illustratieResultaatMetModel({ kop: b.kop, samenvatting: b.samenvatting, categorie: b.categorie }, o.client, recent, undefined, vlak);
+            if (!r || r.credit.keuze !== "model" || vlak.some((u) => pad(u) === pad(r.url)) || pad(r.url) === pad(b.beeldUrl || "")) continue;
             await o.opslag.zetBeeld(b.id, r.url, r.credit);
             recent.unshift(r.url);
             dubbelHersteld += 1;

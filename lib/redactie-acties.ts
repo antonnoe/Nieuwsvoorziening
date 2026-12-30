@@ -1,7 +1,7 @@
 // De handelingen van de redactie-app (28-11-2026), los van de pagina's zodat ze getest kunnen worden: weg en terugzetten, ander beeld
 // uit de beeldbank, een beeld laten tekenen, radartips afhandelen en bronnen beheren. Elke handeling geeft een melding in gewoon Nederlands.
 import { maakModelClient, type ModelClient } from "@/lib/motor/ai";
-import { HARDE_UITSLUITING, illustratieKeuzeRedactie, illustratieMetId, illustratieResultaatMetModel, modelKandidaten, type Illustratie } from "@/lib/motor/illustraties";
+import { illustratieKeuzeRedactie, illustratieMetId, illustratieResultaatMetModel, modelKandidaten, type Illustratie } from "@/lib/motor/illustraties";
 import { MigratieOntbreekt, type Opslag, type OpgeslagenBericht } from "@/lib/motor/opslag";
 import { RadarOntbreekt } from "@/lib/motor/radar";
 import { MELDING_AL_AFGEHANDELD } from "@/lib/redactie-maak-bericht";
@@ -66,10 +66,10 @@ export function metMelding(pad: string, melding: string, ok: boolean, extra: Rec
   return `${basis}?${q.toString()}`;
 }
 
-/** De zes best passende beelden uit de beeldbank voor dit bericht (modelKandidaten: score op kop en samenvatting, 13 nieuwste uitgesloten). */
+/** De zes best passende beelden uit de beeldbank voor dit bericht (modelKandidaten: score op kop en samenvatting; ook beelden die kort geleden gebruikt zijn). */
 export async function beeldbankKeuzes(opslag: Opslag, b: Pick<OpgeslagenBericht, "kop" | "samenvatting" | "categorie">): Promise<Illustratie[]> {
   const recent = await opslag.recenteBeeldUrls(100).catch(() => [] as string[]);
-  return modelKandidaten({ kop: b.kop, samenvatting: b.samenvatting, categorie: b.categorie }, recent).slice(0, 6);
+  return modelKandidaten({ kop: b.kop, samenvatting: b.samenvatting, categorie: b.categorie }, recent, undefined, []).slice(0, 6);
 }
 
 export async function kiesBeeldUitBeeldbank(opslag: Opslag, id: string, illustratieId: string): Promise<{ ok: boolean; melding: string }> {
@@ -124,7 +124,7 @@ export async function gebruikTekening(opslag: Opslag, id: string, svgRuw: unknow
 
 /**
  * Plaatst een concept: heeft het geen beeld, dan eerst automatisch een illustratie (zelfde keuze als stap 6b: modelkeuze met terugval op
- * trefwoorden, de 13 nieuwste zichtbare berichten hard uitgesloten); mislukt dat, dan wordt het bericht toch geplaatst. Daarna status
+ * trefwoorden); mislukt dat, dan wordt het bericht toch geplaatst. Daarna status
  * gepubliceerd met `gepubliceerd_op` op nu, zodat het bovenaan de lijst Vandaag staat.
  */
 export async function plaatsBericht(opslag: Opslag, b: OpgeslagenBericht, opties: ActieOpties = {}): Promise<{ melding: string }> {
@@ -134,9 +134,7 @@ export async function plaatsBericht(opslag: Opslag, b: OpgeslagenBericht, opties
     try {
       const client = opties.client !== undefined ? opties.client : maakModelClient(45_000);
       const recent = await opslag.recenteBeeldUrls(100).catch(() => [] as string[]);
-      const nieuwste = await opslag.berichten({ limiet: HARDE_UITSLUITING }).catch(() => [] as OpgeslagenBericht[]);
-      const uitsluit = nieuwste.filter((x) => x.id !== b.id && x.beeldUrl).map((x) => x.beeldUrl as string);
-      const r = await illustratieResultaatMetModel({ kop: b.kop, samenvatting: b.samenvatting, categorie: b.categorie }, client, recent, undefined, uitsluit);
+      const r = await illustratieResultaatMetModel({ kop: b.kop, samenvatting: b.samenvatting, categorie: b.categorie }, client, recent);
       if (r) {
         await opslag.zetBeeld(b.id, r.url, r.credit);
         beeldNaam = r.credit.naam || "illustratie";

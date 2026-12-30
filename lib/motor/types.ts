@@ -116,11 +116,11 @@ export interface BeeldCredit {
   /** Absolute PNG-url (voor e-mail, die geen SVG toont). */
   png?: string | null;
   /**
-   * Alleen bij bron "Illustratie": hoe het beeld gekozen is. "model" (modelkeuze) en "trefwoord" (trefwoordscore) kan de motor later
-   * herkiezen; "redactie" (uit de beeldbank gekozen) en "getekend" (voor dit bericht getekend, png is null) zijn handmatig en
+   * Alleen bij bron "Illustratie": hoe het beeld gekozen is. "model" (modelkeuze), "neutraal" (het model vond niets passends in de beeldbank) en
+   * "trefwoord" (trefwoordscore, kiest de motor later opnieuw); "redactie" (uit de beeldbank gekozen) en "getekend" (voor dit bericht getekend, png is null) zijn handmatig en
    * blijven altijd staan. Ontbreekt bij oude berichten.
    */
-  keuze?: "model" | "trefwoord" | "redactie" | "getekend";
+  keuze?: "model" | "neutraal" | "trefwoord" | "redactie" | "getekend";
 }
 
 export interface Synthese {

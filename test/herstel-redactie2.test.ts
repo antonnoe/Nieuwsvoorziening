@@ -167,7 +167,7 @@ test("plaatsen zonder beeld kiest eerst een illustratie met het model, zet de pl
   const oud = new Date(nu - 30 * 3600_000).toISOString();
   opslag.berichtenLijst.push(bericht(1, { status: "concept", gepubliceerdOp: oud, beeldUrl: null, kop: "Drukte op het vliegveld door staking", samenvatting: "Reizigers wachten op het vliegveld." }), bericht(2));
   const gevraagd: string[] = [];
-  const client = { aanroepen: gevraagd, async tekst(a: { user: string }) { gevraagd.push(a.user); const m = a.user.match(/id: ([^ |]+)/); return JSON.stringify({ id: m ? m[1] : "" }); } };
+  const client = { aanroepen: gevraagd, async tekst(a: { user: string }) { gevraagd.push(a.user); return JSON.stringify({ passend: ["verkeer-vliegveld-fr"] }); } };
   const u = await voerActieUit(opslag, redacteur, { actie: "plaats", id: id(1), terug: "/redactie" }, fetch, { client: client as never, nu });
   const b = opslag.berichtenLijst[0];
   assert.equal(u.ok, true);
