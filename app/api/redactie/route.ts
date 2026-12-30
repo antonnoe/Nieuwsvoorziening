@@ -1,6 +1,7 @@
 import { maakModelClient } from "@/lib/motor/ai";
 import { feitenVoorPlaatsen } from "@/lib/redactie-feiten";
 import { geenOpslag, leesOpslag } from "@/lib/motor/api";
+import { isOverheidsvoorstel } from "@/lib/motor/overheidsvoorstel";
 import { MigratieOntbreekt } from "@/lib/motor/opslag";
 import { RadarOntbreekt } from "@/lib/motor/radar";
 import { radarVorm } from "@/lib/motor/radar";
@@ -22,7 +23,8 @@ export async function GET(req: Request) {
   const dagenRuw = Number(new URL(req.url).searchParams.get("dagen"));
   const dagen = Number.isFinite(dagenRuw) && dagenRuw >= 1 ? Math.min(30, Math.floor(dagenRuw)) : 2;
   try {
-    const lijst = await opslag.berichtenVoorRedactie(new Date(Date.now() - dagen * 86400_000).toISOString(), 500);
+    // Overheidsvoorstellen staan alleen in de redactie-app zelf, waar de rol bekend is en de voorwaarden boven de knop staan.
+    const lijst = (await opslag.berichtenVoorRedactie(new Date(Date.now() - dagen * 86400_000).toISOString(), 500)).filter((b) => !isOverheidsvoorstel(b));
     // Voor de statusregel "De nieuwsmotor loopt, laatste ronde ...": een storing hier laat de lijst niet falen.
     const run = await opslag.laatsteRun().catch(() => null);
     // Open PEIL-signalen (groen en oranje) voor de redactie; een storing of ontbrekende migratie laat de lijst niet falen.
@@ -70,7 +72,7 @@ export async function POST(req: Request) {
       return redactieAntwoord(req, { radar: { id: opdracht.id, besluit: opdracht.radarKeuze } });
     }
     const bestaat = await opslag.redactieBericht(opdracht.id);
-    if (!bestaat) return redactieAntwoord(req, { fout: "Bericht niet gevonden." }, 404);
+    if (!bestaat || isOverheidsvoorstel(bestaat)) return redactieAntwoord(req, { fout: "Bericht niet gevonden." }, 404);
     if (opdracht.actie === "plaats") {
       if (bestaat.status === "gepubliceerd") return redactieAntwoord(req, { fout: "Dit bericht staat al geplaatst." }, 409);
       if (poortBlokkade(bestaat)) return redactieAntwoord(req, { fout: `De kwaliteitspoort heeft dit bericht tegengehouden en dat kan hier niet worden omzeild: ${bestaat.blokkadeRedenen.join("; ") || "geblokkeerd"}. Laat het opnieuw schrijven of pas het aan.` }, 409);

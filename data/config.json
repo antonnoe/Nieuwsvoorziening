@@ -1,6 +1,6 @@
 {
   "_uitleg": "Instelbare drempels van de nieuwsmotor. Wijzigen hier, niet in de code.",
-  "_overheidsbericht": "Eigen rij voor Service-Public (lib/motor/overheidsbericht.ts): uit, proef (niets geplaatst, alleen in nv_oogst_runs) of aan.",
+  "_overheidsbericht": "Eigen rij voor Service-Public (lib/motor/overheidsbericht.ts): uit, proef (alleen in nv_oogst_runs), voorstel (concept voor de beheerder op /redactie) of aan (werkt niet zonder bevestiging in de code).",
   "overheidsbericht": "proef",
   "publiceerDrempel": 55,
   "minRelevantie": 50,

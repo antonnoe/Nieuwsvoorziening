@@ -1,4 +1,4 @@
-import { gebruikTekening } from "@/lib/redactie-acties";
+import { gebruikTekening, magBijBericht } from "@/lib/redactie-acties";
 import { eisJson, jsonUit } from "@/lib/redactie-http";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +12,7 @@ export async function POST(req: Request) {
     b = (await req.json()) as typeof b;
   } catch { /* geen json */ }
   try {
+    if (!(await magBijBericht(t.opslag, t.toegang, String(b.id ?? "")))) return jsonUit({ ok: false, melding: "Dit bericht bestaat niet." }, 404);
     const u = await gebruikTekening(t.opslag, String(b.id ?? ""), b.svg, b.naam);
     return jsonUit(u, u.ok ? 200 : 422);
   } catch {

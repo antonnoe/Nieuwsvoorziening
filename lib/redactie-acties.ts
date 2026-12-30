@@ -16,6 +16,7 @@ import { feitenVoorPlaatsen } from "@/lib/redactie-feiten";
 import { peilMelding } from "@/lib/redactie-peil";
 import { PEIL_BESLUITEN, type PeilBesluit } from "@/lib/motor/types";
 import { magTochPlaatsen } from "@/lib/redactie-vandaag";
+import { isOverheidsvoorstel } from "@/lib/motor/overheidsvoorstel";
 import type { Toegang } from "@/lib/redactie-toegang";
 import { TEKEN_MELDING, controleerSvg, maakTekening, schoneNaam } from "@/lib/redactie-tekenen";
 import { bewaarSvg, storageUitOmgeving, type StorageInstellingen } from "@/lib/tekeningen";
@@ -38,6 +39,13 @@ export interface ActieOpties {
   peil?: MaakOpties["peil"];
   generator?: MaakOpties["generator"];
   nu?: number;
+}
+
+/** Mag deze persoon iets met het bericht met dit id? Alleen een overheidsvoorstel is afgeschermd; een id dat geen bericht is (tip, bron) valt erbuiten. */
+export async function magBijBericht(opslag: Opslag, toegang: Pick<Toegang, "rol">, id: string): Promise<boolean> {
+  if (toegang.rol === "beheerder" || !ID_VORM.test(id)) return true;
+  const b = await opslag.redactieBericht(id);
+  return !b || !isOverheidsvoorstel(b);
 }
 
 /** Alleen paden binnen /redactie, zonder rare tekens; anders de beginpagina. */
@@ -148,6 +156,8 @@ export async function voerActieUit(opslag: Opslag, toegang: Toegang, f: Record<s
   const klaar = (ok: boolean, melding: string, naar = terug, terugExtra?: Record<string, string>): ActieUitkomst => ({ ok, melding, terug: naar, ...(terugExtra ? { terugExtra } : {}) });
   const id = String(f.id || "").trim();
   try {
+    // Een overheidsvoorstel is alleen van de beheerder: voor een redacteur bestaat het niet, bij geen enkele handeling.
+    if (!(await magBijBericht(opslag, toegang, id))) return klaar(false, "Dit bericht bestaat niet.", "/redactie");
     switch (f.actie) {
       case "weg":
       case "terug": {

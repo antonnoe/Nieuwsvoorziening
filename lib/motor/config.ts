@@ -20,8 +20,9 @@ export const EENMALIGE_PEIL_HERTOETS: string[] = ["55fdeaca-d7e7-4973-bb23-e4086
 export const SIGNAAL_NALOOP_DAGEN = 14;
 export const MAX_SIGNAAL_NALOOP_PER_RUN = 15;
 
-/** Schakelaar van de stap overheidsbericht.ts: uit, proef (schrijft alleen in de stapdetails) of aan (plaatst). */
-export type OverheidsberichtStand = "uit" | "proef" | "aan";
+/** Schakelaar van de stap overheidsbericht.ts: uit, proef (schrijft alleen in de stapdetails), voorstel (concept voor de beheerder) of aan (plaatst, zie VANZELF_PLAATSEN_BEVESTIGD). */
+export const OVERHEIDSBERICHT_STANDEN = ["uit", "proef", "voorstel", "aan"] as const;
+export type OverheidsberichtStand = (typeof OVERHEIDSBERICHT_STANDEN)[number];
 
 export interface MotorConfig {
   /** Ontbreekt of onbekend: uit. */
@@ -63,12 +64,14 @@ const STANDAARD: MotorConfig = {
   minSamenvattingTekens: 40,
 };
 
+/** Onbekend of leeg is uit. */
+export const leesOverheidsberichtStand = (v: unknown): OverheidsberichtStand => ((OVERHEIDSBERICHT_STANDEN as readonly unknown[]).includes(v) ? (v as OverheidsberichtStand) : "uit");
+
 export function laadConfig(): MotorConfig {
   const bestand = configBestand as unknown as Partial<MotorConfig>;
   const uit: Record<string, unknown> = { ...STANDAARD };
   for (const [k, v] of Object.entries(bestand)) if (k in STANDAARD && typeof v === "number") uit[k] = v;
-  const stand = (configBestand as Record<string, unknown>).overheidsbericht;
-  uit.overheidsbericht = stand === "proef" || stand === "aan" ? stand : "uit";
+  uit.overheidsbericht = leesOverheidsberichtStand((configBestand as Record<string, unknown>).overheidsbericht);
   // Env mag de drempel overrulen, zonder herbouw.
   const envDrempel = Number(process.env.PUBLICEER_DREMPEL);
   if (process.env.PUBLICEER_DREMPEL && Number.isFinite(envDrempel)) uit.publiceerDrempel = envDrempel;

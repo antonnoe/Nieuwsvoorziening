@@ -2,6 +2,8 @@
 // motor aan via POST en GET /api/redactie, achter Authorization: Bearer <REDACTIE_SECRET> (eigen sleutel, terugval CRON_SECRET). Zonder
 // sleutel is alles dicht. Sleutels komen nooit in logs of antwoorden.
 import { FEITEN_OPEN } from "@/lib/motor/feitencontrole";
+import { isVoorstelReden } from "@/lib/motor/overheidsvoorstel";
+import { VEROUDERD } from "@/lib/motor/overheidsbericht";
 import { timingSafeEqual } from "node:crypto";
 import { geheim } from "@/lib/beheer";
 import { bronDomein } from "@/lib/motor/api";
@@ -69,7 +71,7 @@ export function toegangFout(req: Request, t: Exclude<Toegang, "ok">): Response {
 }
 
 /** Een reden uit de poort is elke reden zonder het voorvoegsel "herschrijven:" (die komt van de relevantiecontrole bij herschrijven). */
-export const isPoortReden = (r: string) => !r.startsWith("herschrijven:") && r !== FEITEN_OPEN;
+export const isPoortReden = (r: string) => !r.startsWith("herschrijven:") && r !== FEITEN_OPEN && !isVoorstelReden(r);
 /** Blokkeert de kwaliteitspoort dit bericht? Geblokkeerd, of een concept met een poortreden. */
 export const poortBlokkade = (b: Pick<OpgeslagenBericht, "status" | "blokkadeRedenen">) => b.status === "geblokkeerd" || b.blokkadeRedenen.some(isPoortReden);
 
@@ -90,6 +92,9 @@ export function nietGeplaatstReden(b: OpgeslagenBericht): string | null {
 /** Eén zin in gewone taal voor een niet-technische beheerder, zonder getallen of drempels; null als het bericht geplaatst is. */
 export function redenTekst(b: OpgeslagenBericht): string | null {
   if (b.status === "gepubliceerd") return null;
+  // Een overheidsvoorstel waarvan de pagina daarna veranderde: de reden zelf is al gewone taal.
+  const verouderd = b.blokkadeRedenen.find((x) => x.startsWith(VEROUDERD));
+  if (verouderd) return `De ${verouderd}`;
   const r = b.blokkadeRedenen.join(" | ").toLowerCase();
   if (r.includes("krantennaam")) return "De tekst noemt een krant.";
   if (r.includes("letterlijk overgenomen")) return "De tekst lijkt te veel op het origineel.";
