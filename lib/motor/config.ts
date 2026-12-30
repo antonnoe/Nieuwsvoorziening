@@ -20,7 +20,12 @@ export const EENMALIGE_PEIL_HERTOETS: string[] = ["55fdeaca-d7e7-4973-bb23-e4086
 export const SIGNAAL_NALOOP_DAGEN = 14;
 export const MAX_SIGNAAL_NALOOP_PER_RUN = 15;
 
+/** Schakelaar van de stap overheidsbericht.ts: uit, proef (schrijft alleen in de stapdetails) of aan (plaatst). */
+export type OverheidsberichtStand = "uit" | "proef" | "aan";
+
 export interface MotorConfig {
+  /** Ontbreekt of onbekend: uit. */
+  overheidsbericht?: OverheidsberichtStand;
   publiceerDrempel: number;
   minRelevantie: number;
   venstersUren: number;
@@ -62,6 +67,8 @@ export function laadConfig(): MotorConfig {
   const bestand = configBestand as unknown as Partial<MotorConfig>;
   const uit: Record<string, unknown> = { ...STANDAARD };
   for (const [k, v] of Object.entries(bestand)) if (k in STANDAARD && typeof v === "number") uit[k] = v;
+  const stand = (configBestand as Record<string, unknown>).overheidsbericht;
+  uit.overheidsbericht = stand === "proef" || stand === "aan" ? stand : "uit";
   // Env mag de drempel overrulen, zonder herbouw.
   const envDrempel = Number(process.env.PUBLICEER_DREMPEL);
   if (process.env.PUBLICEER_DREMPEL && Number.isFinite(envDrempel)) uit.publiceerDrempel = envDrempel;
