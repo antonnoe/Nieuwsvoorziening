@@ -218,7 +218,7 @@ export function kiesAfwisselend(passend: Illustratie[], recent: string[], vlak: 
 export const SYSTEEM_KEUZE = `Je kiest streng het beeld bij een nieuwsbericht. Toets per beeld: zou een lezer die alleen dit beeld met zijn naam ziet het onderwerp van de kop raden, of iets anders denken? Bij iets anders valt het af: een energiemeter bij een belasting, een perron bij een ziekte, een open slot of alarm bij contant geld, een file bij treinen.
 Het beeld toont het hoofdonderwerp van de kop, niet een bijzaak, en klopt met het nieuws (geen dalende lijn bij groei, geen dichte winkels bij koopjes).
 "beste": het id van het beste beeld, of null als geen enkel beeld slaagt. Null is een goed antwoord: dan komt er een neutraal beeld. "evengoed": alleen beelden die net zo goed passen als het beste, meestal geen.
-Alleen JSON: {"beste":"id","evengoed":[]}`;
+Overleg in stilte en begin je antwoord direct met {. Geen toelichting, alleen JSON: {"beste":"id","evengoed":[]}`;
 
 const kortOf = (t: string, n: number) => (t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, "")}` : t);
 /** Het laatste geldige JSON-object: een model dat zichzelf verbetert schrijft zijn goede antwoord als laatste. */
@@ -253,7 +253,8 @@ export async function kiesIllustratieMetModel(
     const korte = [...new Set([...voor, ...treffers.filter((i) => !voor.includes(i)).slice(0, MAX_TREFWOORD_ERBIJ)])];
     if (!korte.length) return neutraal("trefwoord");
     const j = laatsteJson(await client.tekst({
-      label: "beeldkeuze", model: modelSynthese(), maxTokens: 200, system: SYSTEEM_KEUZE,
+      label: "beeldkeuze", model: modelSynthese(), maxTokens: 1000, // ruim: schrijft het toch eerst een toelichting, dan mag het antwoord niet afgekapt worden (proef beeld-2: 60% onbruikbaar bij 200)
+      system: SYSTEEM_KEUZE,
       user: `${bericht}\n\nBeelden:\n${korte.map((i) => `${i.id}: ${kortOf(i.beschrijving || i.naam, 110)}`).join("\n")}`,
     }));
     if (!j) return neutraal("trefwoord");
