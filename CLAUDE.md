@@ -340,3 +340,8 @@ Gemeten in een generale repetitie met echte gegevens: de bronnencontrole haalde 
 - Poort: "volgens een bron", "een van de bronnen" en "in de bronnen" zijn meta-taal; een medium dat naar een domein heet (actu.fr) is in de bronvermeldingszin geen link.
 - Generale repetitie: tak `proef/generale-repetitie`, route `/api/proef` (alleen testomgeving, leest echt, schrijft alleen in tabel `nv_proef`). Nooit samenvoegen met main. Verandert er iets aan clusteren, bronnen of schrijven, draai hem dan eerst.
 - Test: `test/feitencontrole.test.ts`.
+
+## Kosten van de controles (30-12-2026, opmerking eigenaar: 60 euro per maand is te hoog)
+- De feitencontrole (Opus) draait alleen op wat de motor zelf plaatst of herplaatst. Een concept krijgt de reden `FEITEN_OPEN` (geen poortreden, blijft een voorstel) en wordt gecontroleerd als iemand op Plaatsen tikt (`lib/redactie-feiten.ts`, ook in `/api/redactie`); een tekst die een mens aanpaste wordt dan alleen gecontroleerd, nooit herschreven.
+- Elke ronde heeft als laatste stap `verbruik` in `nv_oogst_runs`: dollars, aanroepen en tokens per model (`kosten` in `ai.ts`; prijzen daar bijwerken als de prijslijst wijzigt).
+- Test: `test/feiten-kosten.test.ts`.

@@ -1,7 +1,7 @@
 // De motor: oogst, groeperen, synthese, poort, score, PEIL, beeld, opslag.
 // Elke stap faalt netjes: een fout wordt vastgelegd en de volgende stap gaat door
 // met wat er wel is.
-import { haalJson, type ModelClient } from "./ai";
+import { haalJson, kosten, type ModelClient } from "./ai";
 import { laadConfig, modelSynthese, REGELVERSIE, MAX_HERSCHRIJVEN_PER_RUN, MAX_GEMARKEERD_HERSCHRIJVEN_PER_RUN, EENMALIGE_PEIL_HERTOETS, SIGNAAL_NALOOP_DAGEN, MAX_SIGNAAL_NALOOP_PER_RUN, type MotorConfig } from "./config";
 import { aantalBronnen, clusterItems, clusterSleutel } from "./cluster";
 import { koppelKanttekeningen, splitsKanttekeningen } from "./kanttekening";
@@ -21,7 +21,7 @@ import { laadPeil, peilKoppeling, type PeilOordeelLog } from "./peil";
 import { kwaliteitsPoort, type PoortUitslag } from "./poort";
 import { berekenScore, clusterRegime } from "./score";
 import { synthetiseer, systeemSynthese, bouwInvoer, leesSynthese, namenRegel } from "./synthese";
-import { controleerFeiten, MAX_VERBETERRONDES, verbeterOpdracht } from "./feitencontrole";
+import { controleerFeiten, FEITEN_OPEN, MAX_VERBETERRONDES, verbeterOpdracht } from "./feitencontrole";
 import { controleerBronnen } from "./bronnencontrole";
 import { verrijkMetArtikelen } from "./artikel";
 import { modelGoedkoop } from "./config";
@@ -64,8 +64,11 @@ export interface RunUitslag {
 
 const ZOEKTERMEN_SYSTEEM = `Geef een JSON-lijst van 3 Engelse zoektermen van 2 tot 4 woorden om een foto te zoeken die zichtbaar bij dit nieuwsbericht past, van specifiek naar algemeen. Zoek het onderwerp zelf, letterlijk en concreet (bijvoorbeeld "flooded street", "airplane factory", "fuel pump prices"), niet de streek of een beroemde plek. Nooit een persoon of naam. Alleen de JSON-lijst.`;
 
-/** Poort met één herkansing (met de redenen erbij). Geeft de beste synthese en haar uitslag. */
-export async function poortMetHerkansing(s: Synthese, c: Cluster, client: ModelClient, cfg: MotorConfig): Promise<{ s: Synthese; uitslag: PoortUitslag }> {
+/**
+ * Poort met één herkansing (met de redenen erbij), daarna de feitencontrole. Geeft de beste synthese en haar uitslag. `controleer` zegt of de (dure)
+ * feitencontrole nodig is; is het antwoord nee, dan staat FEITEN_OPEN bij de uitslag en volgt de controle pas als iemand het bericht wil plaatsen.
+ */
+export async function poortMetHerkansing(s: Synthese, c: Cluster, client: ModelClient, cfg: MotorConfig, controleer: (s: Synthese) => boolean = () => true): Promise<{ s: Synthese; uitslag: PoortUitslag }> {
   let uitslag = kwaliteitsPoort(s, c, cfg);
   if (!uitslag.ok) {
     try {
@@ -80,14 +83,15 @@ export async function poortMetHerkansing(s: Synthese, c: Cluster, client: ModelC
       }
     } catch { /* eerste uitslag blijft staan */ }
   }
-  return uitslag.ok ? feitenMetVerbetering(s, c, client, cfg) : { s, uitslag };
+  if (!uitslag.ok) return { s, uitslag };
+  return controleer(s) ? feitenMetVerbetering(s, c, client, cfg) : { s, uitslag: { ok: true, redenen: [FEITEN_OPEN] } };
 }
 
 /**
  * Feitencontrole met hooguit MAX_VERBETERRONDES verbeteringen. Elke verbeterde versie gaat opnieuw door de poort en de controle. Kleine punten die na een
  * verbetering overblijven houden het bericht niet tegen, een ernstige fout of een vreemde bron wel. Een modelfout gaat omhoog: dan wordt er niets geplaatst.
  */
-async function feitenMetVerbetering(eerste: Synthese, c: Cluster, client: ModelClient, cfg: MotorConfig): Promise<{ s: Synthese; uitslag: PoortUitslag }> {
+export async function feitenMetVerbetering(eerste: Synthese, c: Cluster, client: ModelClient, cfg: MotorConfig): Promise<{ s: Synthese; uitslag: PoortUitslag }> {
   const invoer = bouwInvoer(c);
   let s = eerste;
   for (let ronde = 0; ; ronde++) {
@@ -376,14 +380,16 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
           await o.opslag.markeerVerwerkt(c.items.map((i) => i.url), null, "te_weinig_inhoud");
           continue;
         }
-        ({ s, uitslag } = await poortMetHerkansing(s, c, o.client, cfg));
+        // 30-12-2026 (kosten): alleen wat geplaatst wordt gaat langs de feitencontrole; een concept pas als iemand op Plaatsen tikt.
+        const haaltDrempel = (x: Synthese) => berekenScore(c, x.relevantie, nu) >= cfg.publiceerDrempel && x.relevantie >= cfg.minRelevantie;
+        ({ s, uitslag } = await poortMetHerkansing(s, c, o.client, cfg, haaltDrempel));
         const regime = clusterRegime(c);
         const score = berekenScore(c, s.relevantie, nu);
         const bronnen = [...new Map(c.items.map((i) => [i.url, i])).values()]
           .sort((a, b) => a.gepubliceerdOp.localeCompare(b.gepubliceerdOp))
           .filter((i) => !isVerbodenBron(i.url)) // harde regel: een verboden brondomein staat nooit in het bronnenblok
           .map((i) => ({ naam: i.bronNaam, origineleKop: i.titel, datum: i.gepubliceerdOp, url: i.url }));
-        const status: Bericht["status"] = !uitslag.ok ? "geblokkeerd" : score >= cfg.publiceerDrempel && s.relevantie >= cfg.minRelevantie ? "gepubliceerd" : "concept";
+        const status: Bericht["status"] = !uitslag.ok ? "geblokkeerd" : haaltDrempel(s) ? "gepubliceerd" : "concept";
         let koppeling = { raakt: [], mogelijkGewijzigd: [] } as Bericht["peil"];
         let peilSignalen: PeilSignaalNieuw[] = [];
         let peilLog: PeilOordeelLog[] = [];
@@ -453,13 +459,14 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
           if (!eerste) {
             v = { kop: b.kop, samenvatting: b.samenvatting, tekst: b.tekst, categorie: b.categorie, portemonnee: b.portemonnee === true, status: "concept", blokkadeRedenen: ["herschrijven: model gaf geen bericht (publiceren=false)"], regelversie: REGELVERSIE };
           } else {
-            const { s, uitslag } = await poortMetHerkansing(eerste, c, o.client, cfg);
+            const mag = (x: Synthese) => x.relevantie >= cfg.minRelevantie || (gemarkeerd && b.status === "gepubliceerd");
+            const { s, uitslag } = await poortMetHerkansing(eerste, c, o.client, cfg, mag);
             // Een geplaatst bericht dat uitdrukkelijk is gemarkeerd, verdwijnt niet alsnog op relevantie; de poort blijft gelden.
-            const goed = uitslag.ok && (s.relevantie >= cfg.minRelevantie || (gemarkeerd && b.status === "gepubliceerd"));
+            const goed = uitslag.ok && mag(s);
             v = {
               kop: s.kop, samenvatting: s.samenvatting, tekst: s.tekst, categorie: s.categorie, portemonnee: s.portemonnee === true, digitaal: s.digitaal === true, signaal: leesSignaal(s.signaal), signaalBeoordeeld: true,
               status: goed ? "gepubliceerd" : "concept",
-              blokkadeRedenen: uitslag.ok ? (goed ? [] : [`herschrijven: relevantie ${s.relevantie} onder ${cfg.minRelevantie}`]) : uitslag.redenen,
+              blokkadeRedenen: uitslag.ok ? (goed ? [] : [`herschrijven: relevantie ${s.relevantie} onder ${cfg.minRelevantie}`, ...uitslag.redenen]) : uitslag.redenen,
               regelversie: REGELVERSIE,
             };
           }
@@ -657,6 +664,12 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     aantallen.overheidKortOpgeruimd = await o.opslag.overheidKortOpruimen(new Date(nu - OVERHEIDKORT_BEWAAR_DAGEN * 86400_000).toISOString()).catch(() => 0);
   } catch (e) {
     noteer({ stap: "opruimen", ok: false, fout: fout(e) });
+  }
+
+  // Verbruik van deze ronde, zodat de kosten gemeten zijn en niet geschat.
+  if (o.client?.verbruik) {
+    const k = kosten(o.client.verbruik);
+    noteer({ stap: "verbruik", ok: true, detail: { dollar: k.dollar, modellen: structuredClone(o.client.verbruik), ...(k.onbekend.length ? { prijsOnbekend: k.onbekend } : {}) } });
   }
 
   const run: RunRecord = { gestartOp: gestart, klaarOp: new Date().toISOString(), droog: o.droog ?? o.opslag.naam !== "supabase", stappen, aantallen, fouten };

@@ -1,6 +1,7 @@
 // Redactiebesluit (besluit opdrachtgever 26-11-2026): één redactietool in nlfr-menu (/redactie) stuurt deze
 // motor aan via POST en GET /api/redactie, achter Authorization: Bearer <REDACTIE_SECRET> (eigen sleutel, terugval CRON_SECRET). Zonder
 // sleutel is alles dicht. Sleutels komen nooit in logs of antwoorden.
+import { FEITEN_OPEN } from "@/lib/motor/feitencontrole";
 import { timingSafeEqual } from "node:crypto";
 import { geheim } from "@/lib/beheer";
 import { bronDomein } from "@/lib/motor/api";
@@ -68,7 +69,7 @@ export function toegangFout(req: Request, t: Exclude<Toegang, "ok">): Response {
 }
 
 /** Een reden uit de poort is elke reden zonder het voorvoegsel "herschrijven:" (die komt van de relevantiecontrole bij herschrijven). */
-export const isPoortReden = (r: string) => !r.startsWith("herschrijven:");
+export const isPoortReden = (r: string) => !r.startsWith("herschrijven:") && r !== FEITEN_OPEN;
 /** Blokkeert de kwaliteitspoort dit bericht? Geblokkeerd, of een concept met een poortreden. */
 export const poortBlokkade = (b: Pick<OpgeslagenBericht, "status" | "blokkadeRedenen">) => b.status === "geblokkeerd" || b.blokkadeRedenen.some(isPoortReden);
 
@@ -78,7 +79,7 @@ export const genoegBronnen = (b: Pick<OpgeslagenBericht, "regime" | "bronnen">) 
 /** Waarom staat een bericht niet geplaatst? Gewone taal; null als het geplaatst is. */
 export function nietGeplaatstReden(b: OpgeslagenBericht): string | null {
   if (b.status === "gepubliceerd") return null;
-  const redenen = b.blokkadeRedenen;
+  const redenen = b.blokkadeRedenen.filter((r) => r !== FEITEN_OPEN);
   if (poortBlokkade(b)) return `Kwaliteitspoort: ${redenen.filter(isPoortReden).join("; ") || "geblokkeerd"}.`;
   if (!redenen.length && !genoegBronnen(b)) return "Minder dan drie verschillende bronnen.";
   const c = laadConfig();
@@ -95,7 +96,7 @@ export function redenTekst(b: OpgeslagenBericht): string | null {
   if (r.includes("te kort of leeg")) return "De tekst is te kort.";
   if (r.includes("praat over invoer")) return "De tekst praat over zijn eigen bronnen.";
   if (r.includes("relevantie") && r.includes("onder")) return "Te weinig van belang voor onze lezers.";
-  if (!b.blokkadeRedenen.length) {
+  if (!b.blokkadeRedenen.some((x) => x !== FEITEN_OPEN)) {
     if (!genoegBronnen(b)) return "Minder dan drie bronnen gevonden.";
     if (b.status === "concept") return "Te weinig van belang voor onze lezers.";
   }

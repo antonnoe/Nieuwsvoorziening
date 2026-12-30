@@ -9,8 +9,25 @@ export interface ModelAanroep {
   user: string;
   maxTokens: number;
 }
+/** Verbruik per model: aantal aanroepen en tokens. */
+export type Verbruik = Record<string, { aanroepen: number; in: number; uit: number }>;
 export interface ModelClient {
   tekst(a: ModelAanroep): Promise<string>;
+  /** Alles wat deze client tot nu toe verbruikte (alleen de echte client houdt dit bij). */
+  verbruik?: Verbruik;
+}
+
+/** Prijs in dollar per miljoen tokens, invoer en uitvoer (platform.claude.com/docs/en/about-claude/pricing, gelezen 30-12-2026). Alleen voor de schatting in de rondes. */
+const PRIJS: [RegExp, number, number][] = [[/haiku-5-5/, 0.1, 0.5], [/sonnet-5/, 2, 10], [/opus-5/, 4, 20]];
+/** Kosten in dollar, op vier cijfers; een onbekend model telt niet mee en staat in `onbekend`. */
+export function kosten(v: Verbruik): { dollar: number; onbekend: string[] } {
+  let som = 0;
+  const onbekend: string[] = [];
+  for (const [m, t] of Object.entries(v)) {
+    const p = PRIJS.find(([r]) => r.test(m));
+    if (p) som += (t.in * p[1] + t.uit * p[2]) / 1e6; else onbekend.push(m);
+  }
+  return { dollar: Math.round(som * 1e4) / 1e4, onbekend };
 }
 
 /**
@@ -29,6 +46,7 @@ type SdkMessages = { messages: { create(p: Record<string, unknown>): Promise<Ant
 
 /** Model-client rond een SDK-object (los van de sleutel, zodat het te testen is). */
 export function maakModelClientVan(sdk: SdkMessages): ModelClient {
+  const verbruik: Verbruik = {};
   const eenKeer = async (a: ModelAanroep, maxTokens: number) => {
     const thinking = denkConfig(a.model);
     const r = await sdk.messages.create({
@@ -38,6 +56,10 @@ export function maakModelClientVan(sdk: SdkMessages): ModelClient {
       messages: [{ role: "user", content: a.user }],
       ...(thinking ? { thinking } : {}),
     });
+    const t0 = (verbruik[a.model] ??= { aanroepen: 0, in: 0, uit: 0 });
+    t0.aanroepen += 1;
+    t0.in += r.usage?.input_tokens ?? 0;
+    t0.uit += r.usage?.output_tokens ?? 0;
     if (r.stop_reason === "refusal") throw new Error("Model weigerde de aanvraag.");
     const t = r.content
       .filter((b) => b.type === "text")
@@ -47,6 +69,7 @@ export function maakModelClientVan(sdk: SdkMessages): ModelClient {
     return { t, r };
   };
   return {
+    verbruik,
     async tekst(a) {
       let { t, r } = await eenKeer(a, a.maxTokens);
       let herkansing = false;

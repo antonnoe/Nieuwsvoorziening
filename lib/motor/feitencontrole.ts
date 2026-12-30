@@ -6,6 +6,8 @@ import { modelControle } from "./config";
 import type { Cluster, Synthese } from "./types";
 
 export const MAX_VERBETERRONDES = 2;
+/** Staat bij een concept dat nog niet langs de feitencontrole ging. Geen poortreden: het mag geplaatst worden, maar de controle volgt dan eerst. */
+export const FEITEN_OPEN = "feiten nog niet gecontroleerd";
 export interface Feitfout { citaat: string; ernst: "ernstig" | "klein"; uitleg: string }
 
 export const SYSTEEM_FEITENCONTROLE = `Je bent een strenge feitencontroleur. Je krijgt bronnen en een nieuwsbericht dat daaruit is geschreven. Controleer elke bewering in kop, samenvatting en tekst: staat die in de bronnen? Let op verzonnen of verschoven cijfers, data, namen, oorzaken en verbanden, op stelligheid ("is" waar de bron "zou" zegt), op een uitspraak van één persoon of plaats die als algemeen feit wordt gebracht, op een mening of melding die aan de verkeerde bron wordt toegeschreven, en op stukken over een ander onderwerp dan de kop. Gewone uitleg van een Frans begrip is geen fout als die klopt.
