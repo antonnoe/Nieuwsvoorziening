@@ -100,12 +100,12 @@ test("bronnencontrole: kansloos zonder aanroep, vooraf goedkoop, eerder afgekeur
 const nu = Date.parse("2026-12-30T03:00:00Z");
 const run = (uren: number) => ({ gestartOp: new Date(nu - uren * uur).toISOString(), droog: false, stappen: [], aantallen: {}, fouten: [] });
 
-test("gatFactor: 1 bij de gewone 4 uur, 3 na de nacht, nooit meer", () => {
-  assert.deepEqual([4, 1, 8, 12, 40].map((u) => gatFactor(run(u).gestartOp, nu)), [1, 1, 2, 3, 3]);
+test("gatFactor: 1,5 bij het rooster van 6 uur, 3 na een uitgevallen ronde, nooit meer", () => {
+  assert.deepEqual([4, 1, 6, 12, 40].map((u) => gatFactor(run(u).gestartOp, nu)), [1, 1, 1.5, 3, 3]);
   assert.equal(gatFactor(undefined, nu), 1);
 });
 
-test("clusteren: na een lang gat ziet het model ook de vroege avond, in overlappende lijsten van hooguit 120", async () => {
+test("clusteren: bij meer dan 150 items ziet het model ze allemaal, in overlappende lijsten van hooguit 120", async () => {
   const items = Array.from({ length: 300 }, (_, i) => it(`b${i}`, `kop${i} woord${i}`, { gepubliceerdOp: new Date(nu - i * 60_000).toISOString() }));
   const m = nep(() => '{"groepen":[]}');
   await clusterItems(items, m);
@@ -122,28 +122,28 @@ const synthese = JSON.stringify({ publiceren: true, kop: "Staking vuilnisophaal 
 const antwoord = (a: ModelAanroep) => (a.label === "feitencontrole" ? SCHOON : a.system.includes("groepeert") ? '{"groepen":[]}' : a.system.startsWith("Je controleert of nieuwsartikelen") ? G([1, 2, 3]) : synthese);
 const kranten = ["a", "b", "c"];
 const bronnen = kranten.map((k) => bron({ id: k, naam: `Krant ${k}`, feed: `https://${k}.test/feed` }));
-// De feeds bevatten alleen de laatste uren: het nieuws van 16 uur moet door het verzamelen al zijn bewaard.
+// De feeds bevatten alleen de laatste uren: ouder nieuws moet door het verzamelen al zijn bewaard.
 const feed = (moment: number, lijst: string[]) => (async (u: string) => new Response(rss(lijst.map((t, n) => ({ titel: `${t} ${new URL(u).hostname[0]}`, url: `https://${new URL(u).hostname}/${t.replace(/\W/g, "")}`, datum: new Date(moment - uur - n * 60_000), omschrijving: t }))))) as unknown as typeof fetch;
 
-async function nacht(vorige: number) {
+async function ronde6(vorige: number) {
   const opslag = new GeheugenOpslag(), m = nep(antwoord);
   await opslag.slaRunOp(run(vorige) as never);
-  const v = await verzamel(opslag, { nu: nu - 8 * uur, bronnen, fetchFn: feed(nu - 8 * uur, onderwerpen) });
+  const v = await verzamel(opslag, { nu: nu - 3 * uur, bronnen, fetchFn: feed(nu - 3 * uur, onderwerpen) });
   assert.equal(v.nieuw, 42);
   assert.equal(opslag.runs.length, 1, "verzamelen is geen ronde: de status en het gat blijven kloppen");
   const r = await draaiOogst({ opslag, client: m, nu, config: laadConfig(), bronnen, fetchFn: feed(nu, []), peil: [], generator: null });
   return { r, opslag };
 }
-test("de ronde van 04:00 pakt het avondnieuws dat de feeds al niet meer hebben, en mag er dan meer schrijven", async () => {
-  const lang = await nacht(12), gewoon = await nacht(4);
-  assert.equal(lang.r.aantallen.langGat, 3);
+test("een ronde pakt ook het nieuws dat de feeds al niet meer hebben, en mag na 6 uur meer schrijven dan na 4", async () => {
+  const lang = await ronde6(6), gewoon = await ronde6(4);
+  assert.equal(lang.r.aantallen.langGat, 1.5);
   assert.equal(lang.r.aantallen.kandidaten, 14);
   assert.equal(gewoon.r.aantallen.langGat, undefined);
   assert.equal(gewoon.r.aantallen.kandidaten, 10);
 });
-test("vercel.json: vier rondes, en verzamelen in het gat", () => {
+test("vercel.json: vier rondes, en verzamelen er middenin", () => {
   const { crons } = JSON.parse(readFileSync("vercel.json", "utf8"));
-  assert.deepEqual(crons, [{ path: "/api/cron/oogst", schedule: "0 3,7,11,15 * * *" }, { path: "/api/cron/verzamel", schedule: "0 19,23 * * *" }]);
+  assert.deepEqual(crons, [{ path: "/api/cron/oogst", schedule: "0 3,9,15,21 * * *" }, { path: "/api/cron/verzamel", schedule: "0 0,6,12,18 * * *" }]);
 });
 
 test("zeker dubbel gaat niet langs de controle, maar een vreemd artikel laat een nieuw onderwerp niet verdwijnen", async () => {

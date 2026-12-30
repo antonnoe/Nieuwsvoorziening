@@ -63,7 +63,7 @@ export async function clusterItems(
     try {
       // Nieuwste eerst, begrensd.
       const volgorde = items.map((_, i) => i).sort((a, b) => items[b].gepubliceerdOp.localeCompare(items[a].gepubliceerdOp)).slice(0, Math.max(maxModelItems, items.length > 150 ? items.length : 0));
-      // Na een lang gat (meer dan 150 items) in vensters van maxModelItems die elkaar half overlappen: in een langere lijst gaat het model nummers verwisselen.
+      // Bij meer dan 150 items (6 uur of langer sinds de vorige ronde) in vensters van maxModelItems die elkaar half overlappen: in een langere lijst gaat het model nummers verwisselen.
       for (let v = 0; v === 0 || v + maxModelItems / 2 < volgorde.length; v += maxModelItems / 2) {
         const venster = volgorde.slice(v, v + maxModelItems);
         const lijst = venster.map((idx, n) => `${n + 1}. [${items[idx].taal}] ${items[idx].titel.slice(0, 160)}`).join("\n");

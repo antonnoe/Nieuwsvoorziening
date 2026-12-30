@@ -36,7 +36,7 @@ async function ronde(client: ModelClient, vanaf: number) {
       const w = (doel as unknown as Record<string, unknown>)[p];
       if (p === "openItems" && !vanaf) return async (s: string) => { const r = await doel.openItems(s); const h = new Set(r.map((i) => i.url)); return [...r, ...[...nieuweItems.values()].filter((i) => !h.has(i.url) && i.gepubliceerdOp >= s)].sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp)); };
       if (p === "teHerschrijven" && !vanaf) return async () => [];
-      if (p === "laatsteRun") return async () => ({ ...(await doel.laatsteRun())!, gestartOp: new Date(Date.now() - 12 * 36e5).toISOString() });
+      if (p === "laatsteRun") return async () => ({ ...(await doel.laatsteRun())!, gestartOp: new Date(Date.now() - 6 * 36e5).toISOString() });
       if (p === "teHerschrijven") return async (a: string, v: number) => (await doel.teHerschrijven(a, v, 20)).slice(vanaf, vanaf + 7);
       if (vanaf && p === "openItems") return async () => [];
       if (LEZEN.has(p)) return typeof w === "function" ? (w as (...a: unknown[]) => unknown).bind(doel) : w;

@@ -148,10 +148,10 @@ export const RUN_BUDGET_MS = 480_000;
  * stappen 6a, 6b en 6c houden zo minstens RUN_BUDGET_MS min dit budget over.
  */
 export const KANDIDAAT_BUDGET_MS = 330_000;
-/** Na een lang gat (meer dan 6 uur) zijn er tot 20 kandidaten; de functie mag 800 s duren, dus ook dan blijft er ruim 3 minuten over om af te ronden. */
+/** Bij 6 uur zijn er tot 15 kandidaten, na een uitgevallen ronde tot 20; de functie mag 800 s duren, dus ook dan blijft er ruim 3 minuten over om af te ronden. */
 export const KANDIDAAT_BUDGET_LANG_MS = 500_000;
 export const RUN_BUDGET_LANG_MS = 600_000;
-/** Hoeveel keer de gewone 4 uur er sinds de vorige ronde voorbij is: 1 tot 3. Onbekend of nooit gedraaid: 1. */
+/** Hoeveel keer 4 uur (waarop de grenzen in data/config.json zijn afgesteld) er sinds de vorige ronde voorbij is: 1 tot 3. Onbekend of nooit gedraaid: 1. */
 export function gatFactor(vorigeStart: string | undefined, nu: number): number {
   const uren = (nu - Date.parse(vorigeStart || "")) / 3600_000;
   return Number.isFinite(uren) ? Math.max(1, Math.min(3, uren / 4)) : 1;
@@ -171,12 +171,12 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     if (!s.ok && s.fout) fouten.push(`${s.stap}: ${s.fout}`);
   };
 
-  // Ruimte naar de tijd sinds de vorige ronde (30-12-2026: vier rondes per dag, 's avonds een gat van 12 uur; ook na een uitgevallen ronde).
+  // Ruimte naar de tijd sinds de vorige ronde (30-12-2026: vier rondes per dag, dus gewoonlijk 6 uur en factor 1,5; na een uitgevallen ronde vanzelf meer).
   const vorigeRun = await o.opslag.laatsteRun().catch(() => null);
   const gat = gatFactor(vorigeRun?.gestartOp, nu);
   const maxKandidaten = Math.round(cfg.maxSynthesesPerRun * Math.min(2, gat));
   if (gat > 1) aantallen.langGat = Math.round(gat * 10) / 10;
-  const tijdOver = () => Date.now() - startTijd < (gat > 1.5 ? RUN_BUDGET_LANG_MS : RUN_BUDGET_MS);
+  const tijdOver = () => Date.now() - startTijd < (gat > 1.25 ? RUN_BUDGET_LANG_MS : RUN_BUDGET_MS);
 
   // 0. Bronnenlijst (28-11-2026): uit de tabel nv_bronnen, anders (tabel ontbreekt, leeg of storing) uit data/bronnen.json.
   // Deze stap zet ook de radardomeinen, zodat een radardomein nooit als nieuwsbron kan worden geoogst.
@@ -404,7 +404,7 @@ export async function draaiOogst(o: RunOpties): Promise<RunUitslag> {
     }
     const generator = o.generator === undefined ? actieveGenerator() : o.generator;
     let gepubliceerd = 0, geblokkeerd = 0, concept = 0, mislukt = 0, signalenAantal = 0, artikelen = 0, peilAanroepen = 0;
-    const kandidaatBudget = o.kandidaatBudgetMs ?? (gat > 1.5 ? KANDIDAAT_BUDGET_LANG_MS : KANDIDAAT_BUDGET_MS);
+    const kandidaatBudget = o.kandidaatBudgetMs ?? (gat > 1.25 ? KANDIDAAT_BUDGET_LANG_MS : KANDIDAAT_BUDGET_MS);
     let overgeslagenTijd = 0;
     for (const c of kandidaten) {
       if (Date.now() - startTijd >= kandidaatBudget) { overgeslagenTijd += 1; continue; }
