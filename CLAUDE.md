@@ -345,3 +345,6 @@ Gemeten in een generale repetitie met echte gegevens: de bronnencontrole haalde 
 - De feitencontrole (Opus) draait alleen op wat de motor zelf plaatst of herplaatst. Een concept krijgt de reden `FEITEN_OPEN` (geen poortreden, blijft een voorstel) en wordt gecontroleerd als iemand op Plaatsen tikt (`lib/redactie-feiten.ts`, ook in `/api/redactie`); een tekst die een mens aanpaste wordt dan alleen gecontroleerd, nooit herschreven.
 - Elke ronde heeft als laatste stap `verbruik` in `nv_oogst_runs`: dollars, aanroepen en tokens per model (`kosten` in `ai.ts`; prijzen daar bijwerken als de prijslijst wijzigt).
 - Test: `test/feiten-kosten.test.ts`.
+
+## Dagbanners (30-12-2026, proef januari)
+Regel van de eigenaar: elke dag een banner, met Nederlandse en Franse feestdagen; is er op de dag zelf niets, dan wat er die week speelt (daarna maand of seizoen). Groep `dagbanners` in de beeldbank, formaat `band`, zonder tekst; nu 12 beelden voor januari (`scripts/illustraties/dagbanners_januari.py`). Nog op geen enkele site als banner in gebruik: dat pas na akkoord op de proef.
