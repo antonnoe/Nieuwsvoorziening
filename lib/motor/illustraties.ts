@@ -16,8 +16,8 @@ export interface Illustratie {
   /** Eén zin: wat staat erop en waar past het bij. Optioneel. */
   beschrijving?: string;
   binding: "fr" | "nl";
-  /** "band" is een brede strook (904 x 200), bijvoorbeeld een regioband. Nooit een nieuwsbeeld. */
-  formaat?: "band";
+  /** "band" is een brede strook (904 x 200), bijvoorbeeld een regioband. Nooit een nieuwsbeeld. "icoon" is een vierkant pictogram (Kalender Frankrijk), ook nooit een nieuwsbeeld. */
+  formaat?: "band" | "icoon";
   trefwoorden: string[];
   svg: string;
   png: string;
@@ -43,7 +43,7 @@ export function leesIllustraties(ruw: unknown): IllustratieLijst {
         ...(typeof b.groep === "string" && b.groep ? { groep: b.groep } : {}),
         ...(typeof b.beschrijving === "string" && b.beschrijving ? { beschrijving: b.beschrijving } : {}),
         binding: b.binding === "nl" ? "nl" : "fr",
-        ...(b.formaat === "band" ? { formaat: "band" as const } : {}),
+        ...(b.formaat === "band" || b.formaat === "icoon" ? { formaat: b.formaat as "band" | "icoon" } : {}),
         trefwoorden: Array.isArray(b.trefwoorden) ? b.trefwoorden.filter((t): t is string => typeof t === "string") : [],
         svg: b.svg, png: b.png,
       });
@@ -94,7 +94,7 @@ function maakKandidaten(b: IllustratieInvoer, recent: string[], lijst: Illustrat
   // Harde uitsluiting: de illustraties van de 13 nieuwste zichtbare berichten (`recent[0..12]`, of de expliciete lijst `uitsluit`).
   // Blijft er niets over (kleine set), dan vervalt de uitsluiting: liever een herhaling dan geen beeld.
   const uit = new Set((uitsluit ?? recent.slice(0, HARDE_UITSLUITING)).map(pad));
-  const bruikbaar = lijst.beelden.filter((i) => i.formaat !== "band");
+  const bruikbaar = lijst.beelden.filter((i) => !i.formaat);
   const vrij = bruikbaar.filter((i) => !uit.has(pad(i.svg)));
   const alle = vrij.length ? vrij : bruikbaar;
   const tekst = `${b.kop || ""} ${b.samenvatting || ""}`;
@@ -190,7 +190,7 @@ const opdrachten = new WeakMap<IllustratieLijst, string>();
 export function beeldOpdracht(lijst: IllustratieLijst = ILLUSTRATIES): string {
   let t = opdrachten.get(lijst);
   if (!t) {
-    const regels = lijst.beelden.filter((i) => i.formaat !== "band").map((i) => `${i.id} | ${i.naam} | ${i.beschrijving || "-"}`).join("\n");
+    const regels = lijst.beelden.filter((i) => !i.formaat).map((i) => `${i.id} | ${i.naam} | ${i.beschrijving || "-"}`).join("\n");
     t = `Je kiest een illustratie bij een nieuwsbericht over Frankrijk. Je krijgt kop en samenvatting. Hieronder staat de hele beeldbank: id | naam | wat erop staat en waar het bij past. Een id op -nl of -be hoort bij Nederlanders of Belgen.
 
 Maak een ruime voorselectie: de 12 beelden die het dichtst bij het hoofdonderwerp liggen, het beste eerst. Kijk naar het onderwerp zelf, de plek, de dienst en het voorwerp waar het bericht om draait, niet naar bijzaken. Iemand anders maakt daarna de strenge keuze.
@@ -299,7 +299,7 @@ export function illustratieKeuzeRedactie(i: Illustratie): { url: string; credit:
 
 /** Zoekt een nieuwsbeeld uit de beeldbank op id (voor de redactie); null als het niet bestaat of een band is. */
 export function illustratieMetId(id: string, lijst: IllustratieLijst = ILLUSTRATIES): Illustratie | null {
-  return lijst.beelden.find((i) => i.id === id && i.formaat !== "band") ?? null;
+  return lijst.beelden.find((i) => i.id === id && !i.formaat) ?? null;
 }
 
 /**

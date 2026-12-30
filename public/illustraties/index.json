@@ -7979,6 +7979,160 @@
    ],
    "svg": "/illustraties/economie-spaarpot-spaarrente-fr.svg",
    "png": "/illustraties/economie-spaarpot-spaarrente-fr.png"
+  },
+  {
+   "id": "natuur-kalendericoon-buiten-nl",
+   "categorie": "natuur en rampen",
+   "groep": "kalenderpictogrammen",
+   "naam": "Pictogram buiten en verkeer",
+   "beschrijving": "Weg met middenstreep; vierkant pictogram van de Kalender Frankrijk, rubriek Buiten. Geen nieuwsbeeld.",
+   "binding": "nl",
+   "formaat": "icoon",
+   "trefwoorden": [
+    "kalenderpictogram buiten"
+   ],
+   "svg": "/illustraties/natuur-kalendericoon-buiten-nl.svg",
+   "png": "/illustraties/natuur-kalendericoon-buiten-nl.png"
+  },
+  {
+   "id": "toerisme-kalendericoon-feestdagen-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "kalenderpictogrammen",
+   "naam": "Pictogram feestdagen",
+   "beschrijving": "Vlag aan een stok; vierkant pictogram van de Kalender Frankrijk, rubriek Feestdagen. Geen nieuwsbeeld.",
+   "binding": "nl",
+   "formaat": "icoon",
+   "trefwoorden": [
+    "kalenderpictogram feestdagen"
+   ],
+   "svg": "/illustraties/toerisme-kalendericoon-feestdagen-nl.svg",
+   "png": "/illustraties/toerisme-kalendericoon-feestdagen-nl.png"
+  },
+  {
+   "id": "economie-kalendericoon-fiscaal-nl",
+   "categorie": "economie en ondernemen",
+   "groep": "kalenderpictogrammen",
+   "naam": "Pictogram belastingen",
+   "beschrijving": "Euroteken in een cirkel; vierkant pictogram van de Kalender Frankrijk, rubriek Fiscaal. Geen nieuwsbeeld.",
+   "binding": "nl",
+   "formaat": "icoon",
+   "trefwoorden": [
+    "kalenderpictogram fiscaal"
+   ],
+   "svg": "/illustraties/economie-kalendericoon-fiscaal-nl.svg",
+   "png": "/illustraties/economie-kalendericoon-fiscaal-nl.png"
+  },
+  {
+   "id": "toerisme-kalendericoon-genieten-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "kalenderpictogrammen",
+   "naam": "Pictogram Franse tradities",
+   "beschrijving": "Wijnglas; vierkant pictogram van de Kalender Frankrijk, rubriek Franse tradities. Geen nieuwsbeeld.",
+   "binding": "nl",
+   "formaat": "icoon",
+   "trefwoorden": [
+    "kalenderpictogram genieten"
+   ],
+   "svg": "/illustraties/toerisme-kalendericoon-genieten-nl.svg",
+   "png": "/illustraties/toerisme-kalendericoon-genieten-nl.png"
+  },
+  {
+   "id": "natuur-kalendericoon-moestuin-nl",
+   "categorie": "natuur en rampen",
+   "groep": "kalenderpictogrammen",
+   "naam": "Pictogram moestuin",
+   "beschrijving": "Kiemplant met twee blaadjes; vierkant pictogram van de Kalender Frankrijk, rubriek Moestuin. Geen nieuwsbeeld.",
+   "binding": "nl",
+   "formaat": "icoon",
+   "trefwoorden": [
+    "kalenderpictogram moestuin"
+   ],
+   "svg": "/illustraties/natuur-kalendericoon-moestuin-nl.svg",
+   "png": "/illustraties/natuur-kalendericoon-moestuin-nl.png"
+  },
+  {
+   "id": "algemeen-kalendericoon-school-nl",
+   "categorie": "algemeen",
+   "groep": "kalenderpictogrammen",
+   "naam": "Pictogram school",
+   "beschrijving": "Opengeslagen boek; vierkant pictogram van de Kalender Frankrijk, rubriek School. Geen nieuwsbeeld.",
+   "binding": "nl",
+   "formaat": "icoon",
+   "trefwoorden": [
+    "kalenderpictogram school"
+   ],
+   "svg": "/illustraties/algemeen-kalendericoon-school-nl.svg",
+   "png": "/illustraties/algemeen-kalendericoon-school-nl.png"
+  },
+  {
+   "id": "politiek-kalendericoon-stemmen-nl",
+   "categorie": "politiek",
+   "groep": "kalenderpictogrammen",
+   "naam": "Pictogram verkiezingen",
+   "beschrijving": "Gebouw met zuilen; vierkant pictogram van de Kalender Frankrijk, rubriek Verkiezingen. Geen nieuwsbeeld.",
+   "binding": "nl",
+   "formaat": "icoon",
+   "trefwoorden": [
+    "kalenderpictogram stemmen"
+   ],
+   "svg": "/illustraties/politiek-kalendericoon-stemmen-nl.svg",
+   "png": "/illustraties/politiek-kalendericoon-stemmen-nl.png"
+  },
+  {
+   "id": "economie-kalendericoon-uitkeringen-nl",
+   "categorie": "economie en ondernemen",
+   "groep": "kalenderpictogrammen",
+   "naam": "Pictogram pensioenen en uitkeringen",
+   "beschrijving": "Kalenderblad met regels; vierkant pictogram van de Kalender Frankrijk, rubriek Betaaldagen. Geen nieuwsbeeld.",
+   "binding": "nl",
+   "formaat": "icoon",
+   "trefwoorden": [
+    "kalenderpictogram uitkeringen"
+   ],
+   "svg": "/illustraties/economie-kalendericoon-uitkeringen-nl.svg",
+   "png": "/illustraties/economie-kalendericoon-uitkeringen-nl.png"
+  },
+  {
+   "id": "toerisme-kalendericoon-verenigingen-nl",
+   "categorie": "toerisme en evenementen",
+   "groep": "kalenderpictogrammen",
+   "naam": "Pictogram verenigingen",
+   "beschrijving": "Twee figuren naast elkaar; vierkant pictogram van de Kalender Frankrijk, rubriek Verenigingen. Geen nieuwsbeeld.",
+   "binding": "nl",
+   "formaat": "icoon",
+   "trefwoorden": [
+    "kalenderpictogram verenigingen"
+   ],
+   "svg": "/illustraties/toerisme-kalendericoon-verenigingen-nl.svg",
+   "png": "/illustraties/toerisme-kalendericoon-verenigingen-nl.png"
+  },
+  {
+   "id": "algemeen-kalendericoon-wonen-nl",
+   "categorie": "algemeen",
+   "groep": "kalenderpictogrammen",
+   "naam": "Pictogram wonen",
+   "beschrijving": "Huis met deur; vierkant pictogram van de Kalender Frankrijk, rubriek Wonen. Geen nieuwsbeeld.",
+   "binding": "nl",
+   "formaat": "icoon",
+   "trefwoorden": [
+    "kalenderpictogram wonen"
+   ],
+   "svg": "/illustraties/algemeen-kalendericoon-wonen-nl.svg",
+   "png": "/illustraties/algemeen-kalendericoon-wonen-nl.png"
+  },
+  {
+   "id": "algemeen-kalendericoon-zorg-nl",
+   "categorie": "algemeen",
+   "groep": "kalenderpictogrammen",
+   "naam": "Pictogram zorg",
+   "beschrijving": "Hart met kruisje; vierkant pictogram van de Kalender Frankrijk, rubriek Zorg. Geen nieuwsbeeld.",
+   "binding": "nl",
+   "formaat": "icoon",
+   "trefwoorden": [
+    "kalenderpictogram zorg"
+   ],
+   "svg": "/illustraties/algemeen-kalendericoon-zorg-nl.svg",
+   "png": "/illustraties/algemeen-kalendericoon-zorg-nl.png"
   }
  ]
 }

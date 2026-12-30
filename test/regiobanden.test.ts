@@ -59,8 +59,8 @@ test("de motor kiest nooit een band, ook niet als de kop precies op de regio pas
     for (const categorie of CATEGORIEEN) {
       const b = { kop, samenvatting: kop, categorie };
       const gekozen = kiesIllustratie(b, recent);
-      assert.ok(gekozen && gekozen.formaat !== "band", `${categorie}: ${kop} -> ${gekozen?.id}`);
-      assert.ok(modelKandidaten(b, recent).every((i) => i.formaat !== "band"), `${categorie}: ${kop}`);
+      assert.ok(gekozen && !gekozen.formaat, `${categorie}: ${kop} -> ${gekozen?.id}`);
+      assert.ok(modelKandidaten(b, recent).every((i) => !i.formaat), `${categorie}: ${kop}`);
     }
   }
   for (const i of alleBanden) assert.equal(illustratieMetId(i.id), null);
