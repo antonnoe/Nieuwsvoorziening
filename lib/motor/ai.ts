@@ -8,24 +8,47 @@ export interface ModelAanroep {
   system: string;
   user: string;
   maxTokens: number;
+  /** Voor de kostenmeting: waar deze aanroep voor is (bronnencontrole, synthese, feitencontrole enz.). */
+  label?: string;
+  /**
+   * Prompt caching (docs: platform.claude.com/docs/en/build-with-claude/prompt-caching, gelezen 30-12-2026): schrijven kost 1,25 keer de invoerprijs, teruglezen
+   * binnen 5 minuten 0,05 keer (Sonnet en Opus) of 0,1 keer (Haiku), vanaf 512 tokens. "systeem" bewaart de vaste opdracht; een getal bewaart ook zoveel tekens
+   * van het begin van `user`. Alleen gebruiken waar binnen 5 minuten een aanroep met exact hetzelfde begin volgt.
+   */
+  bewaar?: "systeem" | number;
 }
+/** Tokens: `in` is gewone invoer; `schrijf` en `lees` zijn invoer die in de prompt cache ging of eruit kwam (alleen aanwezig als dat gebeurde). */
+export interface Tokens { aanroepen: number; in: number; uit: number; schrijf?: number; lees?: number }
 /** Verbruik per model: aantal aanroepen en tokens. */
-export type Verbruik = Record<string, { aanroepen: number; in: number; uit: number }>;
+export type Verbruik = Record<string, Tokens>;
 export interface ModelClient {
   tekst(a: ModelAanroep): Promise<string>;
   /** Alles wat deze client tot nu toe verbruikte (alleen de echte client houdt dit bij). */
   verbruik?: Verbruik;
+  /** Idem per label: aantal aanroepen en dollars. */
+  verbruikPerLabel?: Record<string, { aanroepen: number; dollar: number }>;
+}
+
+/** Dezelfde client, met een voorvoegsel voor elk label (bijvoorbeeld "herschrijven"), zodat eenmalig werk apart meetelt. */
+export function metLabel(client: ModelClient, voorvoegsel: string): ModelClient {
+  return { tekst: (a) => client.tekst({ ...a, label: `${voorvoegsel}:${a.label ?? "overig"}` }) };
 }
 
 /** Prijs in dollar per miljoen tokens, invoer en uitvoer (platform.claude.com/docs/en/about-claude/pricing, gelezen 30-12-2026). Alleen voor de schatting in de rondes. */
 const PRIJS: [RegExp, number, number][] = [[/haiku-5-5/, 0.1, 0.5], [/sonnet-5/, 2, 10], [/opus-5/, 4, 20]];
+function dollarVoor(model: string, t: Omit<Tokens, "aanroepen">): number | null {
+  const p = PRIJS.find(([r]) => r.test(model));
+  if (!p) return null;
+  const leesFactor = /haiku/.test(model) ? 0.1 : 0.05;
+  return ((t.in + (t.schrijf ?? 0) * 1.25 + (t.lees ?? 0) * leesFactor) * p[1] + t.uit * p[2]) / 1e6;
+}
 /** Kosten in dollar, op vier cijfers; een onbekend model telt niet mee en staat in `onbekend`. */
 export function kosten(v: Verbruik): { dollar: number; onbekend: string[] } {
   let som = 0;
   const onbekend: string[] = [];
   for (const [m, t] of Object.entries(v)) {
-    const p = PRIJS.find(([r]) => r.test(m));
-    if (p) som += (t.in * p[1] + t.uit * p[2]) / 1e6; else onbekend.push(m);
+    const d = dollarVoor(m, t);
+    if (d === null) onbekend.push(m); else som += d;
   }
   return { dollar: Math.round(som * 1e4) / 1e4, onbekend };
 }
@@ -47,19 +70,29 @@ type SdkMessages = { messages: { create(p: Record<string, unknown>): Promise<Ant
 /** Model-client rond een SDK-object (los van de sleutel, zodat het te testen is). */
 export function maakModelClientVan(sdk: SdkMessages): ModelClient {
   const verbruik: Verbruik = {};
+  const verbruikPerLabel: Record<string, { aanroepen: number; dollar: number }> = {};
+  const vast = { cache_control: { type: "ephemeral" } };
   const eenKeer = async (a: ModelAanroep, maxTokens: number) => {
     const thinking = denkConfig(a.model);
+    const n = typeof a.bewaar === "number" ? Math.min(a.bewaar, a.user.length) : 0;
+    const blokken = n > 0 ? [{ type: "text", text: a.user.slice(0, n), ...vast }, ...(n < a.user.length ? [{ type: "text", text: a.user.slice(n) }] : [])] : a.user;
     const r = await sdk.messages.create({
       model: a.model,
       max_tokens: maxTokens,
-      system: a.system,
-      messages: [{ role: "user", content: a.user }],
+      system: a.bewaar === undefined ? a.system : [{ type: "text", text: a.system, ...vast }],
+      messages: [{ role: "user", content: blokken }],
       ...(thinking ? { thinking } : {}),
     });
     const t0 = (verbruik[a.model] ??= { aanroepen: 0, in: 0, uit: 0 });
+    const nu = { in: r.usage?.input_tokens ?? 0, uit: r.usage?.output_tokens ?? 0, schrijf: r.usage?.cache_creation_input_tokens ?? 0, lees: r.usage?.cache_read_input_tokens ?? 0 };
     t0.aanroepen += 1;
-    t0.in += r.usage?.input_tokens ?? 0;
-    t0.uit += r.usage?.output_tokens ?? 0;
+    t0.in += nu.in;
+    t0.uit += nu.uit;
+    if (nu.schrijf) t0.schrijf = (t0.schrijf ?? 0) + nu.schrijf;
+    if (nu.lees) t0.lees = (t0.lees ?? 0) + nu.lees;
+    const l0 = (verbruikPerLabel[a.label ?? "overig"] ??= { aanroepen: 0, dollar: 0 });
+    l0.aanroepen += 1;
+    l0.dollar = Math.round((l0.dollar + (dollarVoor(a.model, nu) ?? 0)) * 1e6) / 1e6;
     if (r.stop_reason === "refusal") throw new Error("Model weigerde de aanvraag.");
     const t = r.content
       .filter((b) => b.type === "text")
@@ -70,6 +103,7 @@ export function maakModelClientVan(sdk: SdkMessages): ModelClient {
   };
   return {
     verbruik,
+    verbruikPerLabel,
     async tekst(a) {
       let { t, r } = await eenKeer(a, a.maxTokens);
       let herkansing = false;

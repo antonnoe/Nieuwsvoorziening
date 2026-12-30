@@ -84,7 +84,7 @@ export async function controleerBronnen(clusters: Cluster[], voorraad: BronItem[
       const lijst = items.map((i, n) => `${n + 1}. ${i.titel.slice(0, 200)}\n   ${(i.samenvatting || "(geen omschrijving)").slice(0, 250)}`).join("\n");
       let groepen: number[][] | null = null;
       try {
-        groepen = leesGroepen(await client.tekst({ model: modelSynthese(), system: SYSTEEM_BRONNENCONTROLE, user: lijst, maxTokens: 800 }), items.length);
+        groepen = leesGroepen(await client.tekst({ label: "bronnencontrole", model: modelSynthese(), system: SYSTEEM_BRONNENCONTROLE, user: lijst, maxTokens: 800 }), items.length);
         if (!groepen) r.fout = "Bronnencontrole: onbruikbaar antwoord.";
       } catch (e) {
         r.fout = (e instanceof Error ? e.message : String(e)).slice(0, 160);

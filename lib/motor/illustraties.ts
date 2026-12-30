@@ -199,6 +199,7 @@ export async function kiesIllustratieMetModel(
     if (!kand.length) return terugval();
     const regels = kand.map((i, n) => `${n + 1}. id: ${i.id} | naam: ${i.naam} | beschrijving: ${i.beschrijving || "-"} | binding: ${i.binding}`).join("\n");
     const antw = await client.tekst({
+        label: "beeld",
       model: modelGoedkoop(), maxTokens: 60, system: SYSTEEM_KEUZE,
       user: `Kop: ${b.kop}\nSamenvatting: ${b.samenvatting}\n\nBeelden:\n${regels}`,
     });

@@ -237,7 +237,7 @@ export async function peilKoppeling(
     uit.aanroepen += 1;
     try {
       const invoer = `PUBLICATIEDATUM: ${(opties.publicatie || new Date().toISOString()).slice(0, 10)}\n\nBERICHT\n${bericht.kop}\n${bericht.samenvatting || ""}\n${bericht.tekst.slice(0, 3000)}\n\nBRONKOPPEN EN BRONGEGEVENS\n${bronTekst.slice(0, 1500)}\n\nPARAMETERS IN PEIL (id | naam | naam in het Frans)\n${peilLijst(parameters)}`;
-      const j = haalJson<unknown>(await client.tekst({ model: modelGoedkoop(), system: SYSTEEM_VOORSELECTIE.replace("{MAX}", String(maxKand)), user: invoer, maxTokens: 300 }));
+      const j = haalJson<unknown>(await client.tekst({ label: "peil", model: modelGoedkoop(), system: SYSTEEM_VOORSELECTIE.replace("{MAX}", String(maxKand)), user: invoer, maxTokens: 300 }));
       const gekozen = leesVoorselectie(j, parameters, maxKand);
       if (!gekozen) throw new Error("PEIL-voorselectie is geen bruikbare JSON");
       uit.kandidaten = gekozen;
@@ -258,7 +258,7 @@ export async function peilKoppeling(
     if (sleutel === "ontbreekt") (soort === "g" ? ontbreektGoedkoop++ : ontbreektSynthese++);
     else (soort === "g" ? goedkoop++ : synthese++);
     try {
-      const j = haalJson<unknown>(await client.tekst({ model, system, user, maxTokens: 500 }));
+      const j = haalJson<unknown>(await client.tekst({ label: sleutel === "ontbreekt" ? "peil_ontbreekt" : "peil", model, system, user, maxTokens: 500 }));
       const c = leesControle(j, sleutel);
       if (!c) throw new Error("PEIL-controle is geen bruikbare JSON");
       // "Ontbreekt in PEIL": wijst het model een bestaande parameter aan (het id moet in de lijst staan), dan ontbreekt er niets.

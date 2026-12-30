@@ -102,6 +102,7 @@ export async function koppelKanttekeningen(clusters: Cluster[], kanttekeningen: 
     try {
       const fr = c.items.filter((i) => !isKanttekeningItem(i)).map((i) => `- ${i.titel.slice(0, 160)}`).join("\n");
       const antw = await client.tekst({
+        label: "kanttekening",
         model: modelGoedkoop(), maxTokens: 200, system: SYSTEEM_KANTTEKENING,
         user: `Franse berichten:\n${fr}\n\nNederlandse of Belgische berichten:\n${kand.map((k, n) => `${n + 1}. ${k.titel.slice(0, 160)}`).join("\n")}`,
       });

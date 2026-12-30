@@ -64,7 +64,7 @@ export async function clusterItems(
       // Nieuwste eerst, begrensd.
       const volgorde = items.map((_, i) => i).sort((a, b) => items[b].gepubliceerdOp.localeCompare(items[a].gepubliceerdOp)).slice(0, maxModelItems);
       const lijst = volgorde.map((idx, n) => `${n + 1}. [${items[idx].taal}] ${items[idx].titel.slice(0, 160)}`).join("\n");
-      const antw = await client.tekst({ model: modelGoedkoop(), system: SYSTEEM, user: lijst, maxTokens: 2500 });
+      const antw = await client.tekst({ label: "clusteren", model: modelGoedkoop(), system: SYSTEEM, user: lijst, maxTokens: 2500 });
       const j = haalJson<{ groepen?: unknown }>(antw);
       if (!j || !Array.isArray(j.groepen)) throw new Error("Clustering: antwoord is geen JSON met groepen.");
       for (const g of j.groepen) {

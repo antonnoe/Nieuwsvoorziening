@@ -73,7 +73,7 @@ export type KortUitslag =
 export async function maakKort(item: Pick<BronItem, "titel" | "samenvatting" | "bronNaam">, client: ModelClient): Promise<KortUitslag> {
   let antw: string;
   try {
-    antw = await client.tekst({ model: modelGoedkoop(), system: SYSTEEM_OVERHEIDKORT, maxTokens: 600, user: `Kop: ${item.titel}\nOmschrijving: ${item.samenvatting || "(geen)"}` });
+    antw = await client.tekst({ label: "overheidkort", model: modelGoedkoop(), system: SYSTEEM_OVERHEIDKORT, maxTokens: 600, user: `Kop: ${item.titel}\nOmschrijving: ${item.samenvatting || "(geen)"}` });
   } catch (e) {
     return { ok: false, reden: `modelfout: ${(e instanceof Error ? e.message : String(e)).slice(0, 80)}`, modelfout: true };
   }

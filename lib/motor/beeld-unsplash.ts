@@ -81,7 +81,7 @@ export function maakUnsplashGenerator(fetchFn: typeof fetch = fetch, sleutel = (
     if (!b.client || !fotos.length) return null;
     const lijst = fotos.map((f, n) => `${n + 1}. ${[f.alt_description, f.description].filter(Boolean).join(" | ").slice(0, 220) || "(geen beschrijving)"}`).join("\n");
     try {
-      const antw = await b.client.tekst({ model: modelGoedkoop(), maxTokens: 60, system: SYSTEEM_PASVORM, user: `Bericht: ${b.kop}\n${b.samenvatting}\n\nFoto's:\n${lijst}` });
+      const antw = await b.client.tekst({ label: "beeld", model: modelGoedkoop(), maxTokens: 60, system: SYSTEEM_PASVORM, user: `Bericht: ${b.kop}\n${b.samenvatting}\n\nFoto's:\n${lijst}` });
       const j = haalJson<{ keuze?: unknown; cijfer?: unknown }>(antw);
       const n = Math.round(Number(j?.keuze));
       const cijfer = Number(j?.cijfer);
