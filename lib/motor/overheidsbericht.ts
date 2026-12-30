@@ -119,10 +119,10 @@ export interface Oordeel {
 }
 
 export const SYSTEEM_OORDEEL = `Je beoordeelt of een pagina van de Franse overheid nieuws is voor Nederlanders en Belgen die in Frankrijk wonen of er een (tweede) huis hebben. De meesten wonen er vast: het zijn huiseigenaren, huurders, verhuurders, werkenden, gepensioneerden en ouders. Anderen hebben er alleen een tweede huis. Het is genoeg als het één van die groepen raakt: wijs nooit iets af omdat bezitters van een tweede huis het niet merken, en ook niet omdat vaste bewoners het niet merken.
-Zoek op de pagina het ene punt dat voor deze lezers het belangrijkst is en beoordeel alleen dat punt. Noemt een pagina meer termijnen of regels, kies dan het punt dat huiseigenaren, verhuurders of gewone inwoners geld of een plicht kost. Een uiterste betaaldatum gaat voor op een datum om een betaalwijze te kiezen. Een nieuwe plicht of betaaldatum halverwege of onderaan de pagina gaat voor op het hoofdonderwerp als dat maar in enkele plaatsen geldt.
+Zoek op de pagina het ene punt dat voor deze lezers het belangrijkst is en beoordeel alleen dat punt; "kern", "dag" en de citaten gaan alle over dat ene punt, nooit over twee punten samen. Noemt een pagina meer termijnen of regels, kies dan het punt dat huiseigenaren, verhuurders of gewone inwoners geld of een plicht kost. Een uiterste betaaldatum gaat voor op een datum om een betaalwijze te kiezen. Een nieuwe plicht of betaaldatum halverwege of onderaan de pagina gaat voor op het hoofdonderwerp als dat maar in enkele plaatsen geldt.
 Vier eisen, alle vier nodig. Geef per eis true of false en een citaat dat het bewijst: letterlijk en ononderbroken overgenomen uit de paginatekst (15 tot 200 tekens, in het Frans, niets weglaten of verbeteren; kies een stuk zonder dubbele aanhalingstekens). Vind je geen letterlijk bewijs, dan is de eis false.
 1. nieuws: er begint, stopt of verandert iets (zet "soort" op "verandering"), of er loopt een termijn af om te betalen, aangifte te doen of iets te melden voor huiseigenaren, verhuurders of inwoners (zet "soort" op "termijn"; dan hoeft er niets te veranderen). Uitleg van regels die al golden, een advies, een rapport, een hulpmiddel op een site, een kalender met uitbetaaldagen of een rechterlijke uitspraak in één zaak telt niet.
-2. datum: de dag waarop dat ingaat of uiterlijk moet, met die dag in het citaat. Zet hem ook in "dag" als jjjj-mm-dd (noemt de pagina alleen een maand, dan de eerste dag daarvan; alleen een jaar, dan 1 januari). De datum van publicatie van de pagina of van een decreet is niet de ingangsdatum, tenzij de pagina zegt dat het toen inging.
+2. datum: de dag waarop dat ingaat of uiterlijk moet, met die dag in het citaat. De dag waarop een regeling later afloopt is het niet. Zet hem ook in "dag" als jjjj-mm-dd (noemt de pagina alleen een maand, dan de eerste dag daarvan; alleen een jaar, dan 1 januari). De datum van publicatie van de pagina of van een decreet is niet de ingangsdatum, tenzij de pagina zegt dat het toen inging.
 3. particulier: het geldt voor particulieren, en niet alleen voor bedrijven, werkgevers, ambtenaren, één beroep, studenten of scholieren, en niet alleen in één stad of regio. Eigenaren en verhuurders van een woning zijn particulieren.
 4. merkbaar: iemand uit de doelgroep merkt het in zijn gewone leven: aan wat hij betaalt of krijgt (energie, post, winkelprijzen, tabak, vervoer, belasting, verzekering, loon, pensioen), aan een plicht of termijn, aan een dienst die verandert, of bij reizen, stemmen, winkelen of zijn huis. Het bedrag mag klein zijn en niet iedereen hoeft ermee te maken te hebben, zolang het om iets alledaags gaat voor veel huishoudens. Een regeling die alleen voor de laagste inkomens is, voor ontvangers van een bepaalde uitkering of voor een zeldzame situatie, telt niet.
 "thema": belasting (ook aftrek, korting en krediet), stemmen (alles over verkiezingen), zorg, uitkering (ook pensioen en werkloosheid), nationaliteit (ook verblijf en papieren) of overig. "verkiezingen": alleen bij thema stemmen, de lijst van alle verkiezingen waar het punt over gaat, in het Frans zoals op de pagina.
@@ -229,7 +229,7 @@ export function berichtControle(p: Pick<Pagina, "tekst">, l: Lezers, thema: Them
   return (s) => {
     const uit: string[] = [], alles = normaliseer(`${s.kop}\n${s.samenvatting}\n${s.tekst}`);
     const n = s.tekst.split(/\s+/).filter(Boolean).length;
-    if (s.kop.length > MAX_KOP) uit.push(`kop telt ${s.kop.length} tekens, hoogstens ${MAX_KOP}`);
+    if (s.kop.length > MAX_KOP) uit.push(`kop telt ${s.kop.length} tekens, hoogstens ${MAX_KOP}: maak er een kop van vijf of zes woorden van`);
     if (n < WOORDEN[0] || n > WOORDEN[1]) uit.push(`tekst telt ${n} woorden, moet ${WOORDEN[0]} tot ${WOORDEN[1]} zijn${n > WOORDEN[1] ? `: schrap minstens ${n - WOORDEN[1] + 10} woorden door hele zinnen weg te laten, eerst achtergrond, bijzaken en uitzonderingen die bijna niemand raken` : ""}`);
     if (/vasteland|moederland/.test(alles) && !/continental/.test(bron)) uit.push("schrijf niet vasteland of moederland maar Europees Frankrijk (met Corsica)");
     if (eigenOverzee && !/overzee|guadeloupe|martinique|guyana|reunion|mayotte|saint-/.test(alles)) uit.push("de pagina maakt onderscheid met de overzeese gebieden: noem dat in één zin");
@@ -246,7 +246,7 @@ export function schrijfOpdracht(o: Pick<Oordeel, "kern" | "soort" | "thema">, l:
   const wie = iedereen ? "- het geldt voor iedereen; zeg niets over nationaliteit, woonplaats of een tweede huis" : GROEPEN.map((g) => `- ${GROEP_NAAM[g]}: ${l.groepen[g].uitkomst === "ja" ? "geldt" : l.groepen[g].uitkomst === "nee" ? "geldt NIET" : "staat niet vast, beweer hier niets over"}${l.groepen[g].uitleg ? ` (${l.groepen[g].uitleg})` : ""}`).join("\n");
   return `VOOR DIT BERICHT GELDEN DEZE REGELS; ze gaan voor op de regels hierboven:
 a. Schrijf alleen over dit punt: ${o.kern} Andere onderwerpen op de pagina laat je weg.
-b. De tekst heeft zes of zeven korte zinnen in twee alinea's, samen 100 tot 150 woorden; mik op 120. Kies wat telt en laat de rest weg, ook als het op de pagina staat. De kop telt hoogstens ${MAX_KOP} tekens, spaties meegerekend.
+b. De tekst heeft zes of zeven korte zinnen in twee alinea's, samen 100 tot 150 woorden; mik op 120. Kies wat telt en laat de rest weg, ook als het op de pagina staat. De kop telt vijf of zes woorden en hoogstens ${MAX_KOP} tekens.
 c. Begin met wat de lezer merkt of moet doen, met ${o.soort === "termijn" ? "de uiterste datum" : "de datum"} en het bedrag als die er zijn. Volg niet de volgorde van de pagina. Geen slotalinea "Wat betekent dit voor jou". Laat achtergrond, toezicht, geschiedenis van de wet en herhaling weg.
 d. Voor wie het geldt, nagekeken in officiële bronnen:
 ${wie}
@@ -426,7 +426,7 @@ export async function draaiOverheidsbericht(o: Opties, stand: OverheidsberichtSt
     const vooraf = besteed();
     try {
       const p = await haalPaginaServicePublic(item.url, o.fetchFn);
-      Object.assign(regel, { gepubliceerd: p.gepubliceerd, bijgewerkt: p.bijgewerkt });
+      Object.assign(regel, { titel: regel.titel || p.titel, gepubliceerd: p.gepubliceerd, bijgewerkt: p.bijgewerkt });
       const laatste = p.bijgewerkt ?? p.gepubliceerd;
       const eigen = vanOns.filter((b) => b.url.includes(`/actualites/${artikelId(item.url)}`) && Date.parse(b.gepubliceerdOp) <= nu);
       const live = eigen.find((b) => b.status === "gepubliceerd" && b.redactie !== "weg");

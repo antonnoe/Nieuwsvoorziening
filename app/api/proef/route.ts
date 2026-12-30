@@ -5,11 +5,14 @@ import { laadConfig } from "@/lib/motor/config";
 import { poortMetHerkansing } from "@/lib/motor/motor";
 import { maakOpslag, type Opslag } from "@/lib/motor/opslag";
 import { BRON_ID, draaiOverheidsbericht, maandkosten, STAP, type Regel } from "@/lib/motor/overheidsbericht";
+import toets from "./toets.json";
 import type { BronItem, StapResultaat } from "@/lib/motor/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 800;
-const GRENS = 1.2;
+const GRENS = 2.6;
+/** Vooraf vastgelegd: bij dit bedrag begint er geen nieuw item meer. */
+const STOP = 2.1;
 const U = process.env.SUPABASE_URL!, K = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const H = { apikey: K, authorization: `Bearer ${K}`, "content-type": "application/json" };
 const lees = async (p: string) => { const r = await fetch(`${U}/rest/v1/${p}`, { headers: H, cache: "no-store" }); if (!r.ok) throw new Error(`${r.status} ${await r.text()}`); return r.json(); };
@@ -19,10 +22,10 @@ async function doe(naam: string, alleen: string[] | null) {
   const echt = maakOpslag()!, cfg = laadConfig();
   const items = new Map<string, BronItem>();
   const maak = (url: string, titel: string, samenvatting: string, d: string): BronItem => ({ url, titel, samenvatting, bronId: BRON_ID, bronNaam: "Service-Public — particuliers", regime: "overheid", groep: "overheid", taal: "fr", land: "FR", gepubliceerdOp: new Date(d).toISOString() });
-  for (const k of await lees("nv_overheid_kort?item_url=like.*service-public.gouv.fr/particuliers*&select=item_url,titel,datum&order=datum.asc")) items.set(k.item_url, maak(k.item_url, `[kort] ${k.titel}`, "", k.datum));
-  for (const i of await lees(`nv_bron_items?bron_id=eq.${BRON_ID}&url=like.*/particuliers/*&select=url,titel,samenvatting,gepubliceerd_op`)) items.set(i.url, maak(i.url, i.titel, i.samenvatting, i.gepubliceerd_op));
+  // Nieuwe testset: pagina's van juli tot 22 november 2026, nooit eerder gebruikt en sinds publicatie niet bijgewerkt. "Nu" is de avond van de publicatiedag.
+  for (const [a, g] of toets as [string, string][]) { const url = `https://www.service-public.gouv.fr/particuliers/actualites/${a}`; items.set(url, maak(url, "", "", `${g}T00:00:00+01:00`)); }
   const alle = await echt.berichtenVoorRedactie("2026-10-01T00:00:00Z", 1000);
-  const lijst = [...items.values()].filter((i) => !alleen || alleen.some((a) => i.url.endsWith(a))).sort((a, b) => a.gepubliceerdOp.localeCompare(b.gepubliceerdOp));
+  const lijst = [...items.values()].filter((i) => !alleen || alleen.some((a) => i.url.endsWith(a))).sort((a, b) => b.gepubliceerdOp.localeCompare(a.gepubliceerdOp));
   const totaal = new Map<string, number>(); let som = 0;
   // Elk item als eigen dag: geen daglimiet, "nu" is de avond van zijn feeddag. Een later bijgewerkte pagina krijgt een tweede beurt op de dag van de wijziging.
   const speel = async (item: BronItem, eerdere: { gestartOp: string; stappen: unknown[] }[], beurt: string) => {
@@ -45,14 +48,14 @@ async function doe(naam: string, alleen: string[] | null) {
   };
   const rij = [...lijst];
   await Promise.all([1, 2, 3, 4, 5].map(async () => {
-    for (let i = rij.shift(); i; i = rij.shift()) {
+    for (let i = rij.shift(); i; i = som < STOP ? rij.shift() : undefined) {
       const { nu, stap } = await speel(i, [], "eerste");
       const r = ((stap.detail as { regels?: Regel[] })?.regels ?? [])[0];
       if (r?.bijgewerkt && Date.parse(r.bijgewerkt) > Date.parse(i.gepubliceerdOp) + 26 * 36e5) await speel({ ...i, gepubliceerdOp: `${r.bijgewerkt}T00:00:00.000Z` }, [{ gestartOp: new Date(nu).toISOString(), stappen: [stap] }], "na wijziging");
     }
   }));
   const runs = await echt.stappenSinds(new Date(Date.now() - 32 * 864e5).toISOString());
-  await bewaar(`${naam}-klaar`, { runs: runs.length, maand: maandkosten(runs, Date.now()), items: lijst.length, dollar: som, labels: Object.fromEntries(totaal) });
+  await bewaar(`${naam}-klaar`, { runs: runs.length, maand: maandkosten(runs, Date.now()), items: lijst.length, over: rij.length, dollar: som, labels: Object.fromEntries(totaal) });
 }
 
 export async function GET(req: Request) {

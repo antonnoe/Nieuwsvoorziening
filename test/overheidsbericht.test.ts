@@ -279,7 +279,7 @@ test("lezerscontrole: bij belasting telt alleen een letterlijk bewijs, onzeker i
   const tekst = (zin: string) => ({ kop: "Voorschot nog aan te passen", samenvatting: "x", tekst: `${"woord ".repeat(110)}. ${zin}` });
   assert.match(kijk(tekst("Je krijgt 60 procent.")).join(), /niet geldt voor wie in Nederland/);
   assert.deepEqual(kijk(tekst("Woon je in Nederland en heb je alleen een tweede huis, dan krijg je het niet.")), []);
-  assert.match(kijk({ ...tekst("x"), kop: "Voorschot belastingvoordeel nog tot 10 december aan te passen" }).join(), /kop telt 61 tekens/);
+  assert.match(kijk({ ...tekst("x"), kop: "Voorschot belastingvoordeel nog tot 10 december aan te passen" }).join(), /kop telt 61 tekens, hoogstens 55/);
   assert.match(kijk({ ...tekst("x"), tekst: "te kort" }).join(), /telt 2 woorden/);
 });
 
