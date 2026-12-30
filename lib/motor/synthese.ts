@@ -41,8 +41,9 @@ export const REGEL_NL_BE = `11. Onder de bronnen staan ook Nederlandse of Belgis
 
 /** De systeemopdracht voor dit cluster: de vaste opdracht, met de NL/BE-regel alleen als er een Nederlandse of Belgische bron is. */
 export function systeemSynthese(c: Cluster | null | undefined): string {
-  if (!heeftNlBeBron(c)) return SYSTEEM_SYNTHESE;
-  return SYSTEEM_SYNTHESE.replace("\n\nAntwoord uitsluitend met JSON:", `\n\n${REGEL_NL_BE}\n\nAntwoord uitsluitend met JSON:`);
+  const extra = [heeftNlBeBron(c) ? REGEL_NL_BE : "", c?.opdracht ?? ""].filter(Boolean).join("\n\n");
+  // Met een functie als vervanging: een $ in de tekst heeft dan geen bijzondere betekenis.
+  return extra ? SYSTEEM_SYNTHESE.replace("\n\nAntwoord uitsluitend met JSON:", () => `\n\n${extra}\n\nAntwoord uitsluitend met JSON:`) : SYSTEEM_SYNTHESE;
 }
 
 export function bouwInvoer(c: Cluster): string {

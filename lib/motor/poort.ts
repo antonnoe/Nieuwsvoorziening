@@ -189,5 +189,6 @@ export function kwaliteitsPoort(s: Synthese, c: Cluster | null, cfg: Pick<MotorC
     const reeksen = artikelen ? letterlijkeReeksen(`${samenvatting} ${tekst}`, artikelen, 10) : [];
     if (reeksen.length) redenen.push(`letterlijk overgenomen uit een bron: "${reeksen[0]}"`);
   }
+  redenen.push(...(c?.controle?.(s) ?? []));
   return { ok: redenen.length === 0, redenen: [...new Set(redenen)] };
 }

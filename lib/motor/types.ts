@@ -97,6 +97,10 @@ export function leesSignaal(v: unknown): Signaal | null {
 export interface Cluster {
   sleutel: string;
   items: BronItem[];
+  /** Extra schrijfregels voor dit onderwerp (overheidsbericht.ts); gaan voor op de algemene regels. Alleen in het geheugen. */
+  opdracht?: string;
+  /** Extra poortregels voor dit onderwerp: geeft de redenen van afkeuring. */
+  controle?: (s: Pick<Synthese, "kop" | "samenvatting" | "tekst">) => string[];
 }
 
 export interface BeeldCredit {

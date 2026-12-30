@@ -19,11 +19,13 @@ const TABAK = "Les prix du tabac vont augmenter au 1er janvier 2027";
 const zin = (a: string, re: RegExp) => { const m = pagina(a).tekst.split("\n").find((r) => re.test(r)); assert.ok(m, `${a}: ${re}`); return m; };
 const oordeel = (a: string, o: Record<string, unknown> = {}, datum = /1er janvier/, dag = "2027-01-01") => {
   const c = zin(a, datum);
-  return { verandert: { ja: true, citaat: c }, datum: { ja: true, citaat: c, dag }, particulier: { ja: true, citaat: c }, merkbaar: { ja: true, citaat: c }, overzicht: false, tijdloos: false, kern: "Tabak duurder per 1 januari 2027", reden: "Prijs stijgt.", ...o };
+  return { nieuws: { ja: true, citaat: c }, datum: { ja: true, citaat: c, dag }, soort: "verandering", thema: "overig", particulier: { ja: true, citaat: c }, merkbaar: { ja: true, citaat: c }, overzicht: false, tijdloos: false, kern: "Tabak duurder per 1 januari 2027", reden: "Prijs stijgt.", ...o };
 };
-const SYNTHESE = { publiceren: true, kop: "Sigaretten duurder vanaf januari", samenvatting: "Vanaf 1 januari betaal je in Frankrijk voor sommige merken sigaretten en shag meer dan nu.", tekst: `${"Wie in Frankrijk rookt, betaalt vanaf begin januari voor een aantal merken een hoger bedrag. ".repeat(3)}\n\n${"De nieuwe prijzen gelden in alle tabakswinkels van het vasteland en worden daar opgehangen. ".repeat(2)}`, categorie: "economie en ondernemen", relevantie: 70, portemonnee: true, signaal: null, digitaal: false, beeldZoektermen: [] };
+const SYNTHESE = { publiceren: true, kop: "Sigaretten duurder vanaf januari", samenvatting: "Vanaf 1 januari betaal je in Frankrijk voor sommige merken sigaretten en shag meer dan nu.", tekst: `${"Wie in Frankrijk rookt, betaalt vanaf begin januari voor een aantal merken een hoger bedrag. ".repeat(5)}\n\n${"De nieuwe prijzen gelden in alle tabakswinkels en worden daar duidelijk opgehangen door de winkelier. ".repeat(3)}`, categorie: "economie en ondernemen", relevantie: 70, portemonnee: true, signaal: null, digitaal: false, beeldZoektermen: [] };
 
-type Antw = { oordeel?: (a: ModelAanroep) => unknown; dubbel?: unknown; synthese?: unknown; feiten?: unknown };
+const groep = (uitkomst: string, citaat = "", bron = 0) => ({ uitkomst, bron, citaat, uitleg: "" });
+const LEZERS = { inwoner: groep("ja"), niet_ingezetene: groep("ja") };
+type Antw = { lezers?: unknown; bijwerken?: unknown; oordeel?: (a: ModelAanroep) => unknown; dubbel?: unknown; synthese?: unknown; feiten?: unknown };
 /** Nepmodel dat ook de kosten per label bijhoudt, zoals de echte client. */
 const model = (x: Antw, prijs = 0.01) => {
   const labels: string[] = [];
@@ -31,7 +33,7 @@ const model = (x: Antw, prijs = 0.01) => {
   const client: ModelClient = { verbruik: {}, verbruikPerLabel: perLabel, async tekst(a) {
     labels.push(a.label!);
     (perLabel[a.label!] ??= { aanroepen: 0, dollar: 0 }).aanroepen += 1; perLabel[a.label!].dollar += prijs;
-    const r = a.system === ob.SYSTEEM_OORDEEL ? x.oordeel?.(a) : a.system === ob.SYSTEEM_DUBBEL ? x.dubbel ?? { kop: null, verhouding: "anders" } : a.system.startsWith("Je bent een strenge feiten") ? x.feiten ?? { fouten: [], vreemde_bronnen: [] } : a.system.startsWith("Je bent eindredacteur") ? x.synthese ?? SYNTHESE : "";
+    const r = a.system === ob.SYSTEEM_LEZERS ? x.lezers ?? LEZERS : a.system === ob.SYSTEEM_BIJWERKEN ? x.bijwerken ?? { afwijkingen: [] } : a.system === ob.SYSTEEM_OORDEEL ? x.oordeel?.(a) : a.system === ob.SYSTEEM_DUBBEL ? x.dubbel ?? { kop: null, verhouding: "anders" } : a.system.startsWith("Je bent een strenge feiten") ? x.feiten ?? { fouten: [], vreemde_bronnen: [] } : a.system.startsWith("Je bent eindredacteur") ? x.synthese ?? SYNTHESE : "";
     if (r instanceof Error) throw r;
     return typeof r === "string" ? r : JSON.stringify(r ?? {});
   } };
@@ -128,8 +130,8 @@ test("proef: kiest en schrijft, bewaart alles in de stapdetails en niets in de b
   assert.equal(regels[0].bericht?.bronregel, "Bron: Service-Public, bijgewerkt 9 december 2026");
   assert.deepEqual([regels[0].gepubliceerd, regels[0].bijgewerkt], ["2026-12-09", null]);
   assert.deepEqual(regels[0].controle?.feiten, [{ ernstig: 0, klein: 0, punten: [] }]);
-  assert.deepEqual(labels, ["overheid:oordeel", "overheid:synthese", "overheid:feitencontrole"]);
-  assert.ok(Math.abs(regels[0].dollar! - 0.03) < 1e-6);
+  assert.deepEqual(labels, ["overheid:oordeel", "overheid:lezers", "overheid:synthese", "overheid:feitencontrole"]);
+  assert.ok(Math.abs(regels[0].dollar! - 0.04) < 1e-6);
   assert.equal((await opslag.berichten({ limiet: 50 })).length, 1, "alleen het gasbericht dat er al stond");
   assert.equal(r.berichten.length, 0);
   assert.ok((await opslag.openItems("2026-12-01")).some((i) => i.url === url("A16993")), "item niet gemarkeerd");
@@ -166,14 +168,14 @@ test("oude pagina, overzicht, bijgewerkte pagina en een bericht dat al bestaat",
   assert.match(u.regel.reden, /overzichtslijst/); assert.deepEqual(u.labels, []);
   // A17915: gepubliceerd in juli, bijgewerkt op 8 december, verandering met datum in de tekst: mag.
   const post = () => oordeel("A17915", { kern: "Postzegels duurder per 1 januari 2027" });
-  assert.equal((await met("A17915", { oordeel: post })).regel.uitkomst, "geschreven");
-  const zonder = () => ({ ...post(), verandert: { ja: true, citaat: zin("A17915", /imprimer vos timbres/) } });
+  assert.equal((await met("A17915", { oordeel: post, synthese: { ...SYNTHESE, tekst: `${SYNTHESE.tekst} Voor overzeese gebieden gelden andere tarieven.` } })).regel.uitkomst, "geschreven");
+  const zonder = () => ({ ...post(), nieuws: { ja: true, citaat: zin("A17915", /imprimer vos timbres/) } });
   assert.match((await met("A17915", { oordeel: zonder })).regel.reden, /heeft in de tekst geen datum/);
   // Al een bericht uit dezelfde pagina: nooit een tweede, wel een aantekening als de pagina daarna is bijgewerkt.
   const eigen = geplaatst("Winteruitverkoop begint 6 januari", ["Soldes"], { gepubliceerdOp: "2026-12-10T08:00:00.000Z" });
   eigen.bronnen[0].url = url("A17952");
   u = await met("A17952", {}, { voor: eigen, nu: Date.parse("2026-12-23T19:00:00Z"), datum: "2026-12-22T23:00:00.000Z" });
-  assert.equal(u.regel.uitkomst, "bestaand bericht bijwerken"); assert.deepEqual(u.labels, []);
+  assert.equal(u.regel.uitkomst, "bestaand bericht bijwerken"); assert.deepEqual(u.labels, ["overheid:bijwerken"]);
   assert.equal((await met("A17952", {}, { voor: { ...eigen, redactie: "weg" } })).regel.uitkomst, "afgewezen");
   const tabak = geplaatst("Sigaretten duurder", ["Tabac"]);
   tabak.bronnen[0].url = url("A16993");
@@ -240,4 +242,70 @@ test("een fout in de stap breekt de ronde niet; na drie storingen blijft het ite
   const u = await ronde(stuk, {});
   assert.equal(u.stap?.ok, false); assert.deepEqual(u.labels, [], "zonder kostenstand geen uitgaven");
   assert.ok((await stuk.laatsteRun())?.stappen.some((s) => (s as StapResultaat).stap === "verbruik"));
+});
+
+test("termijn: ook zonder verandering, alleen binnen zes weken en niet voorbij", () => {
+  const p = { titel: "Impôts", tekst: "La date limite de paiement est le 15 décembre si vous n’utilisez pas un moyen de paiement dématérialisé." };
+  const c = p.tekst;
+  const lees = (nu: string) => ob.leesOordeel(JSON.stringify({ kern: "Taxe d'habitation tweede huis uiterlijk 15 december", soort: "termijn", thema: "belasting", nieuws: { ja: true, citaat: c }, datum: { ja: true, citaat: c, dag: "2026-12-15" }, particulier: { ja: true, citaat: c }, merkbaar: { ja: true, citaat: c }, overzicht: false, tijdloos: false, reden: "" }), p as ob.Pagina, Date.parse(nu))!;
+  assert.equal(lees("2026-11-27T17:00:00Z").ja, true);
+  assert.equal(lees("2026-12-15T17:00:00Z").ja, true, "op de dag zelf");
+  assert.match(lees("2026-12-16T05:00:00Z").reden, /al voorbij/);
+  assert.match(lees("2026-10-20T05:00:00Z").reden, /zes weken/);
+  assert.ok(ob.datumInCitaat("2027-01-01", "les propriétaires devront dès 2027 déclarer"));
+});
+
+test("stemnieuws: alleen gemeenteraads- of Europese verkiezingen, ook als het model het thema mist", () => {
+  const p = { titel: "Procuration", tekst: "Une date limite pour le dépôt des demandes de procuration a été instituée au 1er avril 2027 pour les électeurs." };
+  const lees = (thema: string, verkiezingen: string[]) => ob.leesOordeel(JSON.stringify(oordeel("A16993", { kern: "Volmacht heeft een deadline", thema, verkiezingen, ...Object.fromEntries(ob.EISEN.map((e) => [e, { ja: true, citaat: p.tekst, dag: "2027-04-01" }])) })), p as ob.Pagina, NU)!;
+  assert.match(lees("stemmen", ["élection présidentielle", "élections municipales"]).reden, /stemnieuws/);
+  assert.match(lees("overig", []).reden, /stemnieuws/);
+  assert.equal(lees("stemmen", ["élections municipales", "élections européennes"]).ja, true);
+});
+
+test("lezerscontrole: bij belasting telt alleen een letterlijk bewijs, onzeker is niet plaatsen", () => {
+  const bron = [{ url: "a", titel: "Avance", tekst: "Une avance de 60 % du montant vous sera versée en janvier 2027." }, { url: "b", titel: "Non-résident", tekst: "Les personnes non-résidentes ne bénéficient en principe d'aucune réduction ni crédit d'impôt." }];
+  const lees = (x: unknown, thema: ob.Thema = "belasting") => ob.leesLezers(JSON.stringify(x), thema, bron)!;
+  const ja = groep("ja", "Une avance de 60 % du montant vous sera versée");
+  const u = lees({ inwoner: ja, niet_ingezetene: groep("nee", "Les personnes non-résidentes ne bénéficient en principe d'aucune réduction", 1) });
+  assert.equal(u.ok, true); assert.equal(u.groepen.niet_ingezetene.bron, "b");
+  assert.match(lees({ inwoner: ja, niet_ingezetene: groep("nee", "Zinnen die er niet staan, verzonnen", 1) }).reden, /onzeker voor wie in Nederland/);
+  assert.equal(lees({ inwoner: ja, niet_ingezetene: groep("onzeker") }).ok, false);
+  assert.equal(lees({ inwoner: groep("ja"), niet_ingezetene: groep("onzeker") }, "overig").ok, true, "een winkelprijs mag, de tekst beweert er dan niets over");
+  assert.equal(lees({ inwoner: groep("nee"), niet_ingezetene: groep("onzeker") }, "overig").ok, false);
+  assert.equal(ob.leesLezers('{"inwoner":{}}', "overig", bron), null);
+
+  const kijk = ob.berichtControle({ tekst: bron[0].tekst }, u, "belasting");
+  const tekst = (zin: string) => ({ kop: "Voorschot nog aan te passen", samenvatting: "x", tekst: `${"woord ".repeat(110)}. ${zin}` });
+  assert.match(kijk(tekst("Je krijgt 60 procent.")).join(), /niet geldt voor wie in Nederland/);
+  assert.deepEqual(kijk(tekst("Woon je in Nederland en heb je alleen een tweede huis, dan krijg je het niet.")), []);
+  assert.match(kijk({ ...tekst("x"), kop: "Voorschot belastingvoordeel nog tot 10 december aan te passen" }).join(), /kop telt 61 tekens/);
+  assert.match(kijk({ ...tekst("x"), tekst: "te kort" }).join(), /telt 2 woorden/);
+});
+
+test("overzee en vasteland: alleen als de pagina het onderscheid maakt", () => {
+  const l = ob.leesLezers(JSON.stringify(LEZERS), "overig", [])!;
+  const s = (zin: string) => ({ kop: "Koopjes beginnen", samenvatting: "x", tekst: `${"woord ".repeat(110)}. ${zin}` });
+  const soldes = ob.berichtControle(pagina("A17952"), l, "overig"), gas = ob.berichtControle(pagina("A19181"), l, "overig");
+  assert.match(soldes(s("Op het vasteland begint het op 6 januari.")).join(), /vasteland/);
+  assert.match(soldes(s("Het begint op 6 januari.")).join(), /overzeese gebieden/);
+  assert.deepEqual(soldes(s("In overzeese gebieden gelden andere data.")), []);
+  assert.deepEqual(gas(s("Het gaat om gas.")), []);
+});
+
+test("bijwerken: noemt de zin die niet meer klopt, met de zin van de pagina; verzonnen citaten vallen af", async () => {
+  const b = { kop: "Winteruitverkoop begint 6 januari", samenvatting: "Vier weken koopjes.", tekst: "De koopjes beginnen op 6 januari. Ze duren tot en met 2 februari." };
+  const paginaZin = "la durée des soldes d’hiver 2027 à 5 semaines";
+  const x = { afwijkingen: [{ zin: "Ze duren tot en met 2 februari.", pagina: paginaZin, nu: "Ze duren tot en met 9 februari." }, { zin: "Deze zin schreven wij nooit.", pagina: paginaZin, nu: "x" }] };
+  const u = await ob.vergelijkBericht(b, pagina("A17952"), model({ bijwerken: x }).client);
+  assert.deepEqual(u, [x.afwijkingen[0]]);
+  await assert.rejects(ob.vergelijkBericht(b, pagina("A17952"), model({ bijwerken: "geen json" }).client));
+});
+
+test("lezerscontrole houdt het bericht tegen vóór het schrijven", async () => {
+  const opslag = new GeheugenOpslag();
+  await opslag.upsertItems([sp("A16993", TABAK)]);
+  const { regels, labels } = await ronde(opslag, { oordeel: () => oordeel("A16993", { thema: "belasting" }), lezers: { inwoner: groep("ja"), niet_ingezetene: groep("onzeker") } });
+  assert.match(regels[0].reden, /voor wie: onzeker/);
+  assert.deepEqual(labels, ["overheid:oordeel", "overheid:lezers"]);
 });
