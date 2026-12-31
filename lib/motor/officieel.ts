@@ -34,7 +34,7 @@ export function isGeblokkeerd(url: string): boolean {
 export const isOfficieel = (url: string): boolean => !isGeblokkeerd(url) && [...OFFICIEEL, "gouv.fr"].some((d) => hoort(host(url), d));
 
 // ---- 1. Zeef --------------------------------------------------------------------------------------------------------------------------
-export interface ProefBericht { id: string; kop: string; samenvatting: string; tekst: string; soort?: string | null; portemonnee?: boolean; signaal?: string | null; gepubliceerdOp: string; bronnen?: { origineleKop?: string }[] }
+export interface ProefBericht { id: string; kop: string; samenvatting: string; tekst: string; soort?: string | null; portemonnee?: boolean; signaal?: string | null; gepubliceerdOp: string; bronnen?: { naam?: string; origineleKop?: string; datum?: string }[] }
 const REGEL = /\b(?:wet(?:ten|sontwerp|svoorstel|telijke?)?|decreet|decreten|arrete|ministerieel besluit|ministeriele regeling|journal officiel|conseil constitutionnel|artikel 49\.3|begroting(?:en|swet)?|belasting\w*|fiscus|inkomstenbelasting|taxe \w+|heffing\w*|premies?|ziektekostenverzekering|assurance maladie|basispensioen\w*|pensioenaftrek|uitkering(?:en)?|toeslag(?:en)?|livret a|natuurramp|catastrophe naturelle|verhuurverbod|energielabel|referentietarief|winterkoopjes|soldes|presidentsverkiezing|betalingssystemen)\b/g;
 const KERN = /\b(?:wet(?:ten|sontwerp)?|decreet|besluit|begroting(?:en)?|belasting\w*|afvalbelasting|fiscus|taxe|pensioen\w*|vergoed\w*|vergoeding|uitkering\w*|aah|ass|livret|natuurramp|verhuur\w*|energielabel|winterkoopjes|koopjes|presidentsverkiezing|overschrijvingen|prijzen stijgen|tarie\w+)\b/;
 /** Bedrijfsprijzen, buitenland en incidenten: daar hoort geen Franse regel bij die je kunt opzoeken. */
@@ -53,7 +53,7 @@ export function zeef(b: ProefBericht): { door: boolean; reden: string } {
 const DAG = 86_400_000;
 // ---- 2. Zoeken ------------------------------------------------------------------------------------------------------------------------
 export const ZOEK_PRIJS = 0.01; // dollar per zoekactie (platform.claude.com, web search tool, gelezen 31-12-2026)
-export const MAX_ZOEKACTIES = 4;
+export const MAX_ZOEKACTIES = 3;
 export interface Treffer { url: string; titel: string; leeftijd: string | null }
 export interface Zoekuitslag { treffers: Treffer[]; keuze: string[]; vragen: string[]; /** Franse vakwoorden per bewering, om in een lange pagina de goede alinea te vinden. */ termen: string[]; dollar: number; zoekacties: number; fouten: string[] }
 type Sdk = { messages: { create(p: Record<string, unknown>): Promise<Anthropic.Message> } };
@@ -97,7 +97,7 @@ export async function zoekOfficieel(b: ProefBericht, sdk: Sdk): Promise<Zoekuits
     }
     if (r.stop_reason === "pause_turn") { messages.push({ role: "assistant", content: r.content }); continue; }
     // Het goedkope model geeft soms meteen een lege lijst zonder te zoeken (proef r0, 2 van 3): dan één keer aandringen.
-    if (uit.vragen.length || beurt > 0) break;
+    if (uit.vragen.length || beurt > 1) break;
     messages.push({ role: "assistant", content: r.content }, { role: "user", content: "Je hebt nog niet gezocht. Gebruik nu eerst web_search, met minstens twee zoekvragen in het Frans, en geef daarna de JSON." });
   }
   const j = haalJson<{ paginas?: unknown }>(tekst.slice(Math.max(0, tekst.lastIndexOf('{"paginas"'))));
@@ -108,8 +108,8 @@ export async function zoekOfficieel(b: ProefBericht, sdk: Sdk): Promise<Zoekuits
 }
 
 // ---- 3. Lezen -------------------------------------------------------------------------------------------------------------------------
-export const MAX_PAGINAS = 5;
-export const TEKENS_PER_PAGINA = 7000;
+export const MAX_PAGINAS = 4;
+export const TEKENS_PER_PAGINA = 4500;
 export interface Pagina { url: string; titel: string; datum: string | null; tekst: string; ingekort: boolean }
 export interface Leespoging { url: string; status: string; eind?: string }
 
@@ -188,24 +188,49 @@ export async function leesOfficieel(url: string, bericht: string, vragen: string
 }
 
 // ---- 4. Toets -------------------------------------------------------------------------------------------------------------------------
-export type Oordeel = "bevestigd" | "weersproken" | "oudere stand" | "niet te vinden";
+export type Oordeel = "bevestigd" | "weersproken" | "oudere stand" | "niet zeker" | "niet te vinden";
 export interface Bewering { bewering: string; soort: string; oordeel: Oordeel; citaat: string; url: string; datum: string | null; uitleg: string; beter: string; ernst: "ernstig" | "klein"; /** Waarom de code het oordeel van het model verlaagde. */ verlaagd?: string }
-export type Uitslag = "bevestigd" | "fout gevonden" | "geen officiële bron";
+/** Eén reden om een mens te laten kijken. Er bestaat bewust geen "goedgekeurd": zonder waarschuwing is een bericht niet bewezen juist. */
+export interface Waarschuwing { soort: "tegenspraak" | "stand" | "ingangsdatum" | "datum"; bewering: string; citaat: string; url: string; datum: string | null; beter: string; uitleg: string }
+export type Uitslag = "waarschuwing" | "geen waarschuwing";
+export const STANDEN = ["voorstel", "aangenomen", "afgekondigd", "in werking"] as const;
+export type Stand = (typeof STANDEN)[number] | "onbekend";
+export interface StandOordeel { bericht: Stand; officieel: Stand; citaat: string; url: string; vanafBericht: string; vanafOfficieel: string; vanafCitaat: string; vanafUrl: string }
 
 export const SYSTEEM_TOETS = `Je toetst een Nederlands nieuwsbericht aan officiële Franse pagina's. Het bericht komt uit kranten en kan fout of achterhaald zijn. Gebruik alleen de pagina's hieronder, nooit je eigen kennis.
-Kies de vijf tot acht beweringen die voor de lezer het zwaarst wegen: bedragen, percentages, data, wie eronder valt, en hoever een wet is (voorstel, aangenomen, goedgekeurd, afgekondigd, in werking). Staat dezelfde bewering vaker in het bericht, noem haar dan één keer. Geef per bewering een oordeel:
-- "bevestigd": een pagina zegt hetzelfde, over dezelfde regel, dezelfde groep en hetzelfde jaar.
+Kies de vijf of zes beweringen die voor de lezer het zwaarst wegen: bedragen, percentages, data, wie eronder valt, en hoever een wet is (voorstel, aangenomen, goedgekeurd, afgekondigd, in werking). Staat dezelfde bewering vaker in het bericht, noem haar dan één keer. Geef per bewering een oordeel:
+- "bevestigd": het citaat zelf zegt hetzelfde als de hele bewering: dezelfde regel, dezelfde groep en elk getal en elke datum uit de bewering. Dekt het citaat maar een deel, of staat er alleen iets wat zou kunnen (pourrait, devrait, serait), kies dan een kortere bewering of "niet te vinden".
 - "weersproken": een pagina zegt over precies dezelfde regel, groep en periode iets anders, en beide kunnen niet waar zijn. Lees de zin in het bericht eerst nog eens: een afronding, een weglating, een andere rekenwijze, een algemene regel tegenover een uitzondering of een woordkeus is geen tegenspraak.
 - "oudere stand": de pagina is van vóór het besluit of beschrijft een voorstel, een vorig jaar of de regel die nu juist verandert. Dat weerlegt niets. Maar noemt een oudere pagina de regel of het tarief dat op de datum van het bericht gold, met de datum vanaf wanneer, en geeft het bericht daarvoor iets anders, dan is dat wel "weersproken".
 - "niet te vinden": de pagina's zeggen er niets over. Dat is geen fout van het bericht. Twijfel je, kies dan dit.
 Let op de tijd: het bericht beschrijft de stand op zijn eigen datum. Is een wet daarna afgekondigd of een regel daarna ingegaan, dan is het bericht niet fout.
-"bewering" is een letterlijk en ononderbroken stuk uit het bericht (kop, samenvatting of tekst). "citaat" is een letterlijk en ononderbroken stuk van de pagina, 15 tot 250 tekens, in het Frans, zonder iets weg te laten of te verbeteren, met daarin het bedrag, de datum of het woord waar het om gaat; kies een stuk zonder dubbele aanhalingstekens. Bij "niet te vinden" geef je alleen "bewering" en "oordeel". "ernst": "ernstig" als de lezer door de fout iets verkeerds gelooft over zijn geld, rechten, plichten of een datum, anders "klein". "beter": alleen bij "weersproken", de woorden die "bewering" in het bericht precies vervangen, in het Nederlands. "uitleg": één korte zin.
-Antwoord uitsluitend met JSON: {"beweringen":[{"bewering":"","soort":"bedrag|percentage|datum|wie|status|anders","oordeel":"","pagina":1,"citaat":"","ernst":"klein","beter":"","uitleg":""}]}`;
+"bewering" is een letterlijk en ononderbroken stuk uit het bericht (kop, samenvatting of tekst). "citaat" is een letterlijk en ononderbroken stuk van de pagina, 15 tot 250 tekens, in het Frans, zonder iets weg te laten of te verbeteren, met daarin het bedrag, de datum of het woord waar het om gaat; kies een stuk zonder dubbele aanhalingstekens. Bij "niet te vinden" geef je alleen "bewering" en "oordeel". "ernst": "ernstig" als de lezer door de fout iets verkeerds gelooft over zijn geld, rechten, plichten of een datum, anders "klein". "beter": alleen bij "weersproken", de woorden die "bewering" in het bericht precies vervangen, in het Nederlands. "uitleg": één korte zin, alleen bij "weersproken" en "oudere stand".
+Beantwoord daarnaast altijd de vaste vraag "stand" over de belangrijkste wet of regel in het bericht. "bericht": hoever die is volgens het bericht op zijn eigen datum: "voorstel" (nog in behandeling), "aangenomen" (door het parlement, nog niet afgekondigd), "afgekondigd" (gepubliceerd, geldt nog niet), "in werking" (geldt al) of "onbekend". "officieel": hetzelfde volgens de pagina's, op de datum van het bericht, met "pagina" en een letterlijk "citaat" dat dat bewijst. "vanaf_bericht" en "vanaf_officieel": de dag waarop de regel ingaat volgens het bericht en volgens de pagina's, als jjjj-mm-dd, met "vanaf_pagina" en een letterlijk "vanaf_citaat" waar die dag in staat. Laat leeg wat er niet staat; gaat het bericht niet over een regel, laat dan alles leeg.
+Antwoord uitsluitend met JSON: {"beweringen":[{"bewering":"","soort":"bedrag|percentage|datum|wie|status|anders","oordeel":"","pagina":1,"citaat":"","ernst":"klein","beter":"","uitleg":""}],"stand":{"bericht":"","officieel":"","pagina":1,"citaat":"","vanaf_bericht":"","vanaf_officieel":"","vanaf_pagina":1,"vanaf_citaat":""}}`;
 
 const vlak = (t: string) => normaliseer(t).replace(/[’‘`´]/g, "'").replace(/[«»"“”]/g, "").replace(/[\s\u00a0\u202f]+/g, " ").replace(/ ([.,;:!?)%€])/g, "$1").trim();
 export const citaatOpPagina = (citaat: string, p: Pagina): boolean => { const c = vlak(citaat); return c.length >= 15 && vlak(`${p.titel}\n${p.tekst.replace(/\n(?!\[)/g, " ")}`).includes(c); };
 /** Een tegenspraak telt alleen van een pagina die niet ouder is dan dit aantal dagen vóór het bericht: anders kan het de oude regel zijn. */
 export const MAX_OUD_DAGEN = 60;
+
+const MND_NL = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+const TEL_NL: Record<string, number> = { twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7, acht: 8, negen: 9, tien: 10, elf: 11, twaalf: 12, dertien: 13, veertien: 14, vijftien: 15, zestien: 16, zeventien: 17, achttien: 18, negentien: 19, twintig: 20, dertig: 30, veertig: 40, vijftig: 50, zestig: 60 };
+const TEL_FR: Record<string, number> = { deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, vingt: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60 };
+/** Elk getal en elke datum in een tekst, vergelijkbaar tussen Nederlands en Frans: "1 januari 2027" en "1er janvier 2027" geven allebei 1, m1 en 2027. */
+export function feitgetallen(t: string, taal: "nl" | "fr"): Set<string> {
+  const n = normaliseer(t).replace(/(\d+) ?er\b/g, "$1").replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, (_, d: string, m: string, j: string) => `${Number(d)} ${(taal === "nl" ? MND_NL : MAANDEN)[Number(m) - 1] ?? ""} ${j}`);
+  const uit = new Set(cijfers(n).map((c) => c.replace(/^0+(?=\d)/, "").replace(/,0+$/, "").replace(/(,\d*?)0+$/, "$1")));
+  for (const w of n.split(/[^a-z]+/)) {
+    const m = (taal === "nl" ? MND_NL : MAANDEN).indexOf(w), k = (taal === "nl" ? TEL_NL : TEL_FR)[w];
+    if (m >= 0) uit.add(`m${m + 1}`);
+    if (k) uit.add(String(k));
+  }
+  return uit;
+}
+/** Voorwaardelijke wijs (pourrait, devrait, serait, seraient): een mogelijkheid bewijst geen feit. */
+export const isVoorwaardelijk = (citaat: string): boolean => normaliseer(citaat).split(/[^a-z]+/).some((w) => /r(?:ait|aient)$/.test(w) && !/^(?:trait|retrait|extrait|portrait|attrait|abstrait|distrait|entrait|entraient|montrait|montraient|ouvrait|offrait|couvrait|rentrait)$/.test(w));
+/** Staat elk getal en elke datum uit de bewering in het citaat zelf? Geeft wat er ontbreekt. */
+export const ontbreektInCitaat = (bewering: string, citaat: string): string[] => { const c = feitgetallen(citaat, "fr"); return [...feitgetallen(bewering, "nl")].filter((g) => !c.has(g)); };
 
 /** Een oudere pagina telt toch als het citaat zelf zegt vanaf wanneer de regel geldt, in het jaar van het bericht of later ("1,7 % depuis le 1er août 2026"). */
 export function noemtGeldigheid(citaat: string, datum: string): boolean {
@@ -226,32 +251,94 @@ export function leesToets(ruw: string, b: ProefBericht, paginas: Pagina[]): Bewe
     if (r.oordeel !== "niet te vinden") {
       if (!p || !citaatOpPagina(r.citaat, p)) verlaag("niet te vinden", "citaat staat niet op de gelezen pagina");
       else if (!bericht.includes(vlak(r.bewering))) verlaag("niet te vinden", "bewering staat niet letterlijk in het bericht");
-      else if (r.oordeel === "weersproken") {
+      else if (isVoorwaardelijk(r.citaat)) verlaag("niet zeker", "het citaat noemt alleen een mogelijkheid");
+      else if (r.oordeel === "bevestigd") {
+        const mist = ontbreektInCitaat(r.bewering, r.citaat);
+        if (mist.length) verlaag("niet zeker", `niet in het citaat: ${mist.join(", ")}`);
+      } else if (r.oordeel === "weersproken") {
+        const inCitaat = feitgetallen(r.citaat, "fr"), nieuweFeiten = [...feitgetallen(r.beter, "nl")].filter((g) => !feitgetallen(r.bewering, "nl").has(g));
         const nieuw = cijfers(r.beter).filter((c) => !cijfers(r.bewering).includes(c));
         const oud = p.datum ? (Date.parse(b.gepubliceerdOp) - Date.parse(p.datum)) / DAG : Infinity;
         if (!r.beter.trim() || vlak(r.beter) === vlak(r.bewering)) verlaag("niet te vinden", "geen verbetering gegeven");
         else if (oud > MAX_OUD_DAGEN && !noemtGeldigheid(r.citaat, b.gepubliceerdOp)) verlaag("oudere stand", p.datum ? `pagina van ${p.datum}` : "pagina zonder datum");
         else if (nieuw.some((c) => !cijfers(p.tekst).includes(c))) verlaag("niet te vinden", "nieuw getal staat niet op de pagina");
+        else if (nieuweFeiten.length && !nieuweFeiten.some((g) => inCitaat.has(g))) verlaag("niet zeker", "nieuw getal staat niet in het citaat");
       }
     }
     uit.push(r);
   }
   return uit;
 }
-export function uitslagVan(l: Bewering[]): Uitslag {
-  if (l.some((x) => x.oordeel === "weersproken")) return "fout gevonden";
-  return l.some((x) => x.oordeel === "bevestigd") ? "bevestigd" : "geen officiële bron";
+const isoDag = (x: unknown): string => (/^20\d\d-\d\d-\d\d$/.test(String(x ?? "")) ? String(x) : "");
+/** De vaste vraag naar de wetsstatus en de ingangsdatum, nagekeken in code. Null als er niets bruikbaars staat. */
+export function leesStand(ruw: string, paginas: Pagina[]): StandOordeel | null {
+  const x = haalJson<{ stand?: Record<string, unknown> }>(ruw)?.stand;
+  if (!x || typeof x !== "object") return null;
+  const st = (v: unknown): Stand => STANDEN.find((s) => s === v) ?? "onbekend";
+  const bewijs = (n: unknown, c: unknown) => { const p = paginas[Number(n) - 1], citaat = String(c ?? ""); return p && citaatOpPagina(citaat, p) && !isVoorwaardelijk(citaat) ? { citaat, url: p.url } : { citaat: "", url: "" }; };
+  const a = bewijs(x.pagina, x.citaat), v = bewijs(x.vanaf_pagina, x.vanaf_citaat);
+  return { bericht: st(x.bericht), officieel: a.citaat ? st(x.officieel) : "onbekend", citaat: a.citaat, url: a.url, vanafBericht: isoDag(x.vanaf_bericht), vanafOfficieel: v.citaat ? isoDag(x.vanaf_officieel) : "", vanafCitaat: v.citaat, vanafUrl: v.url };
+}
+const dagNl = (d: string) => `${Number(d.slice(8))} ${MND_NL[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
+export function standWaarschuwingen(s: StandOordeel | null, b: ProefBericht, paginas: Pagina[]): Waarschuwing[] {
+  if (!s) return [];
+  const uit: Waarschuwing[] = [], dag = b.gepubliceerdOp.slice(0, 10), datumVan = (u: string) => paginas.find((p) => p.url === u)?.datum ?? null;
+  const rang = (x: Stand) => STANDEN.indexOf(x as (typeof STANDEN)[number]);
+  const d = datumVan(s.url);
+  // Een pagina van vóór het bericht kan achterlopen. Ze telt als ze hooguit twee weken ouder is, of zelf een stap noemt die na het bericht nog moet komen.
+  const later = franseDagen(s.citaat).some((x) => x > dag);
+  if (s.bericht !== "onbekend" && s.officieel !== "onbekend" && rang(s.bericht) > rang(s.officieel) && (later || (d && Date.parse(dag) - Date.parse(d) <= 14 * DAG))) uit.push({ soort: "stand", bewering: `het bericht zegt: ${s.bericht}`, citaat: s.citaat, url: s.url, datum: d, beter: s.officieel, uitleg: `Volgens de officiële pagina is de regel nog niet verder dan "${s.officieel}".` });
+  const v = datumVan(s.vanafUrl), dagen = franseDagen(s.vanafCitaat);
+  if (s.vanafBericht && s.vanafOfficieel && s.vanafBericht !== s.vanafOfficieel && dagen.includes(s.vanafOfficieel) && !dagen.includes(s.vanafBericht) && ((v && Date.parse(dag) - Date.parse(v) <= MAX_OUD_DAGEN * DAG) || s.vanafOfficieel.slice(0, 4) >= dag.slice(0, 4))) uit.push({ soort: "ingangsdatum", bewering: `gaat in op ${dagNl(s.vanafBericht)}`, citaat: s.vanafCitaat, url: s.vanafUrl, datum: v, beter: dagNl(s.vanafOfficieel), uitleg: "De officiële pagina noemt een andere ingangsdatum." });
+  return uit;
+}
+function franseDagen(t: string): string[] {
+  return [...normaliseer(t).matchAll(/\b(\d{1,2})(?: ?er)? ([a-z]+) (20\d\d)\b/g)].filter((m) => MAANDEN.includes(m[2])).map((m) => `${m[3]}-${String(MAANDEN.indexOf(m[2]) + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`);
 }
 
-export async function toets(b: ProefBericht, paginas: Pagina[], client: ModelClient): Promise<Bewering[]> {
-  if (!paginas.length) return [];
+const WEEKDAG = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
+const GEBEURD = /\b(?:verscheen|verschenen|gepubliceerd|bekendgemaakt|maakte|aangenomen|ingestemd|goedgekeurd|keurde|afgekondigd|ondertekend|kondigde|stemde|nam|besloot|bevestigde)\b/;
+const NOG_NIET = /\b(?:wordt|worden|zal|zullen|moet|moeten|verwacht|verwachting|gepland|zou|zouden)\b/;
+/** Gratis controle zonder model en zonder zoeken: een bron of besluit van na de berichtdatum, of een weekdag die niet bij de datum hoort. */
+export function datumWaarschuwingen(b: ProefBericht): Waarschuwing[] {
+  const uit: Waarschuwing[] = [], pub = Date.parse(b.gepubliceerdOp), dag = b.gepubliceerdOp.slice(0, 10);
+  const meld = (bewering: string, uitleg: string) => uit.push({ soort: "datum", bewering, citaat: "", url: "", datum: null, beter: "", uitleg });
+  const laat = (b.bronnen ?? []).filter((x) => x.datum && Date.parse(x.datum) > pub + DAG);
+  if (laat.length) meld(laat.map((x) => `${x.naam ?? "bron"} van ${dagNl(x.datum!.slice(0, 10))}`).join("; "), `Het bericht is van ${dagNl(dag)}, maar heeft bronnen van later: woorden als "dinsdag" of "vandaag" kloppen dan niet meer.`);
+  for (const zin of `${b.kop}. ${b.samenvatting} ${b.tekst}`.split(/(?<=[.!?])\s+/)) {
+    const z = normaliseer(zin);
+    for (const m of z.matchAll(/(?:\b(zondag|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag) )?\b(\d{1,2}) (januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)(?: (20\d\d))?/g)) {
+      const mnd = MND_NL.indexOf(m[3]);
+      // Zonder jaar: het jaar waarin de datum het dichtst bij het bericht ligt.
+      const jaren = m[4] ? [Number(m[4])] : [-1, 0, 1].map((k) => Number(dag.slice(0, 4)) + k);
+      const t = jaren.map((j) => Date.UTC(j, mnd, Number(m[2]))).sort((x, y) => Math.abs(x - pub) - Math.abs(y - pub))[0];
+      if (m[1] && WEEKDAG[new Date(t).getUTCDay()] !== m[1]) meld(m[0], `${m[2]} ${m[3]} is een ${WEEKDAG[new Date(t).getUTCDay()]}.`);
+      if (new Date(t).toISOString().slice(0, 10) > dag && t - pub < 60 * DAG && GEBEURD.test(z) && !NOG_NIET.test(z) && /^[^,;]{0,60}$/.test(tussen(z, m.index!, m[0].length))) meld(m[0], `Dit staat er als gebeurd, maar ligt na de datum van het bericht (${dagNl(dag)}).`);
+    }
+  }
+  return uit;
+}
+/** De tekst tussen de datum en het dichtstbijzijnde woord dat zegt dat iets gebeurd is. */
+function tussen(z: string, op: number, lengte: number): string {
+  let beste = z;
+  for (const m of z.matchAll(new RegExp(GEBEURD.source, "g"))) { const t = m.index! < op ? z.slice(m.index! + m[0].length, op) : z.slice(op + lengte, m.index!); if (t.length < beste.length) beste = t; }
+  return beste;
+}
+
+export function waarschuwingenVan(l: Bewering[], stand: StandOordeel | null, b: ProefBericht, paginas: Pagina[]): Waarschuwing[] {
+  return [...datumWaarschuwingen(b), ...l.filter((x) => x.oordeel === "weersproken").map((x) => ({ soort: "tegenspraak" as const, bewering: x.bewering, citaat: x.citaat, url: x.url, datum: x.datum, beter: x.beter, uitleg: x.uitleg })), ...standWaarschuwingen(stand, b, paginas)];
+}
+
+export async function toets(b: ProefBericht, paginas: Pagina[], client: ModelClient): Promise<{ beweringen: Bewering[]; stand: StandOordeel | null }> {
+  if (!paginas.length) return { beweringen: [], stand: null };
   const user = `BERICHT van ${b.gepubliceerdOp.slice(0, 10)}\nKop: ${b.kop}\nSamenvatting: ${b.samenvatting}\nTekst:\n${b.tekst}\n\nOFFICIËLE PAGINA'S\n${paginas.map((p, n) => `=== Pagina ${n + 1}: ${p.titel}\nAdres: ${p.url}\nDatum van de pagina: ${p.datum ?? "onbekend"}${p.ingekort ? "\n(ingekort, [...] is weggelaten tekst)" : ""}\n${p.tekst}`).join("\n\n")}`;
-  const r = leesToets(await client.tekst({ label: "officieel:toets", model: modelControle(), system: SYSTEEM_TOETS, user, maxTokens: 8000 }), b, paginas);
-  if (!r) throw new Error("Officiële toets: onbruikbaar antwoord.");
-  return r;
+  const ruw = await client.tekst({ label: "officieel:toets", model: modelControle(), system: SYSTEEM_TOETS, user, maxTokens: 5000, bewaar: "systeem" });
+  const beweringen = leesToets(ruw, b, paginas);
+  if (!beweringen) throw new Error("Officiële toets: onbruikbaar antwoord.");
+  return { beweringen, stand: leesStand(ruw, paginas) };
 }
 
-export interface ProefUitkomst { uitslag: Uitslag; beweringen: Bewering[]; zoek: Zoekuitslag; pogingen: Leespoging[]; paginas: Pagina[] }
+export interface ProefUitkomst { uitslag: Uitslag; waarschuwingen: Waarschuwing[]; stand: StandOordeel | null; beweringen: Bewering[]; zoek: Zoekuitslag; pogingen: Leespoging[]; paginas: Pagina[] }
 export async function toetsAanOfficieel(b: ProefBericht, sdk: Sdk, client: ModelClient, fetchFn: typeof fetch = fetch): Promise<ProefUitkomst> {
   const zoek = await zoekOfficieel(b, sdk);
   const pogingen: Leespoging[] = [], paginas: Pagina[] = [], bericht = `${b.kop} ${b.samenvatting} ${b.tekst}`;
@@ -263,6 +350,7 @@ export async function toetsAanOfficieel(b: ProefBericht, sdk: Sdk, client: Model
       if (r.pagina && paginas.length < MAX_PAGINAS && !paginas.some((p) => p.url === r.pagina!.url)) paginas.push(r.pagina);
     }
   }
-  const beweringen = await toets(b, paginas, client);
-  return { uitslag: uitslagVan(beweringen), beweringen, zoek, pogingen, paginas };
+  const { beweringen, stand } = await toets(b, paginas, client);
+  const waarschuwingen = waarschuwingenVan(beweringen, stand, b, paginas);
+  return { uitslag: waarschuwingen.length ? "waarschuwing" : "geen waarschuwing", waarschuwingen, stand, beweringen, zoek, pogingen, paginas };
 }

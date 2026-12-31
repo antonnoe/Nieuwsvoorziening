@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { noemtGeldigheid, datumUitLeeftijd, htmlNaarRegels, isOfficieel, isGeblokkeerd, kiesPassages, leesOfficieel, leesToets, OFFICIEEL, paginaDatum, uitslagVan, zeef, zoekOfficieel, type Pagina, type ProefBericht } from "../lib/motor/officieel";
+import { noemtGeldigheid, datumUitLeeftijd, htmlNaarRegels, isOfficieel, isGeblokkeerd, kiesPassages, leesOfficieel, leesToets, OFFICIEEL, paginaDatum, waarschuwingenVan, datumWaarschuwingen, feitgetallen, isVoorwaardelijk, leesStand, ontbreektInCitaat, standWaarschuwingen, zeef, zoekOfficieel, type Pagina, type ProefBericht } from "../lib/motor/officieel";
 import { FOUTEN, foutGevonden, metFout } from "../lib/proef-officieel";
 
 const b = (o: Partial<ProefBericht> = {}): ProefBericht => ({ id: "x", kop: "Winterkoopjes duren een week langer", samenvatting: "Ze lopen tot en met 9 februari 2027.", tekst: "Een ministeriële regeling legt de verlenging vast. De aftrek daalt van 4.439 naar 1.000 euro.", soort: "pers", portemonnee: true, signaal: null, gepubliceerdOp: "2026-12-28T10:00:00Z", ...o });
@@ -39,17 +39,47 @@ test("bevestigd en weersproken tellen alleen met een citaat dat op de pagina sta
   assert.equal(leesToets(antwoord({ oordeel: "bevestigd", pagina: 4 }), b(), [p()])![0].oordeel, "niet te vinden");
 });
 test("tegenspraak van een oude of ongedateerde pagina is geen weerlegging", () => {
-  const f = { bewering: "naar 1.000 euro", citaat: "Le plafond passe à 1 000 € par foyer", beter: "naar 9 euro" };
+  const f = { bewering: "van 4.439", citaat: "Le plafond passe à 1 000 € par foyer", beter: "van 1.000" };
   assert.equal(leesToets(antwoord(f), b(), [p()])![0].oordeel, "weersproken");
   assert.equal(leesToets(antwoord(f), b(), [p({ datum: "2026-04-01" })])![0].oordeel, "oudere stand");
   assert.equal(leesToets(antwoord(f), b(), [p({ datum: null })])![0].oordeel, "oudere stand");
   assert.equal(leesToets(antwoord({ ...f, beter: "naar 777 euro" }), b(), [p()])![0].oordeel, "niet te vinden");
   assert.equal(leesToets(antwoord({ ...f, beter: "" }), b(), [p()])![0].oordeel, "niet te vinden");
 });
-test("geen bron is nooit goedgekeurd en nooit fout; onbruikbaar antwoord is null", () => {
-  assert.equal(uitslagVan([]), "geen officiële bron");
-  assert.equal(uitslagVan(leesToets(antwoord({ oordeel: "niet te vinden" }), b(), [p()])!), "geen officiële bron");
+test("er bestaat geen goedkeuring: zonder tegenspraak alleen geen waarschuwing; onbruikbaar antwoord is null", () => {
+  assert.deepEqual(waarschuwingenVan([], null, b(), []), []);
+  assert.deepEqual(waarschuwingenVan(leesToets(antwoord({ oordeel: "niet te vinden" }), b(), [p()])!, null, b(), [p()]), []);
   assert.equal(leesToets("nee", b(), []), null);
+});
+test("bevestigd alleen als elk getal en elke datum in het citaat zelf staat", () => {
+  assert.deepEqual([...feitgetallen("vanaf 1 januari 2027 vier weken en 4.439,50 euro", "nl")].sort(), [...feitgetallen("au 1er janvier 2027, quatre semaines, 4 439,5 €", "fr")].sort());
+  assert.deepEqual(ontbreektInCitaat("de eerste ronde op 11 april en de tweede op 25 april", "le dimanche 11 avril 2027, pour le premier tour"), ["25"]);
+  assert.deepEqual(ontbreektInCitaat("vijf weken", "à 5 semaines"), []);
+  const half = leesToets(antwoord({ oordeel: "bevestigd", bewering: "van 4.439 naar 1.000 euro", citaat: "Le plafond passe à 1 000 € par foyer" }), b(), [p()])![0];
+  assert.equal(half.oordeel, "niet zeker"); assert.match(half.verlaagd!, /4439/);
+});
+test("een voorwaardelijke wijs bewijst niets en spreekt niets tegen", () => {
+  for (const c of ["La résiliation pourrait fragiliser les exploitations", "il serait porté", "ils devraient", "elle perdrait"]) assert.equal(isVoorwaardelijk(c), true, c);
+  for (const c of ["le retrait de la loi", "sera versée le 1er février", "un extrait"]) assert.equal(isVoorwaardelijk(c), false, c);
+  const pg = p({ tekst: "Les soldes pourraient se terminer le 9 février 2027." });
+  for (const o of ["bevestigd", "weersproken"]) assert.equal(leesToets(antwoord({ oordeel: o, citaat: "pourraient se terminer le 9 février 2027", beter: "tot 9 maart" }), b(), [pg])![0].oordeel, "niet zeker");
+});
+test("vaste vraag: status verder dan officieel, of een andere ingangsdatum, geeft een waarschuwing", () => {
+  const pg = p({ url: "https://www.senat.fr/x", datum: "2026-07-07", tekst: "Le projet de loi sera examiné en séance publique le mercredi 13 janvier 2027 au soir. Le I entre en vigueur le 1er janvier 2027." });
+  const ruw = (o: object) => JSON.stringify({ beweringen: [], stand: { bericht: "in werking", officieel: "voorstel", pagina: 1, citaat: "sera examiné en séance publique le mercredi 13 janvier 2027", vanaf_bericht: "2027-07-01", vanaf_officieel: "2027-01-01", vanaf_pagina: 1, vanaf_citaat: "Le I entre en vigueur le 1er janvier 2027", ...o } });
+  const w = (o: object, q = pg) => standWaarschuwingen(leesStand(ruw(o), [q]), b(), [q]).map((x) => x.soort);
+  assert.deepEqual(w({}), ["stand", "ingangsdatum"]);
+  assert.deepEqual(w({ bericht: "voorstel", vanaf_bericht: "2027-01-01" }), []);
+  assert.deepEqual(w({ citaat: "verzonnen citaat over de wet", vanaf_bericht: "" }), []);
+  // Een oude pagina zonder toekomstige stap zegt niets over de stand van nu.
+  assert.deepEqual(w({ citaat: "Le I entre en vigueur le 1er", vanaf_bericht: "" }), []);
+});
+test("gratis datumcontrole: latere bron, besluit na het bericht, weekdag die niet klopt", () => {
+  assert.equal(datumWaarschuwingen(b({ gepubliceerdOp: "2026-12-17T15:00:00Z", bronnen: [{ naam: "Sud Ouest", datum: "2026-12-29T11:51:09Z" }] })).length, 1);
+  assert.equal(datumWaarschuwingen(b({ gepubliceerdOp: "2026-12-17T15:00:00Z", bronnen: [{ naam: "Sud Ouest", datum: "2026-12-18T08:00:00Z" }] })).length, 0);
+  assert.match(datumWaarschuwingen(b({ tekst: "Het besluit is op 30 december in het Journal officiel gepubliceerd." }))[0].uitleg, /na de datum/);
+  assert.match(datumWaarschuwingen(b({ tekst: "Het besluit van dinsdag 24 december." }))[0].uitleg, /donderdag/);
+  for (const t of ["De Senaat stemt op donderdag 31 december.", "De wet wordt op 30 december afgekondigd.", "Op donderdag 24 december zijn meerdere wetten gepubliceerd.", "De regeling is aangenomen en gaat in, voor wie dat wil en kan aantonen dat het nodig is, op 1 januari 2027."]) assert.deepEqual(datumWaarschuwingen(b({ tekst: t })), [], t);
 });
 test("een lange pagina houdt de alinea met het getal; tabelrij blijft één regel; datum van de pagina", () => {
   const regels = htmlNaarRegels(`<body>${"<p>Autre chose sans rapport avec le sujet.</p><p>Encore un texte.</p>".repeat(400)}<p>Le plafond est fixé à 4 439 euros.</p><table><tr><td>Ancien</td><td>4 439</td></tr></table></body>`);
@@ -65,10 +95,10 @@ test("zoeken: alleen officiële treffers, kosten van zoekacties tellen mee", asy
   assert.deepEqual(r.keuze, ["https://www.entreprises.gouv.fr/2", "https://www.senat.fr/1"]);
   assert.ok(r.dollar >= 0.02 && r.dollar < 0.021);
 });
-test("zoekt het model niet, dan één keer aandringen; leeftijd uit de zoekresultaten wordt een datum", async () => {
+test("zoekt het model niet, dan hooguit twee keer aandringen; leeftijd uit de zoekresultaten wordt een datum", async () => {
   let n = 0;
   const r = await zoekOfficieel(b(), { messages: { create: async () => { n++; return { stop_reason: "end_turn", usage: {}, content: [{ type: "text", text: '{"paginas":[]}' }] } as never; } } });
-  assert.equal(n, 2); assert.deepEqual(r.keuze, []);
+  assert.equal(n, 3); assert.deepEqual(r.keuze, []);
   assert.equal(datumUitLeeftijd("8 days ago", Date.parse("2026-12-31T03:00:00Z")), "2026-12-23");
   assert.equal(datumUitLeeftijd(null), null);
 });
@@ -87,13 +117,14 @@ test("een dossierpagina is zo nieuw als de laatste gebeurtenis die erop staat, n
   assert.equal(paginaDatum("", t, nu), "2026-12-16");
   assert.equal(paginaDatum("", "Règle en vigueur depuis le 1 mars 2026.", nu), null);
 });
-test("ingebouwde fouten: uniek, en alleen een echte tegenspraak telt als gevonden", () => {
-  assert.ok(FOUTEN.length >= 8); assert.equal(new Set(FOUTEN.map((f) => f.naam)).size, FOUTEN.length);
+test("ingebouwde fouten: uniek, en alleen een waarschuwing over die fout telt als gevonden", () => {
+  assert.equal(FOUTEN.filter((f) => f.naam.startsWith("f")).length, 14); assert.equal(FOUTEN.filter((f) => f.naam.startsWith("n")).length, 8);
+  assert.equal(new Set(FOUTEN.map((f) => f.naam)).size, FOUTEN.length);
   const f = { naam: "t", basis: "x", wat: "", vindt: "16 februari", wissel: [["9 februari", "16 februari"]] };
   const n = metFout(b(), f);
   assert.match(n.samenvatting, /16 februari/);
   assert.throws(() => metFout(b(), { ...f, wissel: [["bestaat niet", "x"]] }));
   const l = leesToets(antwoord({ bewering: "tot en met 16 februari 2027", beter: "tot en met 9 februari 2027" }), n, [p()])!;
-  assert.equal(foutGevonden(f, l), true);
-  assert.equal(foutGevonden(f, l.map((x) => ({ ...x, oordeel: "niet te vinden" as const }))), false);
+  assert.equal(foutGevonden(f, waarschuwingenVan(l, null, n, [p()])), true);
+  assert.equal(foutGevonden(f, []), false);
 });
