@@ -17,6 +17,13 @@ export const OFFICIEEL = [
   "info-retraite.fr", "francetravail.fr", "insee.fr", "banque-france.fr", "ecb.europa.eu", "ecologie.gouv.fr", "georisques.gouv.fr", "securite-routiere.gouv.fr",
   "douane.gouv.fr", "entreprises.gouv.fr", "cre.fr", "anah.gouv.fr", "pour-les-personnes-agees.gouv.fr", "education.gouv.fr", "ccomptes.fr", "hcfp.fr",
 ];
+/**
+ * Gemeten vanaf Vercel op 31-12-2026: deze sites weigeren onze lezer (403, een robotcontrole of een verbroken verbinding). We omzeilen dat niet. Ze blijven officieel,
+ * maar de zoekfunctie slaat ze over: een treffer die we niet kunnen lezen, kan nooit bewijs zijn en verdringt een pagina die we wel kunnen lezen.
+ */
+export const WEIGERT = ["legifrance.gouv.fr", "economie.gouv.fr", "info.gouv.fr", "interieur.gouv.fr", "ameli.fr", "education.gouv.fr", "vie-publique.fr", "budget.gouv.fr",
+  "travail-emploi.gouv.fr", "bofip.impots.gouv.fr", "urssaf.fr", "pour-les-personnes-agees.gouv.fr", "securite-routiere.gouv.fr", "francetravail.fr"];
+export const ZOEKDOMEINEN = OFFICIEEL.filter((d) => !WEIGERT.includes(d));
 const host = (url: string): string => { try { const u = new URL(url); return /^https?:$/.test(u.protocol) ? u.hostname.toLowerCase().replace(/\.$/, "") : ""; } catch { return ""; } };
 const hoort = (h: string, d: string) => h === d || h.endsWith(`.${d}`);
 export function isGeblokkeerd(url: string): boolean {
@@ -39,9 +46,11 @@ export function zeef(b: ProefBericht): { door: boolean; reden: string } {
   const regels = new Set(alles.match(REGEL) ?? []).size;
   if (!KERN.test(begin)) return { door: false, reden: "kop en samenvatting gaan niet over een regel of bedrag" };
   if (b.portemonnee || b.signaal) return regels >= 1 ? { door: true, reden: `geld of signaal, ${regels} regeltermen` } : { door: false, reden: "geen regelterm" };
-  return regels >= 2 ? { door: true, reden: `${regels} regeltermen` } : { door: false, reden: "te weinig regeltermen" };
+  // Zonder merkteken voor geld moet de kop zelf over een regel gaan.
+  return KERN.test(kop) && regels >= 1 ? { door: true, reden: `${regels} regeltermen` } : { door: false, reden: "te weinig regeltermen" };
 }
 
+const DAG = 86_400_000;
 // ---- 2. Zoeken ------------------------------------------------------------------------------------------------------------------------
 export const ZOEK_PRIJS = 0.01; // dollar per zoekactie (platform.claude.com, web search tool, gelezen 31-12-2026)
 export const MAX_ZOEKACTIES = 4;
@@ -49,7 +58,16 @@ export interface Treffer { url: string; titel: string; leeftijd: string | null }
 export interface Zoekuitslag { treffers: Treffer[]; keuze: string[]; vragen: string[]; dollar: number; zoekacties: number; fouten: string[] }
 type Sdk = { messages: { create(p: Record<string, unknown>): Promise<Anthropic.Message> } };
 
-export const SYSTEEM_ZOEK = `Je zoekt de officiële Franse bron bij een Nederlands nieuwsbericht. Bepaal eerst welke twee of drie feiten voor de lezer het zwaarst wegen (een bedrag, percentage, datum, wie eronder valt, of hoever een wet is) en zoek daarna de pagina van de overheid waar die feiten staan: de wet, het decreet of besluit zelf, de beslissing van de Conseil constitutionnel, of de uitleg van Service-Public, impots.gouv.fr, ameli.fr of het ministerie.
+/** Service-Public geeft ook vertaalde pagina's (?lang=en): het bewijs komt van de Franse. */
+const zonderTaal = (url: string) => url.replace(/\?lang=[a-z]{2}$/, "");
+/** "8 days ago" uit de zoekresultaten naar een datum; alleen gebruikt als de pagina zelf geen datum geeft. */
+export function datumUitLeeftijd(l: string | null, nu = Date.now()): string | null {
+  const m = String(l ?? "").match(/^(\d+) (hour|day|week)s? ago$/);
+  if (m) return new Date(nu - Number(m[1]) * { hour: 1 / 24, day: 1, week: 7 }[m[2] as "hour"] * DAG).toISOString().slice(0, 10);
+  const d = Date.parse(String(l ?? ""));
+  return Number.isNaN(d) ? null : new Date(d).toISOString().slice(0, 10);
+}
+export const SYSTEEM_ZOEK = `Je zoekt met web_search de officiële Franse bron bij een Nederlands nieuwsbericht. Zoek altijd, ook als je denkt het antwoord te weten. Bepaal eerst welke twee of drie feiten voor de lezer het zwaarst wegen (een bedrag, percentage, datum, wie eronder valt, of hoever een wet is) en zoek daarna de pagina van de overheid waar die feiten staan: de wet, het decreet of besluit zelf, de beslissing van de Conseil constitutionnel, of de uitleg van Service-Public, impots.gouv.fr, ameli.fr of het ministerie.
 Zoek in het Frans, met de Franse vaktermen, het onderwerp en het jaar waarin het geldt. Zet een bedrag of datum uit het bericht niet als enige zoekwoord in de vraag: het bericht kan fout zijn. Elke zoekvraag gaat over een ander feit; hoogstens ${MAX_ZOEKACTIES} zoekvragen.
 Kies daarna hoogstens zes pagina's, de beste eerst: een pagina die precies over deze regel gaat en van na het besluit is, gaat voor op een algemene of oude pagina. Een pagina over een vorig jaar bewijst niets over nu. Liefst van verschillende sites, want sommige sites laten zich niet lezen.
 Antwoord na het zoeken uitsluitend met JSON: {"paginas":["https://..."]}. Alleen adressen die in de zoekresultaten stonden. Past er niets, geef dan een lege lijst.`;
@@ -59,9 +77,9 @@ export async function zoekOfficieel(b: ProefBericht, sdk: Sdk): Promise<Zoekuits
   const model = modelGoedkoop(), thinking = denkConfig(model);
   const messages: unknown[] = [{ role: "user", content: `Datum van het bericht: ${b.gepubliceerdOp.slice(0, 10)}\nKop: ${b.kop}\nSamenvatting: ${b.samenvatting}\nTekst:\n${b.tekst}` }];
   let tekst = "";
-  for (let beurt = 0; beurt < 3; beurt++) {
+  for (let beurt = 0; beurt < 4; beurt++) {
     const r = await sdk.messages.create({ model, max_tokens: 2000, system: SYSTEEM_ZOEK, messages, ...(thinking ? { thinking } : {}),
-      tools: [{ type: "web_search_20250305", name: "web_search", max_uses: MAX_ZOEKACTIES, allowed_domains: OFFICIEEL, user_location: { type: "approximate", country: "FR", timezone: "Europe/Paris" } }] });
+      tools: [{ type: "web_search_20250305", name: "web_search", max_uses: MAX_ZOEKACTIES, allowed_domains: ZOEKDOMEINEN, user_location: { type: "approximate", country: "FR", timezone: "Europe/Paris" } }] });
     const v: Verbruik = { [model]: { aanroepen: 1, in: r.usage?.input_tokens ?? 0, uit: r.usage?.output_tokens ?? 0, schrijf: r.usage?.cache_creation_input_tokens ?? 0, lees: r.usage?.cache_read_input_tokens ?? 0 } };
     const n = r.usage?.server_tool_use?.web_search_requests ?? 0;
     uit.zoekacties += n;
@@ -72,13 +90,18 @@ export async function zoekOfficieel(b: ProefBericht, sdk: Sdk): Promise<Zoekuits
       if (blok.type === "server_tool_use") uit.vragen.push(String((blok.input as { query?: string })?.query ?? ""));
       if (blok.type !== "web_search_tool_result") continue;
       if (!Array.isArray(blok.content)) { uit.fouten.push(String((blok.content as { error_code?: string })?.error_code ?? "onbekend")); continue; }
-      for (const t of blok.content as { url: string; title: string; page_age?: string | null }[]) if (isOfficieel(t.url) && !uit.treffers.some((x) => x.url === t.url)) uit.treffers.push({ url: t.url, titel: t.title, leeftijd: t.page_age ?? null });
+      for (const t of blok.content as { url: string; title: string; page_age?: string | null }[]) {
+        const url = zonderTaal(t.url);
+        if (isOfficieel(url) && !uit.treffers.some((x) => x.url === url)) uit.treffers.push({ url, titel: t.title, leeftijd: t.page_age ?? null });
+      }
     }
-    if (r.stop_reason !== "pause_turn") break;
-    messages.push({ role: "assistant", content: r.content });
+    if (r.stop_reason === "pause_turn") { messages.push({ role: "assistant", content: r.content }); continue; }
+    // Het goedkope model geeft soms meteen een lege lijst zonder te zoeken (proef r0, 2 van 3): dan één keer aandringen.
+    if (uit.vragen.length || beurt > 0) break;
+    messages.push({ role: "assistant", content: r.content }, { role: "user", content: "Je hebt nog niet gezocht. Gebruik nu eerst web_search, met minstens twee zoekvragen in het Frans, en geef daarna de JSON." });
   }
   const j = haalJson<{ paginas?: unknown }>(tekst.slice(Math.max(0, tekst.lastIndexOf('{"paginas"'))));
-  const gekozen = Array.isArray(j?.paginas) ? j.paginas.map(String).filter((u) => uit.treffers.some((t) => t.url === u)) : [];
+  const gekozen = Array.isArray(j?.paginas) ? j.paginas.map(String).map(zonderTaal).filter((u) => uit.treffers.some((t) => t.url === u)) : [];
   uit.keuze = [...new Set([...gekozen, ...uit.treffers.map((t) => t.url)])];
   return uit;
 }
@@ -144,7 +167,7 @@ export async function leesOfficieel(url: string, bericht: string, vragen: string
       return { poging: { url, status: "gelezen", ...(nu !== url ? { eind: nu } : {}) }, pagina: { url: nu, titel: kaal((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || ""), datum: paginaDatum(html, heel), tekst, ingekort } };
     }
     return mis("te veel doorverwijzingen");
-  } catch (e) { return mis(`fout: ${e instanceof Error ? e.name : "onbekend"}`); }
+  } catch (e) { return mis(`fout: ${e instanceof Error ? (e.cause as { code?: string } | undefined)?.code ?? e.name : "onbekend"}`); }
 }
 
 // ---- 4. Toets -------------------------------------------------------------------------------------------------------------------------
@@ -164,7 +187,6 @@ Antwoord uitsluitend met JSON: {"beweringen":[{"bewering":"","soort":"bedrag|per
 
 const vlak = (t: string) => normaliseer(t).replace(/[’‘`´]/g, "'").replace(/[«»"“”]/g, "").replace(/[\s\u00a0\u202f]+/g, " ").replace(/ ([.,;:!?)%€])/g, "$1").trim();
 export const citaatOpPagina = (citaat: string, p: Pagina): boolean => { const c = vlak(citaat); return c.length >= 15 && vlak(`${p.titel}\n${p.tekst.replace(/\n(?!\[)/g, " ")}`).includes(c); };
-const DAG = 86_400_000;
 /** Een tegenspraak telt alleen van een pagina die niet ouder is dan dit aantal dagen vóór het bericht: anders kan het de oude regel zijn. */
 export const MAX_OUD_DAGEN = 60;
 
@@ -215,6 +237,7 @@ export async function toetsAanOfficieel(b: ProefBericht, sdk: Sdk, client: Model
   for (let k = 0; k < Math.min(12, zoek.keuze.length) && paginas.length < MAX_PAGINAS; k += 6) {
     for (const r of await Promise.all(zoek.keuze.slice(k, k + 6).map((u) => leesOfficieel(u, bericht, zoek.vragen, fetchFn)))) {
       pogingen.push(r.poging);
+      if (r.pagina) r.pagina.datum ??= datumUitLeeftijd(zoek.treffers.find((t) => t.url === r.poging.url)?.leeftijd ?? null);
       if (r.pagina && paginas.length < MAX_PAGINAS && !paginas.some((p) => p.url === r.pagina!.url)) paginas.push(r.pagina);
     }
   }

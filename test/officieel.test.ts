@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { htmlNaarRegels, isOfficieel, isGeblokkeerd, kiesPassages, leesOfficieel, leesToets, OFFICIEEL, paginaDatum, uitslagVan, zeef, zoekOfficieel, type Pagina, type ProefBericht } from "../lib/motor/officieel";
+import { datumUitLeeftijd, htmlNaarRegels, isOfficieel, isGeblokkeerd, kiesPassages, leesOfficieel, leesToets, OFFICIEEL, paginaDatum, uitslagVan, zeef, zoekOfficieel, type Pagina, type ProefBericht } from "../lib/motor/officieel";
 import { FOUTEN, foutGevonden, metFout } from "../lib/proef-officieel";
 
 const b = (o: Partial<ProefBericht> = {}): ProefBericht => ({ id: "x", kop: "Winterkoopjes duren een week langer", samenvatting: "Ze lopen tot en met 9 februari 2027.", tekst: "Een ministeriële regeling legt de verlenging vast. De aftrek daalt van 4.439 naar 1.000 euro.", soort: "pers", portemonnee: true, signaal: null, gepubliceerdOp: "2026-12-28T10:00:00Z", ...o });
@@ -64,6 +64,13 @@ test("zoeken: alleen officiële treffers, kosten van zoekacties tellen mee", asy
   } } });
   assert.deepEqual(r.keuze, ["https://www.economie.gouv.fr/2", "https://www.senat.fr/1"]);
   assert.ok(r.dollar >= 0.02 && r.dollar < 0.021);
+});
+test("zoekt het model niet, dan één keer aandringen; leeftijd uit de zoekresultaten wordt een datum", async () => {
+  let n = 0;
+  const r = await zoekOfficieel(b(), { messages: { create: async () => { n++; return { stop_reason: "end_turn", usage: {}, content: [{ type: "text", text: '{"paginas":[]}' }] } as never; } } });
+  assert.equal(n, 2); assert.deepEqual(r.keuze, []);
+  assert.equal(datumUitLeeftijd("8 days ago", Date.parse("2026-12-31T03:00:00Z")), "2026-12-23");
+  assert.equal(datumUitLeeftijd(null), null);
 });
 test("ingebouwde fouten: uniek, en alleen een echte tegenspraak telt als gevonden", () => {
   assert.ok(FOUTEN.length >= 8); assert.equal(new Set(FOUTEN.map((f) => f.naam)).size, FOUTEN.length);
