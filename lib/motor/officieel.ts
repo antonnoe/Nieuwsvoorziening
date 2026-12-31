@@ -115,7 +115,7 @@ export interface Leespoging { url: string; status: string; eind?: string }
 
 const MAANDEN = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
 /** Jongste datum die de pagina over zichzelf geeft (bijgewerkt, gepubliceerd, van de wet of beslissing). */
-export function paginaDatum(html: string, tekst: string): string | null {
+export function paginaDatum(html: string, tekst: string, nu = Date.now()): string | null {
   const uit: string[] = [];
   for (const m of html.matchAll(/(?:article:(?:modified|published)_time|dateModified|datePublished|dcterms\.(?:modified|date)|og:updated_time)["'][^>\d]{0,40}(\d{4}-\d{2}-\d{2})/gi)) uit.push(m[1]);
   const t = normaliseer(tekst.slice(0, 4000));
@@ -124,7 +124,14 @@ export function paginaDatum(html: string, tekst: string): string | null {
     if (mnd >= 0) uit.push(`${m[3]}-${String(mnd + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`);
   }
   for (const m of t.matchAll(/(?:publiee?|mise? a jour|verifiee?|modifiee?)\s*(?:le\s*)?:?\s*(\d{2})\/(\d{2})\/(\d{4})/g)) uit.push(`${m[3]}-${m[2]}-${m[1]}`);
-  return uit.sort().at(-1) ?? null;
+  // Een dossierpagina krijgt telkens nieuwe regels zonder zelf een datum te noemen ("Mercredi 16 décembre 2026, l'Assemblée a adopté"): wat erop staat als
+  // gebeurd, is er na die dag op gezet. De dag van vandaag telt niet (die staat soms gewoon in de kop), een datum in de toekomst ook niet.
+  const vandaag = new Date(nu).toISOString().slice(0, 10);
+  if (uit.length) for (const m of normaliseer(tekst).matchAll(/\b(\d{1,2})(?:er)? ([a-z]+) (20\d\d)\b/g)) {
+    const mnd = MAANDEN.indexOf(m[2]), d = `${m[3]}-${String(mnd + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+    if (mnd >= 0 && d < vandaag) uit.push(d);
+  }
+  return uit.filter((d) => d <= vandaag).sort().at(-1) ?? null;
 }
 const ACCENT: Record<string, string> = { acute: "\u0301", grave: "\u0300", circ: "\u0302", uml: "\u0308", cedil: "\u0327", tilde: "\u0303" };
 const LETTER: Record<string, string> = { laquo: "«", raquo: "»", euro: "€", ndash: "-", mdash: "-", hellip: "...", lsquo: "'", ldquo: '"', rdquo: '"', deg: "°", oelig: "œ", OElig: "Œ", ordm: "º", sup2: "²", thinsp: " " };

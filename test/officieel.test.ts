@@ -82,6 +82,11 @@ test("een lange pagina: per bewering de beste alinea via Franse vakwoorden, acce
   assert.ok(regels[0].includes("considérant numéro"));
   assert.ok(kiesPassages(regels, "", ["conseil constitutionnel loi de finances", "abattement pensions plafonné"], 600).tekst.includes("plafonné à 1 000 euros"));
 });
+test("een dossierpagina is zo nieuw als de laatste gebeurtenis die erop staat, nooit als een datum in de toekomst of vandaag", () => {
+  const nu = Date.parse("2026-12-31T08:00:00Z"), t = "Publié le 7 juillet 2026. Mercredi 16 décembre 2026, l'Assemblée nationale a adopté le texte. Examen au Sénat le 13 janvier 2027. Nous sommes le 31 décembre 2026.";
+  assert.equal(paginaDatum("", t, nu), "2026-12-16");
+  assert.equal(paginaDatum("", "Règle en vigueur depuis le 1 mars 2026.", nu), null);
+});
 test("ingebouwde fouten: uniek, en alleen een echte tegenspraak telt als gevonden", () => {
   assert.ok(FOUTEN.length >= 8); assert.equal(new Set(FOUTEN.map((f) => f.naam)).size, FOUTEN.length);
   const f = { naam: "t", basis: "x", wat: "", vindt: "16 februari", wissel: [["9 februari", "16 februari"]] };
