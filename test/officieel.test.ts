@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { datumUitLeeftijd, htmlNaarRegels, isOfficieel, isGeblokkeerd, kiesPassages, leesOfficieel, leesToets, OFFICIEEL, paginaDatum, uitslagVan, zeef, zoekOfficieel, type Pagina, type ProefBericht } from "../lib/motor/officieel";
+import { noemtGeldigheid, datumUitLeeftijd, htmlNaarRegels, isOfficieel, isGeblokkeerd, kiesPassages, leesOfficieel, leesToets, OFFICIEEL, paginaDatum, uitslagVan, zeef, zoekOfficieel, type Pagina, type ProefBericht } from "../lib/motor/officieel";
 import { FOUTEN, foutGevonden, metFout } from "../lib/proef-officieel";
 
 const b = (o: Partial<ProefBericht> = {}): ProefBericht => ({ id: "x", kop: "Winterkoopjes duren een week langer", samenvatting: "Ze lopen tot en met 9 februari 2027.", tekst: "Een ministeriële regeling legt de verlenging vast. De aftrek daalt van 4.439 naar 1.000 euro.", soort: "pers", portemonnee: true, signaal: null, gepubliceerdOp: "2026-12-28T10:00:00Z", ...o });
@@ -60,9 +60,9 @@ test("een lange pagina houdt de alinea met het getal; tabelrij blijft één rege
 test("zoeken: alleen officiële treffers, kosten van zoekacties tellen mee", async () => {
   const r = await zoekOfficieel(b(), { messages: { create: async (q: Record<string, unknown>) => {
     assert.ok(!JSON.stringify(q.tools).includes("assemblee"));
-    return { stop_reason: "end_turn", usage: { input_tokens: 1000, output_tokens: 100, server_tool_use: { web_search_requests: 2 } }, content: [{ type: "server_tool_use", input: { query: "soldes hiver 2027" } }, { type: "web_search_tool_result", content: [{ url: "https://www.assemblee-nationale.fr/x", title: "a" }, { url: "https://www.senat.fr/1", title: "b" }, { url: "https://www.economie.gouv.fr/2", title: "c" }] }, { type: "text", text: '{"paginas":["https://www.economie.gouv.fr/2","https://verzonnen.gouv.fr/3"]}' }] } as never;
+    return { stop_reason: "end_turn", usage: { input_tokens: 1000, output_tokens: 100, server_tool_use: { web_search_requests: 2 } }, content: [{ type: "server_tool_use", input: { query: "soldes hiver 2027" } }, { type: "web_search_tool_result", content: [{ url: "https://www.assemblee-nationale.fr/x", title: "a" }, { url: "https://www.senat.fr/1", title: "b" }, { url: "https://www.entreprises.gouv.fr/2", title: "c" }] }, { type: "text", text: '{"paginas":["https://www.entreprises.gouv.fr/2","https://verzonnen.gouv.fr/3"]}' }] } as never;
   } } });
-  assert.deepEqual(r.keuze, ["https://www.economie.gouv.fr/2", "https://www.senat.fr/1"]);
+  assert.deepEqual(r.keuze, ["https://www.entreprises.gouv.fr/2", "https://www.senat.fr/1"]);
   assert.ok(r.dollar >= 0.02 && r.dollar < 0.021);
 });
 test("zoekt het model niet, dan één keer aandringen; leeftijd uit de zoekresultaten wordt een datum", async () => {
@@ -71,6 +71,16 @@ test("zoekt het model niet, dan één keer aandringen; leeftijd uit de zoekresul
   assert.equal(n, 2); assert.deepEqual(r.keuze, []);
   assert.equal(datumUitLeeftijd("8 days ago", Date.parse("2026-12-31T03:00:00Z")), "2026-12-23");
   assert.equal(datumUitLeeftijd(null), null);
+});
+test("een oudere pagina weerlegt alleen als het citaat de geldigheid noemt", () => {
+  assert.equal(noemtGeldigheid("Elle est de 1,7 % depuis le 1er août 2026", "2026-12-18T00:00:00Z"), true);
+  assert.equal(noemtGeldigheid("Elle est de 1,7 % depuis le 1er août 2025", "2026-12-18T00:00:00Z"), false);
+  assert.equal(noemtGeldigheid("Le plafond est de 4 439 euros", "2026-12-18T00:00:00Z"), false);
+});
+test("een lange pagina: per bewering de beste alinea via Franse vakwoorden, accenten als entiteit", () => {
+  const regels = htmlNaarRegels(`<body>${Array.from({ length: 300 }, (_, n) => `<p>Conseil constitutionnel, consid&eacute;rant num&eacute;ro ${n}, loi de finances.</p>`).join("")}<p>L'abattement sur les pensions est plafonn&eacute; &agrave; 1 000 euros.</p></body>`);
+  assert.ok(regels[0].includes("considérant numéro"));
+  assert.ok(kiesPassages(regels, "", ["conseil constitutionnel loi de finances", "abattement pensions plafonné"], 600).tekst.includes("plafonné à 1 000 euros"));
 });
 test("ingebouwde fouten: uniek, en alleen een echte tegenspraak telt als gevonden", () => {
   assert.ok(FOUTEN.length >= 8); assert.equal(new Set(FOUTEN.map((f) => f.naam)).size, FOUTEN.length);

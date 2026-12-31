@@ -55,7 +55,7 @@ const DAG = 86_400_000;
 export const ZOEK_PRIJS = 0.01; // dollar per zoekactie (platform.claude.com, web search tool, gelezen 31-12-2026)
 export const MAX_ZOEKACTIES = 4;
 export interface Treffer { url: string; titel: string; leeftijd: string | null }
-export interface Zoekuitslag { treffers: Treffer[]; keuze: string[]; vragen: string[]; dollar: number; zoekacties: number; fouten: string[] }
+export interface Zoekuitslag { treffers: Treffer[]; keuze: string[]; vragen: string[]; /** Franse vakwoorden per bewering, om in een lange pagina de goede alinea te vinden. */ termen: string[]; dollar: number; zoekacties: number; fouten: string[] }
 type Sdk = { messages: { create(p: Record<string, unknown>): Promise<Anthropic.Message> } };
 
 /** Service-Public geeft ook vertaalde pagina's (?lang=en): het bewijs komt van de Franse. */
@@ -68,12 +68,12 @@ export function datumUitLeeftijd(l: string | null, nu = Date.now()): string | nu
   return Number.isNaN(d) ? null : new Date(d).toISOString().slice(0, 10);
 }
 export const SYSTEEM_ZOEK = `Je zoekt met web_search de officiële Franse bron bij een Nederlands nieuwsbericht. Zoek altijd, ook als je denkt het antwoord te weten. Bepaal eerst welke twee of drie feiten voor de lezer het zwaarst wegen (een bedrag, percentage, datum, wie eronder valt, of hoever een wet is) en zoek daarna de pagina van de overheid waar die feiten staan: de wet, het decreet of besluit zelf, de beslissing van de Conseil constitutionnel, of de uitleg van Service-Public, impots.gouv.fr, ameli.fr of het ministerie.
-Zoek in het Frans, met de Franse vaktermen, het onderwerp en het jaar waarin het geldt. Zet een bedrag of datum uit het bericht niet als enige zoekwoord in de vraag: het bericht kan fout zijn. Elke zoekvraag gaat over een ander feit; hoogstens ${MAX_ZOEKACTIES} zoekvragen.
+Zoek in het Frans, met de Franse vaktermen, het onderwerp en het jaar waarin het geldt. Zet een bedrag of datum uit het bericht niet als enige zoekwoord in de vraag: het bericht kan fout zijn. Zegt het bericht hoever een wet is (aangenomen, afgekondigd, in werking), dan gaat één zoekvraag daarover: het dossier législatif van die wet. Elke zoekvraag gaat over een ander feit; hoogstens ${MAX_ZOEKACTIES} zoekvragen.
 Kies daarna hoogstens zes pagina's, de beste eerst: een pagina die precies over deze regel gaat en van na het besluit is, gaat voor op een algemene of oude pagina. Een pagina over een vorig jaar bewijst niets over nu. Liefst van verschillende sites, want sommige sites laten zich niet lezen.
-Antwoord na het zoeken uitsluitend met JSON: {"paginas":["https://..."]}. Alleen adressen die in de zoekresultaten stonden. Past er niets, geef dan een lege lijst.`;
+Antwoord na het zoeken uitsluitend met JSON: {"paginas":["https://..."],"termen":["abattement pensions plafond foyer"]}. "paginas": alleen adressen die in de zoekresultaten stonden; past er niets, geef dan een lege lijst. "termen": voor elk van de acht belangrijkste beweringen in het bericht twee tot vijf Franse vakwoorden die op een officiële pagina bij die bewering staan, zonder getallen.`;
 
 export async function zoekOfficieel(b: ProefBericht, sdk: Sdk): Promise<Zoekuitslag> {
-  const uit: Zoekuitslag = { treffers: [], keuze: [], vragen: [], dollar: 0, zoekacties: 0, fouten: [] };
+  const uit: Zoekuitslag = { treffers: [], keuze: [], vragen: [], termen: [], dollar: 0, zoekacties: 0, fouten: [] };
   const model = modelGoedkoop(), thinking = denkConfig(model);
   const messages: unknown[] = [{ role: "user", content: `Datum van het bericht: ${b.gepubliceerdOp.slice(0, 10)}\nKop: ${b.kop}\nSamenvatting: ${b.samenvatting}\nTekst:\n${b.tekst}` }];
   let tekst = "";
@@ -92,7 +92,7 @@ export async function zoekOfficieel(b: ProefBericht, sdk: Sdk): Promise<Zoekuits
       if (!Array.isArray(blok.content)) { uit.fouten.push(String((blok.content as { error_code?: string })?.error_code ?? "onbekend")); continue; }
       for (const t of blok.content as { url: string; title: string; page_age?: string | null }[]) {
         const url = zonderTaal(t.url);
-        if (isOfficieel(url) && !uit.treffers.some((x) => x.url === url)) uit.treffers.push({ url, titel: t.title, leeftijd: t.page_age ?? null });
+        if (isOfficieel(url) && !WEIGERT.some((d) => hoort(host(url), d)) && !/\.pdf(?:$|\?)|\/export\/pdf|download_pdf|\/jopdf\//i.test(url) && !uit.treffers.some((x) => x.url === url)) uit.treffers.push({ url, titel: t.title, leeftijd: t.page_age ?? null });
       }
     }
     if (r.stop_reason === "pause_turn") { messages.push({ role: "assistant", content: r.content }); continue; }
@@ -102,13 +102,14 @@ export async function zoekOfficieel(b: ProefBericht, sdk: Sdk): Promise<Zoekuits
   }
   const j = haalJson<{ paginas?: unknown }>(tekst.slice(Math.max(0, tekst.lastIndexOf('{"paginas"'))));
   const gekozen = Array.isArray(j?.paginas) ? j.paginas.map(String).map(zonderTaal).filter((u) => uit.treffers.some((t) => t.url === u)) : [];
+  uit.termen = Array.isArray((j as { termen?: unknown } | null)?.termen) ? (j as { termen: unknown[] }).termen.map(String).slice(0, 10) : [];
   uit.keuze = [...new Set([...gekozen, ...uit.treffers.map((t) => t.url)])];
   return uit;
 }
 
 // ---- 3. Lezen -------------------------------------------------------------------------------------------------------------------------
 export const MAX_PAGINAS = 5;
-export const TEKENS_PER_PAGINA = 8000;
+export const TEKENS_PER_PAGINA = 7000;
 export interface Pagina { url: string; titel: string; datum: string | null; tekst: string; ingekort: boolean }
 export interface Leespoging { url: string; status: string; eind?: string }
 
@@ -125,7 +126,11 @@ export function paginaDatum(html: string, tekst: string): string | null {
   for (const m of t.matchAll(/(?:publiee?|mise? a jour|verifiee?|modifiee?)\s*(?:le\s*)?:?\s*(\d{2})\/(\d{2})\/(\d{4})/g)) uit.push(`${m[3]}-${m[2]}-${m[1]}`);
   return uit.sort().at(-1) ?? null;
 }
-const kaal = (t: string) => ontsnap(t.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+const ACCENT: Record<string, string> = { acute: "\u0301", grave: "\u0300", circ: "\u0302", uml: "\u0308", cedil: "\u0327", tilde: "\u0303" };
+const LETTER: Record<string, string> = { laquo: "«", raquo: "»", euro: "€", ndash: "-", mdash: "-", hellip: "...", lsquo: "'", ldquo: '"', rdquo: '"', deg: "°", oelig: "œ", OElig: "Œ", ordm: "º", sup2: "²", thinsp: " " };
+/** Sommige overheidssites schrijven accenten als &eacute;. */
+const entiteiten = (t: string) => t.replace(/&([a-zA-Z])(acute|grave|circ|uml|cedil|tilde);/g, (_, l: string, a: string) => (l + ACCENT[a]).normalize("NFC")).replace(/&([a-zA-Z0-9]+);/g, (h, n: string) => LETTER[n] ?? h);
+const kaal = (t: string) => ontsnap(entiteiten(t.replace(/<[^>]+>/g, " "))).replace(/\s+/g, " ").trim();
 export function htmlNaarRegels(html: string): string[] {
   return html.replace(/<!--[\s\S]*?-->|<(script|style|svg|noscript|nav|footer|template|iframe)\b[\s\S]*?<\/\1>/gi, " ").replace(/^[\s\S]*?<body[^>]*>/i, "").replace(/\s+/g, " ")
     .replace(/<tr\b[^>]*>(.*?)<\/tr>/gi, (_, r: string) => `\n${r.split(/<\/t[dh]>/i).map(kaal).filter(Boolean).join(" | ")}\n`)
@@ -137,12 +142,17 @@ const cijfers = (t: string): string[] => [...new Set((t.replace(/(\d)[.\s\u00a0\
 export function kiesPassages(regels: string[], bericht: string, vragen: string[], max = TEKENS_PER_PAGINA): { tekst: string; ingekort: boolean } {
   const alles = regels.join("\n");
   if (alles.length <= max) return { tekst: alles, ingekort: false };
-  const getal = new Set(cijfers(bericht).filter((c) => c.length >= 3 || c.includes(",")));
-  const woord = new Set(normaliseer(vragen.join(" ")).split(/[^a-z0-9]+/).filter((w) => w.length >= 5 && !/^20\d\d$/.test(w)));
-  const stukken: { n: number; t: string; s: number }[] = [];
-  regels.forEach((r, n) => { for (let k = 0; k < r.length; k += 1500) { const t = r.slice(k, k + 1500); const kl = normaliseer(t); stukken.push({ n: stukken.length, t, s: cijfers(t).filter((c) => getal.has(c) && !/^20\d\d$/.test(c)).length * 3 + [...woord].filter((w) => kl.includes(w)).length + (n < 6 ? 2 : 0) }); } });
+  const getal = new Set(cijfers(bericht).filter((c) => (c.length >= 3 || c.includes(",")) && !/^20\d\d$/.test(c)));
+  const woorden = (t: string) => normaliseer(t).split(/[^a-z0-9]+/).filter((w) => w.length >= 5 && !/^20\d\d$/.test(w)).map((w) => w.slice(0, 9));
+  const stukken = regels.flatMap((r) => Array.from({ length: Math.ceil(r.length / 1200) }, (_, k) => r.slice(k * 1200, (k + 1) * 1200))).map((t, n) => ({ n, t, kl: normaliseer(t), s: n < 4 ? 1 : 0 }));
+  // Een woord dat bijna nergens staat wijst de goede alinea beter aan dan een woord dat overal staat.
+  const gewicht = new Map([...new Set(woorden(vragen.join(" ")))].map((w) => [w, Math.log((stukken.length + 1) / (stukken.filter((x) => x.kl.includes(w)).length + 0.5))]));
+  for (const x of stukken) x.s += cijfers(x.t).filter((c) => getal.has(c)).length * 3 + [...gewicht].reduce((t, [w, g]) => t + (x.kl.includes(w) ? Math.max(0, g) : 0), 0);
+  // Per groep termen (een bewering) eerst de beste alinea, zodat één onderwerp de hele ruimte niet opeist.
+  const beste = vragen.map((v) => { const w = [...new Set(woorden(v))]; const punt = (x: { kl: string }) => w.reduce((t, y) => t + (x.kl.includes(y) ? Math.max(0, gewicht.get(y) ?? 0) : 0), 0); const top = stukken.reduce((p, x) => (punt(x) > punt(p) ? x : p), stukken[0]); return punt(top) > 0 && w.filter((y) => top.kl.includes(y)).length >= 2 ? top.n : -1; }).filter((n) => n >= 0);
   const neem = new Set<number>(); let lengte = 0;
   const pak = (n: number) => { const s = stukken[n]; if (!s || neem.has(n) || lengte + s.t.length > max) return; neem.add(n); lengte += s.t.length + 1; };
+  for (const n of beste) { pak(n); pak(n + 1); }
   for (const s of [...stukken].sort((a, b) => b.s - a.s || a.n - b.n)) { if (s.s < 1) break; pak(s.n); pak(s.n - 1); pak(s.n + 1); }
   const op = [...neem].sort((a, b) => a - b);
   return { tekst: op.map((n, i) => (i && op[i - 1] !== n - 1 ? "[...]\n" : "") + stukken[n].t).join("\n"), ingekort: true };
@@ -179,16 +189,21 @@ export const SYSTEEM_TOETS = `Je toetst een Nederlands nieuwsbericht aan offici�
 Kies de vijf tot acht beweringen die voor de lezer het zwaarst wegen: bedragen, percentages, data, wie eronder valt, en hoever een wet is (voorstel, aangenomen, goedgekeurd, afgekondigd, in werking). Staat dezelfde bewering vaker in het bericht, noem haar dan één keer. Geef per bewering een oordeel:
 - "bevestigd": een pagina zegt hetzelfde, over dezelfde regel, dezelfde groep en hetzelfde jaar.
 - "weersproken": een pagina zegt over precies dezelfde regel, groep en periode iets anders, en beide kunnen niet waar zijn. Lees de zin in het bericht eerst nog eens: een afronding, een weglating, een andere rekenwijze, een algemene regel tegenover een uitzondering of een woordkeus is geen tegenspraak.
-- "oudere stand": de pagina is van vóór het besluit of beschrijft een voorstel, een vorig jaar of de regel die nu juist verandert. Dat weerlegt niets.
+- "oudere stand": de pagina is van vóór het besluit of beschrijft een voorstel, een vorig jaar of de regel die nu juist verandert. Dat weerlegt niets. Maar noemt een oudere pagina de regel of het tarief dat op de datum van het bericht gold, met de datum vanaf wanneer, en geeft het bericht daarvoor iets anders, dan is dat wel "weersproken".
 - "niet te vinden": de pagina's zeggen er niets over. Dat is geen fout van het bericht. Twijfel je, kies dan dit.
 Let op de tijd: het bericht beschrijft de stand op zijn eigen datum. Is een wet daarna afgekondigd of een regel daarna ingegaan, dan is het bericht niet fout.
-"bewering" is een letterlijk en ononderbroken stuk uit het bericht (kop, samenvatting of tekst). "citaat" is een letterlijk en ononderbroken stuk van de pagina, 15 tot 250 tekens, in het Frans, zonder iets weg te laten of te verbeteren, met daarin het bedrag, de datum of het woord waar het om gaat; kies een stuk zonder dubbele aanhalingstekens. Bij "niet te vinden" zijn "citaat" en "pagina" leeg. "ernst": "ernstig" als de lezer door de fout iets verkeerds gelooft over zijn geld, rechten, plichten of een datum, anders "klein". "beter": alleen bij "weersproken", de woorden die "bewering" in het bericht precies vervangen, in het Nederlands. "uitleg": één korte zin.
+"bewering" is een letterlijk en ononderbroken stuk uit het bericht (kop, samenvatting of tekst). "citaat" is een letterlijk en ononderbroken stuk van de pagina, 15 tot 250 tekens, in het Frans, zonder iets weg te laten of te verbeteren, met daarin het bedrag, de datum of het woord waar het om gaat; kies een stuk zonder dubbele aanhalingstekens. Bij "niet te vinden" geef je alleen "bewering" en "oordeel". "ernst": "ernstig" als de lezer door de fout iets verkeerds gelooft over zijn geld, rechten, plichten of een datum, anders "klein". "beter": alleen bij "weersproken", de woorden die "bewering" in het bericht precies vervangen, in het Nederlands. "uitleg": één korte zin.
 Antwoord uitsluitend met JSON: {"beweringen":[{"bewering":"","soort":"bedrag|percentage|datum|wie|status|anders","oordeel":"","pagina":1,"citaat":"","ernst":"klein","beter":"","uitleg":""}]}`;
 
 const vlak = (t: string) => normaliseer(t).replace(/[’‘`´]/g, "'").replace(/[«»"“”]/g, "").replace(/[\s\u00a0\u202f]+/g, " ").replace(/ ([.,;:!?)%€])/g, "$1").trim();
 export const citaatOpPagina = (citaat: string, p: Pagina): boolean => { const c = vlak(citaat); return c.length >= 15 && vlak(`${p.titel}\n${p.tekst.replace(/\n(?!\[)/g, " ")}`).includes(c); };
 /** Een tegenspraak telt alleen van een pagina die niet ouder is dan dit aantal dagen vóór het bericht: anders kan het de oude regel zijn. */
 export const MAX_OUD_DAGEN = 60;
+
+/** Een oudere pagina telt toch als het citaat zelf zegt vanaf wanneer de regel geldt, in het jaar van het bericht of later ("1,7 % depuis le 1er août 2026"). */
+export function noemtGeldigheid(citaat: string, datum: string): boolean {
+  return [...normaliseer(citaat).matchAll(/(?:depuis|a compter du|a partir du|des|au|en vigueur) (?:le )?1 ?er [a-z]+ (20\d\d)/g)].some((m) => Number(m[1]) >= Number(datum.slice(0, 4)));
+}
 
 /** Leest het antwoord en kijkt elk oordeel in code na. Null bij een onbruikbaar antwoord. */
 export function leesToets(ruw: string, b: ProefBericht, paginas: Pagina[]): Bewering[] | null {
@@ -208,7 +223,7 @@ export function leesToets(ruw: string, b: ProefBericht, paginas: Pagina[]): Bewe
         const nieuw = cijfers(r.beter).filter((c) => !cijfers(r.bewering).includes(c));
         const oud = p.datum ? (Date.parse(b.gepubliceerdOp) - Date.parse(p.datum)) / DAG : Infinity;
         if (!r.beter.trim() || vlak(r.beter) === vlak(r.bewering)) verlaag("niet te vinden", "geen verbetering gegeven");
-        else if (oud > MAX_OUD_DAGEN) verlaag("oudere stand", p.datum ? `pagina van ${p.datum}` : "pagina zonder datum");
+        else if (oud > MAX_OUD_DAGEN && !noemtGeldigheid(r.citaat, b.gepubliceerdOp)) verlaag("oudere stand", p.datum ? `pagina van ${p.datum}` : "pagina zonder datum");
         else if (nieuw.some((c) => !cijfers(p.tekst).includes(c))) verlaag("niet te vinden", "nieuw getal staat niet op de pagina");
       }
     }
@@ -235,7 +250,7 @@ export async function toetsAanOfficieel(b: ProefBericht, sdk: Sdk, client: Model
   const pogingen: Leespoging[] = [], paginas: Pagina[] = [], bericht = `${b.kop} ${b.samenvatting} ${b.tekst}`;
   // Twee keer zes tegelijk: weigeren er veel, dan komen de volgende treffers aan de beurt.
   for (let k = 0; k < Math.min(12, zoek.keuze.length) && paginas.length < MAX_PAGINAS; k += 6) {
-    for (const r of await Promise.all(zoek.keuze.slice(k, k + 6).map((u) => leesOfficieel(u, bericht, zoek.vragen, fetchFn)))) {
+    for (const r of await Promise.all(zoek.keuze.slice(k, k + 6).map((u) => leesOfficieel(u, bericht, [...zoek.termen, ...zoek.vragen], fetchFn)))) {
       pogingen.push(r.poging);
       if (r.pagina) r.pagina.datum ??= datumUitLeeftijd(zoek.treffers.find((t) => t.url === r.poging.url)?.leeftijd ?? null);
       if (r.pagina && paginas.length < MAX_PAGINAS && !paginas.some((p) => p.url === r.pagina!.url)) paginas.push(r.pagina);

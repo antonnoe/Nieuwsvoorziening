@@ -1,7 +1,7 @@
 // ALLEEN op de proeftak, nooit samenvoegen met main. Leest echte berichten, gebruikt echte modellen, schrijft alleen in nv_proef.
 //   ?naam=off-zeef&deel=zeef                    : welke persberichten van 14 dagen komen door de zeef (gratis)
 //   ?naam=off-lees&deel=lees                    : welke officiële sites zijn vanaf Vercel te lezen (gratis)
-//   ?naam=off-r1&deel=toets&ids=8 tekens,f01,.. : volledige toets; f01 tot en met f12 zijn kopieën met een ingebouwde fout
+//   ?naam=off-r1&deel=toets&ids=8 tekens,f01,.. : volledige toets; f01 tot en met f14 zijn kopieën met een ingebouwde fout
 import { after } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { maakModelClient } from "@/lib/motor/ai";
@@ -12,7 +12,7 @@ import { FOUTEN, foutGevonden, metFout } from "@/lib/proef-officieel";
 export const dynamic = "force-dynamic";
 export const maxDuration = 800;
 /** Plafond voor de hele proef, alle rondes samen, inclusief zoekacties. Er blijft ruimte voor wat al loopt. */
-const GRENS = 6, RESERVE = 0.3, TEGELIJK = 4;
+const GRENS = 6, RESERVE = 0.17, TEGELIJK = 3;
 const U = process.env.SUPABASE_URL!, K = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const H = { apikey: K, authorization: `Bearer ${K}`, "content-type": "application/json" };
 const lees = async (p: string) => { const r = await fetch(`${U}/rest/v1/${p}`, { headers: H, cache: "no-store" }); if (!r.ok) throw new Error(`${r.status} ${await r.text()}`); return r.json(); };
